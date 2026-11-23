@@ -1225,30 +1225,9 @@ uksort($data, function($a, $b) {
 
 <style>
 
-/* TEMA ADIWIYATA — 14 Nov 2026 (permintaan Edho, dari foto poster)
-   Dinding: #b9d2e6 biru muda. Kertas: #f8f8f3. Kotak hijau: #aec098.
-   Teks: #1a1a1a hitam. Aksen: #2e7d32 hijau pohon, #2b6cb0 biru buku.
-   Hanya warna yang diubah dari tv-4.php; logika tidak disentuh.
-   Revisi 14 Nov: panel jadwal bg #b4e0e7 + bingkai hitam, teks hitam/navy.
-   Revisi 14 Nov: top bar, strip sholat, panel pengawas/pengumuman bg navy #071e48, teks emas #e7b425/putih.
-   Revisi 14 Nov: running text bawah bg navy #071e48, teks emas, garis atas hijau.
-   Revisi 14 Nov: baris jadwal selang-seling navy #071e48 / biru muda #b4e0e8;
-   teks baris navy: kelas emas, sekarang putih, berikut biru muda, jam putih.
-   Revisi 14 Nov: kotak ganti jam bg #b4e0e8 (bukan putih).
-   Revisi 14 Nov: header tabel (Kelas/Guru Sekarang/Jam ke/Guru Berikutnya) bg navy #071e48, teks emas, garis bawah hijau.
-   Revisi 14 Nov: baris ganjil navy -> biru buku #2b6cb0 (lebih lembut); berikut di baris gelap jadi putih.
-   Revisi 14 Nov: kolom Jam ke dihapus; nomor jam pindah ke header (Jam ke $jamaktif di atas Guru Sekarang,
-   Jam ke $jamberikut di bawah Guru Berikutnya) — 3 kolom: Kelas / Guru Sekarang / Guru Berikutnya.
-   Revisi 14 Nov: header jadi SATU baris: 'Jam ke N Guru Sekarang' dan 'Guru Berikutnya Jam ke N+1'.
-   Revisi 14 Nov: 'Jam ke N' di header warna biru muda #b4e0e8, label utama tetap emas.
-   Revisi 14 Nov: scroll tabel KBM jadi loop mulus tanpa henti (baris tbody digandakan,
-   scrollTop dikurangi tinggi satu set baris saat melewatinya) — tidak ada lagi jeda + lompat ke awal.
-   Revisi 16 Nov (tv-5.php): $jamberikut dikembalikan ke 0 kalau tidak ada di $jam_pelajaran
-   (jam aktif 11 -> bukan 'Jam ke 12', header menampilkan 'Jam ke -').
-   Catatan: tv-5.php = tv-4-adiwiyata.php + teks tombol suara '🔊 Suara Aktif' (tanpa '— klik untuk tes').
-   Revisi 18 Nov (tv-7.php): header tabel (Kelas / Jam ke N Guru Sekarang /
-   Guru Berikutnya Jam ke N+1) dibuat sticky di th — sebelumnya sticky dipasang
-   di thead yang tidak berfungsi, jadi header ikut terscroll. */
+/* TEMA ADIWIYATA —
+   Revisi 23 Nov: teks header tabel diperbesar 26px -> 36px (Edho; sama besar
+   dengan isi tabel 36px). */
 
 body{
     margin:0;
@@ -1493,7 +1472,32 @@ table{
     width:100%;
     border-collapse:separate;
     border-spacing:0;
+    table-layout:fixed;
 }
+
+/*
+=====================================================
+LEBAR KOLOM (perbaikan 23 Nov 2026, dari foto TV LG)
+-----------------------------------------------------
+Dulu tidak ada lebar kolom: browser membagi sendiri
+berdasar isi terpanjang, akibatnya di foto kolom
+"Guru Sekarang" jadi terlalu sempit (nama guru turun
+2-3 baris, headernya pun turun 2 baris) sedangkan
+"Guru Berikutnya" terlalu lebar (isinya 1 baris).
+Sekarang dikunci: Kelas 15% / Guru Sekarang 42% /
+Guru Berikutnya 43%. Kelas 15% cukup untuk "XII-A"
+satu baris; kedua kolom guru sama lebar supaya nama
+guru sama-sama muat dan headernya sama tinggi.
+table-layout:fixed membuat lebar ini dipatuhi browser,
+bukan dihitung ulang dari isi.
+=====================================================
+*/
+th:nth-child(1),
+td:nth-child(1){ width:15%; }
+th:nth-child(2),
+td:nth-child(2){ width:42%; }
+th:nth-child(3),
+td:nth-child(3){ width:43%; }
 
 /* Header tabel tetap di atas saat baris di-scroll: sticky HARUS di th,
    bukan di thead (thead tidak bisa sticky di browser). border-collapse
@@ -1506,7 +1510,7 @@ th{
     z-index:100;
     background:#071e48;
     padding:18px 24px;
-    font-size:26px;
+    font-size:36px;
     text-align:left;
     color:#e7b425;
     border-bottom:3px solid #aec098;
@@ -1521,7 +1525,7 @@ th{
     text-align:center !important;
 }
 td{
-    padding:18px;
+    padding:18px 24px;
     font-size:36px;
     color:#1a1a1a;
     border-bottom:1px solid rgba(26,26,26,0.15);
@@ -2221,8 +2225,8 @@ updateCountdownAsesmen();
         <tr>
 
             <th>Kelas</th>
-            <th><span class="th-jam">Jam ke <?= $jamaktif ?: '-'; ?></span> Guru Sekarang</th>
-            <th>Guru Berikutnya <span class="th-jam">Jam ke <?= $jamberikut ?: '-'; ?></span></th>
+            <th><span class="th-jam">Jam ke <?= $jamaktif ?: '-'; ?></span> Gurunya:</th>
+            <th>Guru Berikut <span class="th-jam">Jam ke <?= $jamberikut ?: '-'; ?></span></th>
 
         </tr>
 
