@@ -13,14 +13,318 @@ $PAGE->set_pagelayout('standard');
 $PAGE->set_title('Aktivitas Guru Hari Ini');
 $PAGE->set_heading('Aktivitas Guru Hari Ini');
 
+// Semua tanggal/jam di halaman ini memakai WITA
+// (Asia/Makassar), sesuai jam sekolah di Kandangan.
+date_default_timezone_set('Asia/Makassar');
+
+// Nama tanggal Indonesia, mis. 'Selasa, 25 November 2026'.
+function online_users_tanggal_indo($tanggal) {
+    $hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    $bulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ts = strtotime($tanggal . ' 12:00:00');
+    if ($ts === false) {
+        return $tanggal;
+    }
+    return $hari[(int)date('w', $ts)] . ', ' . (int)date('j', $ts)
+        . ' ' . $bulan[(int)date('n', $ts)] . ' ' . date('Y', $ts);
+}
+
+// '12 menit lalu', '1 jam 5 menit lalu', 'baru saja'.
+function online_users_selisih_teks($detik) {
+    if ($detik < 0) {
+        $detik = 0;
+    }
+    if ($detik < 60) {
+        return 'baru saja';
+    }
+    $menit = (int)floor($detik / 60);
+    if ($menit < 60) {
+        return $menit . ' menit lalu';
+    }
+    $jam = (int)floor($menit / 60);
+    $sisa = $menit % 60;
+    if ($sisa === 0) {
+        return $jam . ' jam lalu';
+    }
+    return $jam . ' jam ' . $sisa . ' menit lalu';
+}
+
+// Baca log dari BELAKANG, hanya untuk satu tanggal.
+// Log ditulis berurutan, jadi begitu ketemu tanggal yang
+// lebih lama dari yang dicari, pembacaan berhenti —
+// file log yang sudah besar tidak perlu dibaca seluruhnya.
+// Kalau gagal dibuka, kembalikan array kosong.
+function online_users_baca_log_tanggal($logfile, $tanggal) {
+    $fp = @fopen($logfile, 'rb');
+    if ($fp === false) {
+        return [];
+    }
+    $ukuran = filesize($logfile);
+    if ($ukuran === false || $ukuran === 0) {
+        fclose($fp);
+        return [];
+    }
+    $pos = $ukuran;
+    $buffer = '';
+    $baris = [];
+    $selesai = false;
+    while ($pos > 0 && !$selesai) {
+        $baca = min(8192, $pos);
+        $pos -= $baca;
+        fseek($fp, $pos);
+        $chunk = fread($fp, $baca);
+        if ($chunk === false || $chunk === '') {
+            break;
+        }
+        $buffer = $chunk . $buffer;
+        $potongan = explode("\n", $buffer);
+        // Potongan pertama belum lengkap (awal chunk),
+        // simpan untuk putaran berikutnya.
+        $buffer = array_shift($potongan);
+        for ($i = count($potongan) - 1; $i >= 0; $i--) {
+            $barislog = trim($potongan[$i]);
+            if ($barislog === '') {
+                continue;
+            }
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}/', $barislog, $cocok)) {
+                continue;
+            }
+            $tglbaris = substr($barislog, 0, 10);
+            if ($tglbaris < $tanggal) {
+                $selesai = true;
+                break;
+            }
+            if ($tglbaris === $tanggal) {
+                $baris[] = $barislog;
+            }
+        }
+    }
+    if (!$selesai && $buffer !== '') {
+        $barislog = trim($buffer);
+        if ($barislog !== '' && substr($barislog, 0, 10) === $tanggal) {
+            $baris[] = $barislog;
+        }
+    }
+    fclose($fp);
+    return array_reverse($baris);
+}
+
+// ==========================================================
+// JUDUL HALAMAN PER FILE PHP
+// ==========================================================
+//
+// Kolom tabel di bawah menampilkan judul ini, bukan nama
+// file mentah (mis. index.php -> 'Isi Jurnal Mengajar').
+// Judul diambil dari \$PAGE->set_title() masing-masing file
+// di local/jurnalmengajar (audit 25 Nov 2026). Untuk file
+// yang judulnya dinamis (ada nama guru/kelas/tanggal),
+// dipakai judul dasarnya saja. File tanpa set_title()
+// (ekspor/cetak/hapus/AJAX) diberi judul deskriptif.
+// Nama file tetap ditampilkan kecil di bawah judul,
+// supaya admin tetap bisa melacak file aslinya.
+// Kalau ada file baru, tambahkan satu baris di sini.
+//
+$judul_halaman = [
+    'absensi_bulanan.php' => 'Daftar Hadir Siswa',
+    'absensi_harian.php' => 'Absensi Harian',
+    'akun_murid.php' => 'Salin Akun Murid',
+    'all_jurnal.php' => 'Semua Jurnal Mengajar',
+    'all_jurnalguruwali.php' => 'Semua Jurnal Guru Wali',
+    'all_pembinaan_mapel.php' => 'Semua Pembinaan Murid',
+    'banner.php' => 'Kelola Banner TV',
+    'belum_isi_berita_acara.php' => 'Belum Mengisi Berita Acara',
+    'berita_acara.php' => 'Berita Acara Asesmen',
+    'bydate.php' => 'Jurnal Mengajar per Tanggal',
+    'cetak_harian_bulanan.php' => 'Cetak Surat Izin',
+    'cetak_permurid.php' => 'Cetak Rekap Kehadiran Murid',
+    'cetak_surat_izin.php' => 'Cetak Surat Izin Keluar/Masuk Murid',
+    'cetak_surat_izin_banyak.php' => 'Cetak Banyak Surat Izin Keluar/Masuk Murid',
+    'cetak_surat_izin_form.php' => 'Cetak Banyak Surat Izin',
+    'cetak_surat_izin_guru.php' => 'Cetak Surat Izin Keluar Guru',
+    'cetak_surat_izin_guru_pdf.php' => 'Cetak Surat Izin Keluar Guru (PDF)',
+    'daftar_tidak_hadir_hari_ini.php' => 'Daftar murid tidak hadir hari ini',
+    'daftar_tidak_hadir_tgl.php' => 'Daftar murid tidak hadir per tanggal',
+    'dashboard.php' => 'Beranda Guru',
+    'dashboard_admin.php' => 'Dashboard Admin Jurnal Mengajar',
+    'delete.php' => 'Hapus Jurnal Mengajar',
+    'delete_layananbk.php' => 'Hapus Layanan BK',
+    'delete_pembinaan_mapel.php' => 'Hapus Pembinaan Murid',
+    'delete_pramuka.php' => 'Hapus Jurnal Pramuka',
+    'download_format_acuan.php' => 'Unduh Format Jadwal Acuan',
+    'download_format_binaan.php' => 'Unduh Format Data Guru Wali',
+    'edit.php' => 'Edit Jurnal Mengajar',
+    'edit_jurnal.php' => 'Edit Jurnal (Admin)',
+    'edit_pembinaan_mapel.php' => 'Edit Pembinaan Murid',
+    'ekstra.php' => 'Data Ekstrakurikuler',
+    'ekstra_edit.php' => 'Edit Jurnal Ekstrakurikuler',
+    'ekstra_export.php' => 'Ekspor Jurnal Ekstrakurikuler',
+    'ekstra_input.php' => 'Input Jurnal Ekstrakurikuler',
+    'ekstra_riwayat.php' => 'Riwayat Jurnal Ekstra',
+    'ekstra_semua_riwayat.php' => 'Semua Riwayat Jurnal Ekstra',
+    'export_berita_acara_form.php' => 'Export Berita Acara Asesmen',
+    'export_berita_acara_pdf.php' => 'Ekspor Berita Acara Asesmen (PDF)',
+    'export_berita_acara_xlsx.php' => 'Ekspor Berita Acara Asesmen (Excel)',
+    'export_binaan.php' => 'Ekspor Data Guru Wali',
+    'export_form.php' => 'Ekspor Jurnal per Bulan',
+    'export_gurujurnal.php' => 'Ekspor Jurnal Guru',
+    'export_jadwal_perhari_xlsx.php' => 'Ekspor Jadwal Per Hari (Excel)',
+    'export_jurnal_ekstra.php' => 'Ekspor Jurnal Ekstrakurikuler',
+    'export_jurnalwalikelas_form.php' => 'Ekspor Jurnal Wali Kelas',
+    'export_jurnalwalikelas_xlsx.php' => 'Ekspor Jurnal Wali Kelas (Excel)',
+    'export_layananbk.php' => 'Ekspor Layanan BK',
+    'export_pembinaan.php' => 'Ekspor Pembinaan Siswa',
+    'export_siswaaktif.php' => 'Ekspor Siswa Aktif',
+    'export_xlsx.php' => 'Ekspor Jurnal (Excel)',
+    'exportguruwali_form.php' => 'Ekspor Jurnal Guru Wali per Bulan',
+    'exportguruwali_xlsx.php' => 'Ekspor Jurnal Guru Wali (Excel)',
+    'generate_snapshot_beban.php' => 'Generate Snapshot Beban Mengajar',
+    'get_students.php' => 'Ambil Data Murid',
+    'get_students_bk.php' => 'Ambil Data Murid (BK)',
+    'get_students_dropdown.php' => 'Ambil Data Murid (Dropdown)',
+    'get_students_pembinaan.php' => 'Ambil Data Murid (Pembinaan)',
+    'guru_bk.php' => 'Mapping Guru BK',
+    'guru_takhadir.php' => 'Guru Tidak Hadir',
+    'guru_takhadir_add.php' => 'Tambah Guru Tidak Hadir',
+    'guru_takhadir_delete.php' => 'Hapus Guru Tidak Hadir',
+    'guru_takhadir_edit.php' => 'Edit Guru Tidak Hadir',
+    'guruwali_add.php' => 'Tambah Murid Binaan',
+    'guruwali_cleanup.php' => 'Bersihkan Data Guru Wali',
+    'guruwali_delete.php' => 'Hapus Murid Binaan',
+    'guruwali_manage.php' => 'Manajemen Guru Wali',
+    'guruwali_view.php' => 'Data Murid Binaan Guru Wali',
+    'hapus_surat_izin_guru.php' => 'Hapus Surat Izin Guru',
+    'histori_guru_semester.php' => 'Riwayat Jurnal Mengajar Guru Per Semester',
+    'histori_perguru.php' => 'Riwayat Mengajar Guru',
+    'histori_rekap.php' => 'Riwayat Jurnal Mengajar Guru Tiap Tahun Ajaran',
+    'import_acuan.php' => 'Import Jadwal Acuan',
+    'import_binaan.php' => 'Import Data Guru Wali',
+    'index.php' => 'Isi Jurnal Mengajar',
+    'izin_guru.php' => 'Input Surat Izin Guru/Pegawai',
+    'izin_guru_hapus.php' => 'Input Surat Izin Guru/Pegawai',
+    'izin_id.php' => 'ID Surat Izin Keluar/Masuk',
+    'izin_murid.php' => 'Surat Izin Keluar/Masuk',
+    'jabatan.php' => 'Mapping Jabatan',
+    'jadwal_add.php' => 'Tambah Jadwal Mengajar',
+    'jadwal_asesmen.php' => 'Jadwal Asesmen',
+    'jadwal_edit.php' => 'Edit Jadwal Mengajar',
+    'jadwal_guru_hari.php' => 'Jadwal Mengajar Hari Ini',
+    'jadwal_kelas.php' => 'Jadwal Per Kelas',
+    'jadwal_manage.php' => 'Manajemen Jadwal Mengajar',
+    'jadwal_pengawas.php' => 'Import Jadwal Pengawas',
+    'jadwal_pengawas_view.php' => 'Jadwal Pengawas',
+    'jadwal_perhari.php' => 'Jadwal Per Hari',
+    'jadwal_view.php' => 'Jadwal Mengajar',
+    'jam_pelajaran.php' => 'Jam Pelajaran',
+    'jam_pelajaran_view.php' => 'Jam Pelajaran',
+    'jurnal_ekstra.php' => 'Jurnal Ekstrakurikuler',
+    'jurnal_walikelas.php' => 'Jurnal Wali Kelas',
+    'jurnalguruwali.php' => 'Jurnal Guru Wali',
+    'kartu_ujian.php' => 'Generate Kartu Peserta Ujian / Daftar Hadir',
+    'kegiatan_add.php' => 'Jam Tidak Belajar',
+    'kegiatan_manage.php' => 'Kelola Jam Tidak Belajar',
+    'kontrol_kehadiran_guru.php' => 'Kontrol Kehadiran Guru',
+    'layananbk.php' => 'Layanan BK',
+    'mapping_kristen.php' => 'Mapping Murid Kristen',
+    'migrate_binaan.php' => 'Migrasi Data Guru Wali',
+    'murid_kelas.php' => 'Daftar Murid Kelas',
+    'nilaiharian.php' => 'Edit Nilai Harian',
+    'online_users.php' => 'Aktivitas Guru Hari Ini',
+    'pembina_ekstra.php' => 'Mapping Pembina Ekstrakurikuler',
+    'pembina_ekstra_view.php' => 'Data Pembina Ekstrakurikuler',
+    'pembinaan.php' => 'Laporan Pembinaan Siswa',
+    'peserta_ekstra.php' => 'Peserta Ekstrakurikuler',
+    'peserta_ekstra_view.php' => 'Peserta Ekstrakurikuler',
+    'peserta_tidak_hadir_asesmen.php' => 'Peserta Tidak Hadir Asesmen',
+    'pramuka.php' => 'Jurnal Kegiatan Pramuka',
+    'preview_notifikasi.php' => 'Preview Notifikasi WhatsApp',
+    'proses_notifikasi.php' => 'Proses Rekap & Notifikasi Jurnal',
+    'rekap_guru_semester.php' => 'Rekap Jurnal Mengajar Guru Semester',
+    'rekap_jurnal_walikelas.php' => 'Rekap Jurnal Wali Kelas',
+    'rekap_kehadiran.php' => 'Rekap Kehadiran Murid',
+    'rekap_kehadiran_bulanan.php' => 'Rekap Kehadiran Murid Per Bulan',
+    'rekap_kehadiran_export.php' => 'Ekspor Rekap Kehadiran Murid',
+    'rekap_kehadiran_muridwali.php' => 'Rekap Kehadiran Murid Binaan Guru Wali',
+    'rekap_kelas_perminggu.php' => 'Rekap Pekanan KBM Kelas',
+    'rekap_perbulan.php' => 'Rekap Bulanan Jurnal Mengajar Guru',
+    'rekap_perguru.php' => 'Riwayat Mengajar Guru',
+    'rekap_perguru_bulan.php' => 'Detail Rekap Bulanan Guru',
+    'rekap_perminggu.php' => 'Rekap Mingguan Jurnal Mengajar Guru',
+    'rekap_perminggucetak.php' => 'Rekap Mingguan Jurnal Mengajar Guru',
+    'rekap_permurid.php' => 'Rekap Kehadiran Murid',
+    'rekap_peserta_ekstra.php' => 'Rekap Peserta Ekstrakurikuler',
+    'rekap_pramuka.php' => 'Rekap Kegiatan Pramuka',
+    'rekap_pramuka_export.php' => 'Ekspor Rekap Kegiatan Pramuka',
+    'rekap_surat_izin.php' => 'Rekap Surat Izin',
+    'rekap_surat_izin_guru.php' => 'Rekap Surat Izin Guru/Pegawai',
+    'rekap_tidakhadir.php' => 'Rekap Murid Tidak Hadir',
+    'rekap_tidakhadir_muridwali.php' => 'Rekap Murid Binaan Guru Wali Tidak Hadir',
+    'rekapnilai.php' => 'Rekap Nilai Harian',
+    'reminder_manual.php' => 'Reminder Manual Jurnal',
+    'repair_absenid.php' => 'Perbaiki ID Absensi',
+    'repair_pembinaanid.php' => 'Perbaiki ID Pembinaan',
+    'riwayat_berita_acara.php' => 'Riwayat Berita Acara',
+    'riwayat_individu.php' => 'Riwayat Individu Murid',
+    'riwayat_jurnal.php' => 'Riwayat Jurnal',
+    'riwayat_layananbk.php' => 'Riwayat Layanan BK',
+    'riwayat_nonaktif.php' => 'Riwayat Murid Nonaktif',
+    'riwayat_pembinaan.php' => 'Riwayat Pembinaan',
+    'riwayat_pramuka.php' => 'Riwayat Pramuka',
+    'riwayat_terbaru.php' => 'Riwayat Murid Terbaru',
+    'riwayat_terbaru_muridbinaan.php' => 'Riwayat Terbaru Murid Binaan',
+    'settings.php' => 'Pengaturan Jurnal Mengajar',
+    'simpan_riwayatkelas.php' => 'Simpan Riwayat Kelas',
+    'statusakademik.php' => 'Status Akademik',
+    'statuslulus.php' => 'Status Kelulusan',
+    'surat_izin.php' => 'Surat Izin Keluar/Masuk',
+    'surat_izin_murid_all.php' => 'Riwayat Surat Izin Murid',
+    'template_notifikasi.php' => 'Template Notifikasi',
+    'today.php' => 'Jurnal Hari Ini',
+    'today_perguru.php' => 'Jurnal Hari Ini Per Guru',
+    'tujuan_notifikasi.php' => 'Tujuan Notifikasi WhatsApp',
+    'tv.php' => 'TV',
+    'wali_kelas.php' => 'Daftar Wali Kelas',
+    'walikelas_manage.php' => 'Mapping Wali Kelas',
+];
+
+function online_users_judul_halaman($file, $judul_halaman) {
+    $file = strtolower(trim((string)$file));
+    if ($file === '' || $file === '-') {
+        return '-';
+    }
+    if (isset($judul_halaman[$file])) {
+        return $judul_halaman[$file];
+    }
+    // File belum ada di daftar: jadikan judul dari nama file,
+    // mis. rekap_baru.php -> 'Rekap Baru'.
+    $nama = preg_replace('/\.php$/i', '', $file);
+    $nama = str_replace(['_', '-'], ' ', (string)$nama);
+    $nama = ucwords(trim((string)$nama));
+    return $nama !== '' ? $nama : $file;
+}
+
 // ==========================================================
 // FILE LOG
 // ==========================================================
 
 $logfile = $CFG->dataroot . '/logs/jurnalmengajar_access.log';
 
-// Tanggal hari ini mengikuti waktu server Moodle.
-$tanggalhariini = date('Y-m-d');
+// Tanggal yang ditampilkan: dari ?tanggal=YYYY-MM-DD,
+// default hari ini (WITA). Tanggal di masa depan
+// dikembalikan ke hari ini.
+$hariini = date('Y-m-d');
+$tanggal = $hariini;
+$paramtanggal = optional_param('tanggal', '', PARAM_TEXT);
+if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', trim((string)$paramtanggal), $cocok)
+    && checkdate((int)$cocok[2], (int)$cocok[3], (int)$cocok[1])) {
+    $tanggal = $cocok[1] . '-' . $cocok[2] . '-' . $cocok[3];
+}
+if ($tanggal > $hariini) {
+    $tanggal = $hariini;
+}
+$is_hari_ini = ($tanggal === $hariini);
+$kemarin = date('Y-m-d', strtotime($hariini . ' -1 day'));
+$tanggal_tampil = online_users_tanggal_indo($tanggal);
 
 // ==========================================================
 // BACA LOG HARI INI
@@ -30,10 +334,7 @@ $aktivitas = [];
 
 if (file_exists($logfile) && is_readable($logfile)) {
 
-    $lines = file(
-        $logfile,
-        FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES
-    );
+    $lines = online_users_baca_log_tanggal($logfile, $tanggal);
 
     if ($lines !== false) {
 
@@ -63,7 +364,7 @@ if (file_exists($logfile) && is_readable($logfile)) {
 
             $waktu = $parts[0];
 
-            if (substr($waktu, 0, 10) !== $tanggalhariini) {
+            if (substr($waktu, 0, 10) !== $tanggal) {
                 continue;
             }
 
@@ -94,7 +395,16 @@ if (file_exists($logfile) && is_readable($logfile)) {
             $userid = (int)$data['userid'];
 
             $guru = $data['guru'] ?? ('User ID ' . $userid);
-            $file = $data['file'] ?? '-';
+
+            // Normalisasi: buang query string (?...) dan path,
+            // ambil nama file saja, mis. 'index.php'.
+            $filementah = $data['file'] ?? '-';
+            $file = basename(preg_replace('/[?#].*$/', '', trim((string)$filementah)));
+            if ($file === '') {
+                $file = '-';
+            }
+
+            $judul = online_users_judul_halaman($file, $judul_halaman);
             $ip   = $data['ip'] ?? '-';
 
             $timestamp = strtotime($waktu);
@@ -117,6 +427,8 @@ if (file_exists($logfile) && is_readable($logfile)) {
                 'waktu' => $waktu,
                 'jam' => date('H:i:s', $timestamp),
                 'file' => $file,
+                'judul' => $judul,
+                'ip' => $ip,
                 'timestamp' => $timestamp
             ];
         }
@@ -134,6 +446,16 @@ foreach ($aktivitas as &$guru) {
         return $a['timestamp'] <=> $b['timestamp'];
 
     });
+
+    // Ringkasan: berapa kali tiap halaman dibuka guru ini,
+    // diurutkan dari yang paling sering.
+    $ringkasan = [];
+    foreach ($guru['akses'] as $itemakses) {
+        $judulringkas = $itemakses['judul'] ?? $itemakses['file'];
+        $ringkasan[$judulringkas] = ($ringkasan[$judulringkas] ?? 0) + 1;
+    }
+    arsort($ringkasan);
+    $guru['ringkasan'] = $ringkasan;
 }
 
 unset($guru);
@@ -163,7 +485,7 @@ foreach ($aktivitas as $guru) {
 
     $terakhir = end($guru['akses']);
 
-    if ($terakhir && ($sekarang - $terakhir['timestamp']) <= $batasaktif) {
+    if ($is_hari_ini && $terakhir && ($sekarang - $terakhir['timestamp']) <= $batasaktif) {
         $jumlahaktif++;
     }
 }
@@ -296,14 +618,86 @@ echo $OUTPUT->header();
     font-family: monospace;
 }
 
-.file-page {
+.halaman-judul {
+    font-weight: 600;
+}
+
+.halaman-file {
     font-family: monospace;
-    font-size: 13px;
+    font-size: 12px;
+    color: #777;
+    margin-top: 2px;
 }
 
 .ip {
     width: 150px;
     font-size: 12px;
+}
+
+/* ==========================================================
+   FILTER + RINGKASAN
+   ========================================================== */
+
+.filter-bar {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px 15px;
+    background: #fff;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.filter-tanggal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.filter-tanggal input[type="date"] {
+    padding: 4px 6px;
+}
+
+.filter-cari {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.filter-cari input[type="search"] {
+    padding: 6px 10px;
+    min-width: 260px;
+    flex: 1;
+}
+
+.filter-aktif {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.filter-info {
+    font-size: 13px;
+    color: #666;
+}
+
+.guru-ringkasan {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.chip {
+    display: inline-block;
+    font-size: 12px;
+    background: #eef4ff;
+    border: 1px solid #cdd9f5;
+    border-radius: 20px;
+    padding: 2px 9px;
+    color: #333;
 }
 
 /* ==========================================================
@@ -363,7 +757,10 @@ echo $OUTPUT->header();
 
         Menampilkan seluruh halaman Jurnal Mengajar
         yang diakses setiap guru pada tanggal
-        <strong><?php echo s($tanggalhariini); ?></strong>.
+        <strong><?php echo s($tanggal_tampil); ?></strong>.
+        <?php if (!$is_hari_ini): ?>
+        <br>Ini arsip tanggal lalu; status aktif tidak dihitung.
+        <?php endif; ?>
 
     </div>
 
@@ -400,6 +797,7 @@ echo $OUTPUT->header();
         </div>
 
 
+        <?php if ($is_hari_ini): ?>
         <div class="stat-card">
 
             <div class="label">
@@ -411,7 +809,45 @@ echo $OUTPUT->header();
             </div>
 
         </div>
+        <?php endif; ?>
 
+    </div>
+
+
+    <!-- =====================================================
+         FILTER TANGGAL + CARI
+         ===================================================== -->
+
+    <div class="filter-bar">
+
+        <form method="get" action="online_users.php" class="filter-tanggal">
+            <label for="tanggal">Tanggal:</label>
+            <input type="date" id="tanggal" name="tanggal"
+                value="<?php echo s($tanggal); ?>"
+                max="<?php echo s($hariini); ?>">
+            <button type="submit" class="btn btn-primary btn-sm">Tampilkan</button>
+            <a href="online_users.php">Hari ini</a>
+            &nbsp;|&nbsp;
+            <a href="online_users.php?tanggal=<?php echo s($kemarin); ?>">Kemarin</a>
+        </form>
+
+        <div class="filter-cari">
+            <input type="search" id="cari-guru"
+                placeholder="Cari guru atau halaman&hellip;"
+                autocomplete="off">
+            <?php if ($is_hari_ini): ?>
+            <label class="filter-aktif">
+                <input type="checkbox" id="hanya-aktif">
+                Hanya yang aktif
+            </label>
+            <?php endif; ?>
+            <span id="info-filter" class="filter-info"></span>
+        </div>
+
+    </div>
+
+    <div id="tidak-cocok" class="alert alert-warning" style="display: none;">
+        Tidak ada guru atau halaman yang cocok dengan pencarian.
     </div>
 
 
@@ -444,7 +880,15 @@ echo $OUTPUT->header();
                 $selisih = 0;
             }
 
-            if ($selisih <= $batasaktif) {
+            $teksmenit = $is_hari_ini
+                ? ' (' . online_users_selisih_teks($selisih) . ')'
+                : '';
+
+            if (!$is_hari_ini) {
+
+                $status = '<span class="guru-status-tidak">Arsip</span>';
+
+            } else if ($selisih <= $batasaktif) {
 
                 $status = '<span class="guru-status-aktif">🟢 Aktif</span>';
 
@@ -456,7 +900,9 @@ echo $OUTPUT->header();
 
             ?>
 
-            <div class="guru-block">
+            <div class="guru-block"
+                data-nama="<?php echo s(strtolower($guru['guru'])); ?>"
+                data-aktif="<?php echo ($is_hari_ini && $selisih <= $batasaktif) ? '1' : '0'; ?>">
 
                 <!-- HEADER GURU -->
 
@@ -477,13 +923,21 @@ echo $OUTPUT->header();
                             &nbsp; | &nbsp;
 
                             Akses terakhir:
-                            <?php echo s($terakhir['jam']); ?>
+                            <?php echo s($terakhir['jam']); ?><?php echo $teksmenit; ?>
 
                             &nbsp; | &nbsp;
 
                             <?php echo $status; ?>
 
                         </div>
+
+                        <?php if (!empty($guru['ringkasan'])): ?>
+                        <div class="guru-ringkasan">
+                            <?php foreach ($guru['ringkasan'] as $judulringkas => $jumlah): ?>
+                            <span class="chip"><?php echo s($judulringkas); ?> &times;<?php echo $jumlah; ?></span>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php endif; ?>
 
                     </div>
 
@@ -509,7 +963,7 @@ echo $OUTPUT->header();
                                 </th>
 
                                 <th>
-                                    File / Halaman
+                                    Halaman
                                 </th>
 
                                 <th class="ip">
@@ -531,7 +985,7 @@ echo $OUTPUT->header();
 
                         ?>
 
-                            <tr>
+                            <tr data-judul="<?php echo s(strtolower(($item['judul'] ?? '') . ' ' . $item['file'])); ?>">
 
                                 <td class="nomor">
                                     <?php echo $no++; ?>
@@ -541,12 +995,15 @@ echo $OUTPUT->header();
                                     <?php echo s($item['jam']); ?>
                                 </td>
 
-                                <td class="file-page">
-                                    <?php echo s($item['file']); ?>
+                                <td>
+                                    <div class="halaman-judul"><?php echo s($item['judul'] ?? $item['file']); ?></div>
+                                    <?php if (!empty($item['file']) && $item['file'] !== '-'): ?>
+                                    <div class="halaman-file"><?php echo s($item['file']); ?></div>
+                                    <?php endif; ?>
                                 </td>
 
                                 <td class="ip">
-                                    <?php echo s($guru['ip']); ?>
+                                    <?php echo s($item['ip'] ?? $guru['ip'] ?? '-'); ?>
                                 </td>
 
                             </tr>
@@ -569,7 +1026,11 @@ echo $OUTPUT->header();
 
     <div class="refresh-info">
 
+        <?php if ($is_hari_ini): ?>
         🔄 Halaman diperbarui otomatis setiap 30 detik.
+        <?php else: ?>
+        Arsip tanggal lalu &mdash; tidak diperbarui otomatis.
+        <?php endif; ?>
 
     </div>
 
@@ -578,11 +1039,103 @@ echo $OUTPUT->header();
 
 <script>
 
-setTimeout(function() {
+(function() {
 
-    location.reload();
+    var kunciScroll = 'online_users_scroll';
+    var kunciCari = 'online_users_cari';
+    var kunciAktif = 'online_users_hanya_aktif';
+    var cariEl = document.getElementById('cari-guru');
+    var aktifEl = document.getElementById('hanya-aktif');
+    var isHariIni = <?php echo $is_hari_ini ? 'true' : 'false'; ?>;
 
-}, 30000);
+    // Kembalikan posisi scroll setelah reload otomatis.
+    try {
+        var posScroll = sessionStorage.getItem(kunciScroll);
+        if (posScroll !== null) {
+            window.scrollTo(0, parseInt(posScroll, 10) || 0);
+            sessionStorage.removeItem(kunciScroll);
+        }
+        if (cariEl && sessionStorage.getItem(kunciCari)) {
+            cariEl.value = sessionStorage.getItem(kunciCari);
+        }
+        if (aktifEl && sessionStorage.getItem(kunciAktif) === '1') {
+            aktifEl.checked = true;
+        }
+    } catch (e) {}
+
+    function terapkanFilter() {
+
+        var q = cariEl ? cariEl.value.toLowerCase().trim() : '';
+        var hanyaAktif = aktifEl ? aktifEl.checked : false;
+        var blokList = document.querySelectorAll('.guru-block');
+        var tampil = 0;
+
+        blokList.forEach(function(blok) {
+
+            var nama = blok.getAttribute('data-nama') || '';
+            var cocokNama = !q || nama.indexOf(q) !== -1;
+            var adaBarisCocok = false;
+
+            blok.querySelectorAll('tbody tr').forEach(function(tr) {
+
+                var judul = tr.getAttribute('data-judul') || '';
+                var cocokBaris = !q || cocokNama || judul.indexOf(q) !== -1;
+                tr.style.display = cocokBaris ? '' : 'none';
+                if (cocokBaris) {
+                    adaBarisCocok = true;
+                }
+
+            });
+
+            var cocokAktif = !hanyaAktif || blok.getAttribute('data-aktif') === '1';
+            var tampilBlok = adaBarisCocok && cocokAktif;
+            blok.style.display = tampilBlok ? '' : 'none';
+            if (tampilBlok) {
+                tampil++;
+            }
+
+        });
+
+        var info = document.getElementById('info-filter');
+        if (info) {
+            info.textContent = (q || hanyaAktif)
+                ? ('Menampilkan ' + tampil + ' dari ' + blokList.length + ' guru')
+                : '';
+        }
+
+        var kosong = document.getElementById('tidak-cocok');
+        if (kosong) {
+            kosong.style.display = (blokList.length > 0 && tampil === 0) ? '' : 'none';
+        }
+
+    }
+
+    if (cariEl) {
+        cariEl.addEventListener('input', function() {
+            try { sessionStorage.setItem(kunciCari, cariEl.value); } catch (e) {}
+            terapkanFilter();
+        });
+    }
+
+    if (aktifEl) {
+        aktifEl.addEventListener('change', function() {
+            try { sessionStorage.setItem(kunciAktif, aktifEl.checked ? '1' : '0'); } catch (e) {}
+            terapkanFilter();
+        });
+    }
+
+    terapkanFilter();
+
+    // Reload otomatis hanya untuk hari ini, dan
+    // posisi scroll + pencarian ikut tersimpan.
+    if (isHariIni) {
+        setTimeout(function() {
+            try { sessionStorage.setItem(kunciScroll, window.scrollY); } catch (e) {}
+            location.reload();
+        }, 30000);
+    }
+
+})();
 
 </script>
 

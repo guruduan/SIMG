@@ -10,7 +10,8 @@ GENERATE SESI ASESMEN
 
 function jurnalmengajar_generate_sesi_asesmen(
     $mulaipukul = null,
-    $jumlahsesi_custom = null
+    $jumlahsesi_custom = null,
+    $durasi_custom = null
 ) {
 
     /*
@@ -39,11 +40,19 @@ function jurnalmengajar_generate_sesi_asesmen(
     =============================================
     */
 
-    $durasi =
-        (int)get_config(
-            'local_jurnalmengajar',
-            'asesmen_durasi_sesi'
-        );
+    if ($durasi_custom !== null) {
+
+        $durasi =
+            (int)$durasi_custom;
+
+    } else {
+
+        $durasi =
+            (int)get_config(
+                'local_jurnalmengajar',
+                'asesmen_durasi_sesi'
+            );
+    }
 
     /*
     =============================================
@@ -65,6 +74,20 @@ function jurnalmengajar_generate_sesi_asesmen(
     ISTIRAHAT
     =============================================
     */
+
+    $pakaiistirahat =
+        get_config(
+            'local_jurnalmengajar',
+            'asesmen_pakai_istirahat'
+        );
+
+    if ($pakaiistirahat === false) {
+
+        $pakaiistirahat = 1;
+    }
+
+    $pakaiistirahat =
+        (int)$pakaiistirahat;
 
     $istirahatsetelah =
         (int)get_config(
@@ -153,7 +176,7 @@ function jurnalmengajar_generate_sesi_asesmen(
         =========================================
         */
 
-        if ($i == $istirahatsetelah) {
+        if ($pakaiistirahat && $i == $istirahatsetelah) {
 
             $current =
                 strtotime(

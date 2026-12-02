@@ -11,10 +11,6 @@ jurnalmengajar_log_page_access();
 
 global $USER;
 
-$namaguru_login = trim(
-    fullname($USER)
-);
-
 $PAGE->set_url(new moodle_url('/local/jurnalmengajar/jadwal_pengawas_view.php'));
 $PAGE->set_context($context);
 $PAGE->set_title('Jadwal Pengawas');
@@ -26,6 +22,10 @@ FILTER TANGGAL
 =====================================================
 */
 $tanggal = optional_param('tanggal', date('Y-m-d'), PARAM_TEXT);
+
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+    $tanggal = date('Y-m-d');
+}
 
 /*
 =====================================================
@@ -70,10 +70,111 @@ if ($hari == 'friday') {
         ) ?: '08:00';
 }
 
-$sesiasesmen =
-    jurnalmengajar_generate_sesi_asesmen(
-        $mulaipukul
-    );
+/*
+=====================================================
+HARI GELOMBANG (10 Des: X saja, 3 gelombang 35 mnt)
+Tanggal terakhir di JSON yang sesinya <= 3,
+sementara hari lain 7 sesi, adalah hari gelombang.
+=====================================================
+*/
+$is_gelombang = false;
+
+if (!empty($jadwalpengawas)) {
+
+    $tanggal_terakhir =
+        max(array_keys($jadwalpengawas));
+
+    $max_sesi_keseluruhan = 0;
+
+    foreach ($jadwalpengawas as $tgl => $sesi_hari) {
+
+        if (is_array($sesi_hari)) {
+
+            $max_sesi_keseluruhan =
+                max(
+                    $max_sesi_keseluruhan,
+                    max(array_keys($sesi_hari))
+                );
+        }
+    }
+
+    $is_gelombang =
+        $tanggal === $tanggal_terakhir
+        && !empty($jadwalpengawas[$tanggal])
+        && count($jadwalpengawas[$tanggal]) <= 3
+        && $max_sesi_keseluruhan > 3;
+}
+
+if ($is_gelombang) {
+
+    /*
+    =============================================
+    GELOMBANG: 35 MENIT PER GELOMBANG (ASAS)
+    =============================================
+    */
+
+    $sesiasesmen = [];
+
+    $current =
+        strtotime($mulaipukul);
+
+    for ($i = 1; $i <= count($jadwalpengawas[$tanggal]); $i++) {
+
+        $mulai =
+            date('H:i:s', $current);
+
+        $selesai =
+            date(
+                'H:i:s',
+                strtotime('+35 minutes', $current)
+            );
+
+        $sesiasesmen[$i] = [
+            'sesi' => $i,
+            'mulai' => $mulai,
+            'selesai' => $selesai
+        ];
+
+        $current =
+            strtotime($selesai);
+    }
+
+} elseif ($hari == 'friday') {
+
+    /*
+    =============================================
+    JUMAT: PAKAI JUMLAH + DURASI JUMAT SENDIRI
+    (lib hanya baca durasi Sen-Kam kalau tidak
+    dikirim lewat parameter ke-2 dan ke-3)
+    =============================================
+    */
+
+    $jumlahjumat =
+        (int)get_config(
+            'local_jurnalmengajar',
+            'asesmen_jumlah_sesi_jumat'
+        ) ?: 7;
+
+    $durasijumat =
+        (int)get_config(
+            'local_jurnalmengajar',
+            'asesmen_durasi_sesi_jumat'
+        ) ?: 30;
+
+    $sesiasesmen =
+        jurnalmengajar_generate_sesi_asesmen(
+            $mulaipukul,
+            $jumlahjumat,
+            $durasijumat
+        );
+
+} else {
+
+    $sesiasesmen =
+        jurnalmengajar_generate_sesi_asesmen(
+            $mulaipukul
+        );
+}
 
 function tampil_pengawas($data, $userlogin) {
 
@@ -147,7 +248,7 @@ echo $OUTPUT->header();
                     ?>
                     <tr>
                         <td class="text-center"><?= $no++; ?></td>
-                        <td><?= s($sesi); ?></td>
+                        <td><?= $is_gelombang ? 'Gelombang ' . s($sesi) : s($sesi); ?></td>
                         <td><?= s($waktu); ?></td>
 			<td><?= tampil_pengawas($ruang['R1'] ?? null, $USER->username); ?></td>
 			<td><?= tampil_pengawas($ruang['R2'] ?? null, $USER->username); ?></td>

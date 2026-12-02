@@ -43,22 +43,62 @@ $tanggalterakhir = $DB->get_field_sql("
     FROM {local_jurnalmengajar_asesmen_jadwal}
 ");
 
-if ($hariini <= $tanggalterakhir) {
+$tanggalfilter = optional_param('tanggal', 0, PARAM_INT);
 
-    $where = "
-        WHERE j.tanggal <= :hariini
-    ";
+$wheres = [];
+$params = [];
 
-    $params = [
-        'hariini' => $hariini
-    ];
+if ($tanggalterakhir && $hariini <= $tanggalterakhir) {
 
-} else {
-
-    $where = '';
-
-    $params = [];
+    $wheres[] = 'j.tanggal <= :hariini';
+    $params['hariini'] = $hariini;
 }
+
+if ($tanggalfilter) {
+
+    $wheres[] = 'j.tanggal = :tanggalfilter';
+    $params['tanggalfilter'] = $tanggalfilter;
+}
+
+$where = $wheres ? 'WHERE ' . implode(' AND ', $wheres) : '';
+
+/*
+=========================================
+FILTER TANGGAL
+=========================================
+*/
+
+$tanggalopsi = $DB->get_records_sql("
+    SELECT DISTINCT tanggal
+    FROM {local_jurnalmengajar_asesmen_jadwal}
+    WHERE tanggal <= :hariini
+    ORDER BY tanggal
+", ['hariini' => $hariini]);
+
+echo '<form method="get" class="form-inline my-3">';
+
+echo '<label class="mr-2 font-weight-bold">Tanggal:</label>';
+
+echo '<select name="tanggal" class="form-control mr-2" onchange="this.form.submit()">';
+
+echo '<option value="0">-- Semua tanggal --</option>';
+
+foreach ($tanggalopsi as $t) {
+
+    $selected = ($tanggalfilter == $t->tanggal) ? ' selected' : '';
+
+    echo '<option value="' . $t->tanggal . '"' . $selected . '>';
+
+    echo tanggal_indo($t->tanggal, 'tanggal');
+
+    echo '</option>';
+}
+
+echo '</select>';
+
+echo '<button type="submit" class="btn btn-primary">Tampilkan</button>';
+
+echo '</form>';
 
 /*
 =========================================
@@ -84,7 +124,8 @@ SELECT
     j.tanggal,
     j.sesiaktual,
 
-    u.lastname AS pengawas
+    MIN(d.pengawasid) AS pengawasid,
+    MIN(u.lastname) AS pengawas
 
 FROM
     {local_jurnalmengajar_asesmen} a
@@ -116,10 +157,54 @@ ORDER BY
     j.sesiaktual ASC
 ";
 
-$rows = $DB->get_recordset_sql(
+$rows = $DB->get_records_sql(
     $sql,
     $params
 );
+
+/*
+=========================================
+REKAP SEKALIGUS (1 QUERY, BUKAN 5 PER BARIS)
+=========================================
+*/
+
+$rekapmap = [];
+
+$rekaps = $DB->get_records_sql("
+    SELECT
+        CONCAT(
+            asesmenid,
+            '_',
+            tanggal,
+            '_',
+            sesiaktual
+        ) AS id,
+        COUNT(DISTINCT CASE WHEN status = 'H' THEN userid END) AS hadir,
+        COUNT(DISTINCT CASE WHEN status = 'S' THEN userid END) AS sakit,
+        COUNT(DISTINCT CASE WHEN status = 'I' THEN userid END) AS izin,
+        COUNT(DISTINCT CASE WHEN status = 'A' THEN userid END) AS alpa,
+        COUNT(DISTINCT CASE WHEN status = 'D' THEN userid END) AS dispensasi
+    FROM {local_jurnalmengajar_asesmen_detail}
+    GROUP BY asesmenid, tanggal, sesiaktual
+");
+
+foreach ($rekaps as $rk) {
+    $rekapmap[$rk->id] = $rk;
+}
+
+/*
+=========================================
+SESI TERBANYAK (UNTUK LABEL GELOMBANG)
+=========================================
+*/
+
+$maxsesi = 0;
+
+foreach ($rows as $r) {
+    if ($r->sesiaktual > $maxsesi) {
+        $maxsesi = $r->sesiaktual;
+    }
+}
 
 echo '<table class="table table-bordered table-striped">';
 
@@ -156,68 +241,21 @@ foreach ($rows as $r) {
     $style = '';
 
     if (
-        !empty($r->pengawas) &&
-        trim($r->pengawas) == trim($USER->lastname)
+        !empty($r->pengawasid) &&
+        (int)$r->pengawasid === (int)$USER->id
     ) {
         $style = ' style="background:#eb7734;font-weight:bold;"';
     }
 
     echo '<tr' . $style . '>';
 
-    $hadir = $DB->count_records_select(
-    'local_jurnalmengajar_asesmen_detail',
-    'asesmenid = ? AND tanggal = ? AND sesiaktual = ? AND status = ?',
-    [
-        $r->asesmenid,
-        $r->tanggal,
-        $r->sesiaktual,
-        'H'
-    ]
-);
+    $rek = $rekapmap[$r->id] ?? null;
 
-$sakit = $DB->count_records_select(
-    'local_jurnalmengajar_asesmen_detail',
-    'asesmenid = ? AND tanggal = ? AND sesiaktual = ? AND status = ?',
-    [
-        $r->asesmenid,
-        $r->tanggal,
-        $r->sesiaktual,
-        'S'
-    ]
-);
-
-$izin = $DB->count_records_select(
-    'local_jurnalmengajar_asesmen_detail',
-    'asesmenid = ? AND tanggal = ? AND sesiaktual = ? AND status = ?',
-    [
-        $r->asesmenid,
-        $r->tanggal,
-        $r->sesiaktual,
-        'I'
-    ]
-);
-
-$alpa = $DB->count_records_select(
-    'local_jurnalmengajar_asesmen_detail',
-    'asesmenid = ? AND tanggal = ? AND sesiaktual = ? AND status = ?',
-    [
-        $r->asesmenid,
-        $r->tanggal,
-        $r->sesiaktual,
-        'A'
-    ]
-);
-
-$dispensasi = $DB->count_records_select(
-    'local_jurnalmengajar_asesmen_detail',
-    'asesmenid = ? AND tanggal = ? AND sesiaktual = ? AND status = ?',
-    [
-        $r->asesmenid,
-        $r->tanggal,
-        $r->sesiaktual,
-        'D'
-    ]
-);
+    $hadir      = $rek ? (int)$rek->hadir : 0;
+    $sakit      = $rek ? (int)$rek->sakit : 0;
+    $izin       = $rek ? (int)$rek->izin : 0;
+    $alpa       = $rek ? (int)$rek->alpa : 0;
+    $dispensasi = $rek ? (int)$rek->dispensasi : 0;
 
    echo '<td>' .
     $no++ .
@@ -226,8 +264,15 @@ $dispensasi = $DB->count_records_select(
         tanggal_indo($r->tanggal, 'tanggal') .
         '</td>';
 
+    $isgelombang = (
+        $tanggalterakhir &&
+        $r->tanggal == $tanggalterakhir &&
+        $maxsesi > 3 &&
+        $r->sesiaktual <= 3
+    );
+
     echo '<td>' .
-        $r->sesiaktual .
+        ($isgelombang ? 'Gelombang ' . $r->sesiaktual : $r->sesiaktual) .
         '</td>';
 
     echo '<td>' .
@@ -269,7 +314,6 @@ echo '</td>';
     echo '</tr>';
 
 }
-    $rows->close();
 
 echo '</table>';
 

@@ -28,6 +28,39 @@ if (!is_array($walimapping)) {
     $walimapping = [];
 }
 
+// Format BARU per tahun ajaran (walikelas_manage.php, 13 Nov 2026):
+// {"2026/2027": {cohortid: userid}} — ratakan ke {cohortid: userid}
+// untuk tahun berjalan, supaya array_values() di bawah ini berisi
+// userid (angka), bukan array per tahun. Tanpa ini, array_unique()
+// memberi Warning "Array to string conversion" dan get_in_or_equal()
+// melempar TypeError (mysqli::real_escape_string() menerima array).
+// Format LAMA (flat, {cohortid: userid}) tetap jalan.
+$tahunajaran_config = get_config('local_jurnalmengajar', 'tahun_ajaran');
+if (is_string($tahunajaran_config) && preg_match('/^\d{4}\/\d{4}$/', $tahunajaran_config)) {
+    $tahunajaran_berjalan = $tahunajaran_config;
+} else {
+    $bulan_ini = (int)date('n');
+    $tahun_mulai = ($bulan_ini >= 7) ? (int)date('Y') : (int)date('Y') - 1;
+    $tahunajaran_berjalan = $tahun_mulai . '/' . ($tahun_mulai + 1);
+}
+if (isset($walimapping[$tahunajaran_berjalan]) && is_array($walimapping[$tahunajaran_berjalan])) {
+    $walimapping = $walimapping[$tahunajaran_berjalan];
+} elseif (!empty($walimapping)) {
+    $is_flat = true;
+    foreach ($walimapping as $v) {
+        if (is_array($v)) {
+            $is_flat = false;
+            break;
+        }
+    }
+    if (!$is_flat) {
+        // Format per tahun tapi tahun berjalan tidak ada: pakai tahun terbaru.
+        $tahun_list = array_keys($walimapping);
+        rsort($tahun_list, SORT_STRING);
+        $walimapping = $walimapping[$tahun_list[0]];
+    }
+}
+
 // Pre-fetch nama-nama Wali Kelas agar tidak perlu query berulang di dalam loop
 $walinames = [];
 if (!empty($walimapping)) {

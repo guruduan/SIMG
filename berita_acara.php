@@ -25,6 +25,7 @@ if (
     $asesmenid   = required_param('asesmenid', PARAM_INT);
     $tanggal     = required_param('tanggal', PARAM_INT);
     $sesiaktual  = required_param('sesiaktual', PARAM_INT);
+    $ruang       = optional_param('ruang', '', PARAM_TEXT);
 
     $statuslist = optional_param_array(
         'status',
@@ -40,9 +41,47 @@ if (
     
     $statusvalid = ['H','S','I','A','D'];
 
+    /*
+    =========================================
+    VALIDASI ASESMEN + PESERTA
+    =========================================
+    */
+
+    $asesmencek = $DB->get_record(
+        'local_jurnalmengajar_asesmen',
+        ['id' => $asesmenid]
+    );
+
+    if (!$asesmencek) {
+
+        redirect(
+            new moodle_url(
+                '/local/jurnalmengajar/berita_acara.php'
+            ),
+            'Data asesmen tidak ditemukan',
+            null,
+            \core\output\notification::NOTIFY_ERROR
+        );
+    }
+
+    $pesertaids = $DB->get_fieldset_select(
+        'local_jurnalmengajar_asesmen_peserta',
+        'userid',
+        'asesmenid = :asesmenid',
+        ['asesmenid' => $asesmenid]
+    );
+
+    $pesertaids = array_map('intval', $pesertaids);
+
 foreach ($statuslist as $userid => $status) {
 
-    if (!in_array($status, $statusvalid)) {
+    $userid = (int)$userid;
+
+    if (!in_array($userid, $pesertaids, true)) {
+        continue;
+    }
+
+    if (!in_array($status, $statusvalid, true)) {
         $status = 'H';
     }
 
@@ -144,7 +183,12 @@ if ($catatanlama) {
 
 redirect(
     new moodle_url(
-        '/local/jurnalmengajar/berita_acara.php'
+        '/local/jurnalmengajar/berita_acara.php',
+        [
+            'tanggal' => $tanggal,
+            'sesiaktual' => $sesiaktual,
+            'ruang' => $ruang
+        ]
     ),
     'Berita acara berhasil disimpan'
 );
@@ -173,17 +217,58 @@ $tanggals = $DB->get_records_sql("
     ORDER BY tanggal
 ");
 
-$sesis = $DB->get_records_sql("
-    SELECT DISTINCT sesiaktual
-    FROM {local_jurnalmengajar_asesmen_jadwal}
-    ORDER BY sesiaktual
-");
+if ($tanggal) {
 
-$ruangs = $DB->get_records_sql("
-    SELECT DISTINCT ruang
-    FROM {local_jurnalmengajar_asesmen}
-    ORDER BY ruang
-");
+    $sesis = $DB->get_records_sql("
+        SELECT DISTINCT sesiaktual
+        FROM {local_jurnalmengajar_asesmen_jadwal}
+        WHERE tanggal = :tanggal
+        ORDER BY sesiaktual
+    ", ['tanggal' => $tanggal]);
+
+} else {
+
+    $sesis = $DB->get_records_sql("
+        SELECT DISTINCT sesiaktual
+        FROM {local_jurnalmengajar_asesmen_jadwal}
+        ORDER BY sesiaktual
+    ");
+}
+
+if ($tanggal && $sesiaktual) {
+
+    $ruangs = $DB->get_records_sql("
+        SELECT DISTINCT a.ruang
+        FROM {local_jurnalmengajar_asesmen} a
+        JOIN {local_jurnalmengajar_asesmen_jadwal} j
+          ON j.asesmenid = a.id
+        WHERE j.tanggal = :tanggal
+          AND j.sesiaktual = :sesi
+        ORDER BY a.ruang
+    ", [
+        'tanggal' => $tanggal,
+        'sesi' => $sesiaktual
+    ]);
+
+} elseif ($tanggal) {
+
+    $ruangs = $DB->get_records_sql("
+        SELECT DISTINCT a.ruang
+        FROM {local_jurnalmengajar_asesmen} a
+        JOIN {local_jurnalmengajar_asesmen_jadwal} j
+          ON j.asesmenid = a.id
+        WHERE j.tanggal = :tanggal
+        ORDER BY a.ruang
+    ", ['tanggal' => $tanggal]);
+
+} else {
+
+    $ruangs = $DB->get_records_sql("
+        SELECT DISTINCT ruang
+        FROM {local_jurnalmengajar_asesmen}
+        ORDER BY ruang
+    ");
+}
 
 /*
 ==================================================
@@ -297,6 +382,14 @@ echo '</tr>';
 
 echo '</table>';
 
+echo '<button
+        type="submit"
+        class="btn btn-primary">
+        Tampilkan
+      </button>';
+
+echo '<br><br>';
+
 echo '</form>';
 
 echo '<hr>';
@@ -366,8 +459,20 @@ if (!empty($tanggal)
                 p.*,
                 u.lastname,
                 c.name AS kelas
-            FROM
+            FROM (
+                SELECT
+                    userid,
+                    asesmenid,
+                    MIN(id) AS minid
+                FROM
+                    {local_jurnalmengajar_asesmen_peserta}
+                GROUP BY
+                    userid,
+                    asesmenid
+            ) d
+            JOIN
                 {local_jurnalmengajar_asesmen_peserta} p
+                    ON p.id = d.minid
             JOIN
                 {user} u
                     ON u.id = p.userid

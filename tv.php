@@ -585,6 +585,22 @@ if ($hari_en == 'friday') {
             'asesmen_jumlah_sesi_jumat'
         ) ?: 5;
 
+    /*
+    =====================================
+    DURASI JUMAT (perbaikan 29 Nov 2026):
+    dulu lib dipanggil tanpa durasi, jadi
+    Jumat ikut durasi Senin-Kamis (70 mnt)
+    padahal Jumat 30 mnt. Sekarang durasi
+    Jumat dikirim eksplisit (argumen ke-3).
+    =====================================
+    */
+
+    $durasi =
+        get_config(
+            'local_jurnalmengajar',
+            'asesmen_durasi_sesi_jumat'
+        ) ?: 30;
+
 } else {
 
     $mulaipukul =
@@ -598,12 +614,19 @@ if ($hari_en == 'friday') {
             'local_jurnalmengajar',
             'asesmen_jumlah_sesi'
         ) ?: 10;
+
+    $durasi =
+        get_config(
+            'local_jurnalmengajar',
+            'asesmen_durasi_sesi'
+        ) ?: 40;
 }
 
 $sesiasesmen =
     jurnalmengajar_generate_sesi_asesmen(
         $mulaipukul,
-        $jumlahsesi
+        $jumlahsesi,
+        $durasi
     );
 
 $jadwalpengawas = [];
@@ -618,6 +641,78 @@ if (file_exists($jsonfile)) {
 
     $jadwalpengawas =
         json_decode($json, true);
+}
+
+/*
+=====================================================
+HARI GELOMBANG (perbaikan 29 Nov 2026)
+-----------------------------------------------------
+Hari terakhir asesmen (10 Des 2026) hanya untuk
+kelas X: 3 gelombang x 35 menit, bukan 7 sesi x
+70 menit. Ciri harinya: tanggal terakhir di
+jadwal_pengawas.json, jumlah sesi hari itu <= 3,
+sementara hari lain punya lebih dari 3 sesi.
+Kalau ciri itu cocok, sesi dibangun ulang sebagai
+3 gelombang dari jam mulai hari itu; nomor
+gelombang 1-3 sama dengan nomor sesi di JSON,
+jadi pencarian pengawas tidak berubah.
+=====================================================
+*/
+
+$is_gelombang = false;
+
+if (!empty($jadwalpengawas)) {
+
+    $tanggalpengawas =
+        array_keys($jadwalpengawas);
+
+    sort($tanggalpengawas);
+
+    $tanggalterakhirpengawas =
+        end($tanggalpengawas);
+
+    $maxsesi = 0;
+
+    foreach ($jadwalpengawas as $sisihari) {
+        $maxsesi = max($maxsesi, count($sisihari));
+    }
+
+    $sesihariini =
+        isset($jadwalpengawas[$tanggalhariini])
+            ? count($jadwalpengawas[$tanggalhariini])
+            : 0;
+
+    if (
+        $tanggalhariini === $tanggalterakhirpengawas
+        && $sesihariini > 0
+        && $sesihariini <= 3
+        && $maxsesi > 3
+    ) {
+        $is_gelombang = true;
+    }
+}
+
+if ($is_gelombang) {
+
+    $durasi_gelombang = 35;
+
+    $sesiasesmen = [];
+
+    $mulai =
+        strtotime($tanggalhariini . ' ' . $mulaipukul);
+
+    for ($g = 1; $g <= 3; $g++) {
+
+        $selesai = $mulai + $durasi_gelombang * 60;
+
+        $sesiasesmen[$g] = [
+            'sesi'    => $g,
+            'mulai'   => date('H:i:s', $mulai),
+            'selesai' => date('H:i:s', $selesai),
+        ];
+
+        $mulai = $selesai;
+    }
 }
 
 /*
@@ -1319,7 +1414,7 @@ SIMULASI
 
 .simulasi{
     position:fixed;
-    top:160px;
+    top:360px;
     right:20px;
     background:#dc2626;
     color:white;
@@ -1778,6 +1873,98 @@ if (is_array($jadwal_sholat)) {
 
 <?php endif; ?>
 
+<?php
+// =====================================================
+// BLOK MATA PELAJARAN HARI INI (revisi 29 Nov 2026)
+// =====================================================
+// Dibaca dari jadwal_mapel.json (diimport dari PDF jadwal
+// ASAS lewat jadwal_pengawas.php). Kelas-kelas yang mapelnya
+// sama digabung jadi satu baris, mis. 1 Des:
+//   "FISIKA, SEJARAH — X, XI D-E, XII A-D"
+//   "MTK LANJUT, SEJARAH — XI A-C"
+// Jadi murid XI-A dan XI-F yang beda mapel tetap tampil
+// tepat — tidak digabung jadi satu tingkat. Kalau JSON belum
+// diimport, blok tidak tampil (halaman jalan seperti biasa).
+function format_daftar_kelas_mapel(array $kelas): string {
+    $per_tingkat = [];
+    foreach ($kelas as $k) {
+        if (preg_match('/^(XII|XI|X)-([A-Z])$/', $k, $m)) {
+            $per_tingkat[$m[1]][] = $m[2];
+        }
+    }
+    $bagian = [];
+    foreach (['X', 'XI', 'XII'] as $t) {
+        if (empty($per_tingkat[$t])) {
+            continue;
+        }
+        $huruf = array_values(array_unique($per_tingkat[$t]));
+        sort($huruf);
+        if ($huruf === ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+            $bagian[] = $t;
+            continue;
+        }
+        $rentang = [];
+        $awal = $huruf[0];
+        $akhir = $huruf[0];
+        for ($i = 1; $i < count($huruf); $i++) {
+            if (ord($huruf[$i]) === ord($akhir) + 1) {
+                $akhir = $huruf[$i];
+            } else {
+                $rentang[] = ($awal === $akhir) ? $awal : ($awal . '-' . $akhir);
+                $awal = $akhir = $huruf[$i];
+            }
+        }
+        $rentang[] = ($awal === $akhir) ? $awal : ($awal . '-' . $akhir);
+        $bagian[] = $t . ' ' . implode(', ', $rentang);
+    }
+    return implode(', ', $bagian);
+}
+
+function blok_mapel_hari_tv(string $tanggal_ymd): string {
+    $jsonfile = __DIR__ . '/jadwal_mapel.json';
+    if (!file_exists($jsonfile)) {
+        return '';
+    }
+    $isi = json_decode(file_get_contents($jsonfile), true);
+    if (!is_array($isi) || empty($isi[$tanggal_ymd]) || !is_array($isi[$tanggal_ymd])) {
+        return '';
+    }
+    $per_mapel = [];
+    foreach ($isi[$tanggal_ymd] as $kelas => $mapel) {
+        if (!is_array($mapel) || empty($mapel)) {
+            continue;
+        }
+        $kunci = implode(', ', array_map('strval', $mapel));
+        $per_mapel[$kunci][] = (string)$kelas;
+    }
+    if (empty($per_mapel)) {
+        return '';
+    }
+    // Urutkan tiap kelompok kelasnya, lalu urutkan kelompok
+    // berdasar kelas pertamanya (X dulu, lalu XI, XII).
+    foreach ($per_mapel as &$daftar) {
+        usort($daftar, 'strnatcmp');
+    }
+    unset($daftar);
+    uasort($per_mapel, function ($a, $b) {
+        return strnatcmp($a[0], $b[0]);
+    });
+    $html = '<div class="mapel-hari">'
+        . '<div class="mapel-hari-judul">MATA PELAJARAN HARI INI</div>';
+    foreach ($per_mapel as $kunci => $daftar) {
+        $html .= '<div class="mapel-hari-baris">'
+            . '<span class="mapel-nama">' . htmlspecialchars($kunci, ENT_QUOTES, 'UTF-8') . '</span>'
+            . ' &mdash; '
+            . '<span class="mapel-kelas">' . htmlspecialchars(format_daftar_kelas_mapel($daftar), ENT_QUOTES, 'UTF-8') . '</span>'
+            . '</div>';
+    }
+    $html .= '</div>';
+    return $html;
+}
+
+$blok_mapel_hari = ($mode_tv === 'ASESMEN') ? blok_mapel_hari_tv($tanggalhariini) : '';
+?>
+
 <?php if ($mode_tv === 'ASESMEN'): ?>
 
 <div class="asesmen-header">
@@ -1814,6 +2001,36 @@ if (is_array($jadwal_sholat)) {
     font-size:24px;
     font-weight:bold;
     color:#2e7d32;
+}
+
+.mapel-hari{
+    margin:15px 20px;
+    padding:15px 20px;
+    border-radius:16px;
+    background:#eef3e6;
+    text-align:center;
+}
+
+.mapel-hari-judul{
+    font-size:26px;
+    font-weight:bold;
+    color:#2e7d32;
+    margin-bottom:10px;
+    letter-spacing:2px;
+}
+
+.mapel-hari-baris{
+    font-size:30px;
+    line-height:1.45;
+    color:#1a1a1a;
+}
+
+.mapel-hari-baris .mapel-nama{
+    font-weight:bold;
+}
+
+.mapel-hari-baris .mapel-kelas{
+    color:#444444;
 }
 
 .asesmen-wrapper{
@@ -1918,6 +2135,8 @@ if (is_array($jadwal_sholat)) {
 
 </style>
 
+<?= $blok_mapel_hari; ?>
+
 <div class="asesmen-wrapper">
 
     <div class="asesmen-grid">
@@ -1929,13 +2148,13 @@ if (is_array($jadwal_sholat)) {
         <div class="asesmen-card">
 
             <div class="asesmen-title">
-                PENGAWAS SESI AKTIF
+                <?= $is_gelombang ? 'PENGAWAS GELOMBANG AKTIF' : 'PENGAWAS SESI AKTIF'; ?>
             </div>
 
             <div class="asesmen-info">
 
                 <div class="asesmen-label">
-                    SESI KE
+                    <?= $is_gelombang ? 'GELOMBANG KE' : 'SESI KE'; ?>
                 </div>
 
                 <div class="asesmen-value">
@@ -1993,13 +2212,13 @@ if (is_array($jadwal_sholat)) {
         <div class="asesmen-card">
 
             <div class="asesmen-title">
-                PENGAWAS SESI BERIKUTNYA
+                <?= $is_gelombang ? 'PENGAWAS GELOMBANG BERIKUTNYA' : 'PENGAWAS SESI BERIKUTNYA'; ?>
             </div>
 
             <div class="asesmen-info">
 
                 <div class="asesmen-label">
-                    SESI KE
+                    <?= $is_gelombang ? 'GELOMBANG KE' : 'SESI KE'; ?>
                 </div>
 
                 <div class="asesmen-value">
@@ -2495,6 +2714,10 @@ setInterval(updateCountdownKBM, 1000);
   memutar file MP3 siap pakai dari folder suara/ :
       suara/jam-1.mp3 ... suara/jam-12.mp3
       suara/suara-aktif.mp3  (bunyi tes tombol)
+      suara/sesi-1.mp3 ... suara/sesi-7.mp3 (mode ASESMEN;
+          perbaikan 29 Nov 2026)
+      suara/gelombang-1.mp3 ... suara/gelombang-3.mp3
+          (hari gelombang, 10 Des 2026)
 - TIDAK ada lagi suara cadangan robot/TTS. Dulu
   fallback speechSynthesis inilah yang bersuara
   laki-laki asing di TV saat MP3 gagal diputar
@@ -2514,9 +2737,16 @@ setInterval(updateCountdownKBM, 1000);
 
     const MODE_TV   = <?= json_encode($mode_tv); ?>;
     const JAM_AKTIF = <?= (int)$jamaktif; ?>;
+    const SESI_AKTIF = <?= (int)$sesiaktif; ?>;
+    const IS_GELOMBANG = <?= !empty($is_gelombang) ? 'true' : 'false'; ?>;
     const TANGGAL   = <?= json_encode($tanggalhariini); ?>;
     const VERSI_SUARA = '20261109-7'; // naikkan angka ini setiap mengganti file MP3, agar cache browser TV kalah
-    const FILE_MP3  = JAM_AKTIF > 0 ? 'suara/jam-' + JAM_AKTIF + '.mp3?v=' + VERSI_SUARA : '';
+    // Mode ASESMEN (perbaikan 29 Nov 2026): bunyikan sesi/gelombang
+    // yang sedang berjalan (suara/sesi-N.mp3 atau
+    // suara/gelombang-N.mp3); mode KBM seperti dulu (jam-N.mp3).
+    const FILE_MP3  = (MODE_TV === 'ASESMEN' && SESI_AKTIF > 0)
+        ? 'suara/' + (IS_GELOMBANG ? 'gelombang-' : 'sesi-') + SESI_AKTIF + '.mp3?v=' + VERSI_SUARA
+        : (JAM_AKTIF > 0 ? 'suara/jam-' + JAM_AKTIF + '.mp3?v=' + VERSI_SUARA : '');
 
     const btn     = document.getElementById('tombolSuara');
     const audio   = document.getElementById('audioJam');
@@ -2577,7 +2807,9 @@ setInterval(updateCountdownKBM, 1000);
 
     function bunyikanJam(paksa) {
         const kunci = 'simtv_suara_terakhir';
-        const idKunci = TANGGAL + '|jamke-' + JAM_AKTIF;
+        const idKunci = TANGGAL + '|' + (MODE_TV === 'ASESMEN'
+            ? (IS_GELOMBANG ? 'gelombang-' : 'sesi-') + SESI_AKTIF
+            : 'jamke-' + JAM_AKTIF);
         let terakhir = null;
         try {
             terakhir = sessionStorage.getItem(kunci);
@@ -2616,7 +2848,7 @@ setInterval(updateCountdownKBM, 1000);
         } catch (e) {}
         perbaruiTombol();
         sembunyikanOverlay();
-        if (JAM_AKTIF > 0) {
+        if (FILE_MP3) {
             bunyikanJam(true);
         } else {
             putar('suara/suara-aktif.mp3?v=' + VERSI_SUARA, false);
@@ -2631,7 +2863,7 @@ setInterval(updateCountdownKBM, 1000);
         } catch (e) {}
         sembunyikanOverlay();
         perbaruiTombol();
-        if (JAM_AKTIF > 0) {
+        if (FILE_MP3) {
             bunyikanJam(true);
         } else {
             putar('suara/suara-aktif.mp3?v=' + VERSI_SUARA, false);
@@ -2650,7 +2882,7 @@ setInterval(updateCountdownKBM, 1000);
 
     perbaruiTombol();
 
-    if (suaraAktif() && MODE_TV === 'KBM' && JAM_AKTIF > 0) {
+    if (suaraAktif() && ((MODE_TV === 'KBM' && JAM_AKTIF > 0) || (MODE_TV === 'ASESMEN' && SESI_AKTIF > 0))) {
         setTimeout(function () {
             bunyikanJam(false);
         }, 1200);
@@ -2669,7 +2901,9 @@ setInterval(updateCountdownKBM, 1000);
   (2) tepat saat masuk waktu
       -> suara/masuk-<slug>.mp3
 - slug: subuh, zuhur, asar, magrib, isya.
-- Pengecekan tiap 1 detik memakai patokan jam SERVER.
+- Pengecekan tiap 1 detik memakai patokan jam SERVER,
+  dihitung sebagai WITA (UTC+8) dari UTC — zona waktu TV
+  tidak berpengaruh (perbaikan 24 Nov 2026).
 - localStorage mencegah bunyi ulang setelah reload
   di menit yang sama. Tanpa fallback suara robot:
   gagal putar = diam.
@@ -2682,10 +2916,12 @@ setInterval(updateCountdownKBM, 1000);
     const VERSI = '20261109-7';
     // Patokan waktu = JAM SERVER (bukan jam TV!). Jam TV bisa
     // meleset/salah zona waktu — itu sebabnya pengingat pernah
-    // bunyi hampir 1 jam terlambat pada 2026-11-11. Jam TV di
-    // sini hanya dipakai sebagai stopwatch sejak halaman dimuat;
-    // halaman reload tiap pergantian jam sehingga patokan ini
-    // selalu segar.
+    // bunyi hampir 1 jam terlambat pada 2026-11-11, dan lagi
+    // pada 24 Nov 2026. Jam TV di sini hanya dipakai sebagai
+    // stopwatch sejak halaman dimuat; halaman reload tiap
+    // pergantian jam sehingga patokan ini selalu segar.
+    // Perbaikan 24 Nov: jam WITA dihitung dari UTC + 8 jam
+    // (lihat cekSholat), jadi zona waktu TV tidak berpengaruh.
     const EPOCH_SERVER = <?= (int) (time() * 1000); ?>;
     const T0 = Date.now();
 
@@ -2727,9 +2963,15 @@ setInterval(updateCountdownKBM, 1000);
     }
 
     function cekSholat() {
-        const sekarang = new Date(EPOCH_SERVER + (Date.now() - T0));
-        const tgl = sekarang.getFullYear() + '-' + dua(sekarang.getMonth() + 1) + '-' + dua(sekarang.getDate());
-        const detikIni = sekarang.getHours() * 3600 + sekarang.getMinutes() * 60 + sekarang.getSeconds();
+        // WITA = UTC+8, dihitung dari UTC — BUKAN dari getHours().
+        // getHours() mengikuti zona waktu TV; kalau TV tersetel WIB
+        // (UTC+7), pengingat bunyi 1 jam terlambat (kejadian 11 Nov
+        // dan 24 Nov 2026). Dengan getUTC* + 8 jam, zona waktu TV
+        // tidak berpengaruh lagi, apa pun pengaturannya.
+        const msWita = EPOCH_SERVER + (Date.now() - T0) + 8 * 3600 * 1000;
+        const sekarang = new Date(msWita);
+        const tgl = sekarang.getUTCFullYear() + '-' + dua(sekarang.getUTCMonth() + 1) + '-' + dua(sekarang.getUTCDate());
+        const detikIni = sekarang.getUTCHours() * 3600 + sekarang.getUTCMinutes() * 60 + sekarang.getUTCSeconds();
 
         DAFTAR.forEach(function (item) {
             const bagian = item.jam.split(':');

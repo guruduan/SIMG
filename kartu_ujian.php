@@ -535,6 +535,18 @@ foreach ($selected_cohorts as $cid) {
     }
 }
 $plan = build_plan($filtered_cohorts, $rooms, $tanggal_mulai, $jumlah_hari, $mode_urut);
+
+// Hari terakhir hanya untuk kelas X (3 gelombang): jumlah gelombang
+// hari terakhir dihitung dari murid X saja, bukan dari semua murid.
+$x_count = 0;
+foreach ($plan->ordered_students as $os) {
+    if (tingkat_dari_cohort($os->cohortname ?? '') === 'X') {
+        $x_count++;
+    }
+}
+$num_sessions_x = max(1, (int) ceil($x_count / max(1, $plan->total_capacity)));
+$last_didx = count($plan->exam_dates) - 1;
+$last_day_x_only = count($plan->exam_dates) > 1;
 }
 
 // ---------------- ACTION: GENERATE KARTU (fix tombol previously) ----------------
@@ -719,6 +731,7 @@ foreach ($assignments as $a) {
     }
 
     $sno = (int)$a['session'];
+    $is_x = tingkat_dari_cohort($a['user']->cohortname ?? '') === 'X';
 
     foreach ($plan->exam_dates as $didx => $ed) {
 
@@ -726,11 +739,23 @@ foreach ($assignments as $a) {
             continue;
         }
 
+        // Hari terakhir hanya untuk kelas X: XI/XII tidak dapat jadwal.
+        if ($last_day_x_only && $didx === $last_didx && !$is_x) {
+            continue;
+        }
+
         $tanggal = strtotime($ed);
 
-        $s_on_day =
-            ((($sno - 1) + $didx)
-            % $plan->num_sessions) + 1;
+        // Hari terakhir kelas X memakai gelombangnya sendiri (1..3).
+        if ($last_day_x_only && $didx === $last_didx) {
+            $s_on_day =
+                ((($sno - 1) + $didx)
+                % $num_sessions_x) + 1;
+        } else {
+            $s_on_day =
+                ((($sno - 1) + $didx)
+                % $plan->num_sessions) + 1;
+        }
 
         $jadwal = new stdClass();
         $jadwal->asesmenid  = $asesmenid;
@@ -829,9 +854,10 @@ $pdf->SetX($headerAreaX); $pdf->Cell($headerAreaW,5,$sekolah_tahun,0,1,'C');
 
 // tanggal ujian juga di headerArea agar tidak tertutup logo
 $student_dates = $plan->exam_dates;
-$cohortname_for_check = isset($stu->cohortname) ? trim($stu->cohortname) : '';
-if ($cohortname_for_check !== '' && (preg_match('/^XI/i', $cohortname_for_check) || preg_match('/^XII/i', $cohortname_for_check))) {
-    if (count($student_dates) > 1) array_pop($student_dates);
+// Hari terakhir hanya untuk kelas X (3 gelombang): kartu XI/XII
+// tidak menampilkan tanggal terakhir itu.
+if ($last_day_x_only && tingkat_dari_cohort($stu->cohortname ?? '') !== 'X') {
+    array_pop($student_dates);
 }
 $student_dates = is_array($student_dates) ? array_values(array_filter($student_dates, function($v){ return !is_null($v) && $v !== ''; })) : [];
 if (empty($student_dates) && !empty($plan->exam_dates)) $student_dates = array_values($plan->exam_dates);
@@ -905,7 +931,7 @@ $pdf->SetTextColor(0, 0, 0);
         // Tanggal labels
         $pdf->SetFont('helvetica','',$fontDay);
         $pdf->SetX($leftX);
-        $pdf->Cell($labelW,5,'Tanggal',1,0,'L');
+        $pdf->Cell($labelW,5,'Tgl',1,0,'L');
         foreach ($student_dates as $ed) {
             $lab = '';
             if (!empty($ed)) {
@@ -926,7 +952,11 @@ $pdf->SetTextColor(0, 0, 0);
                 $ed = $student_dates[$didx];
             }
 
-           $s_on_day = ((($sno - 1) + $didx) % $plan->num_sessions) + 1;
+           if ($last_day_x_only && $didx === $last_didx) {
+               $s_on_day = ((($sno - 1) + $didx) % $num_sessions_x) + 1;
+           } else {
+               $s_on_day = ((($sno - 1) + $didx) % $plan->num_sessions) + 1;
+           }
 $txt = (string)$s_on_day;
 
 
@@ -972,6 +1002,13 @@ if ($action === 'attendance' && confirm_sesskey()) {
     for ($s = 1; $s <= $num_sessions; $s++) {
         $slots = $seating_by_session[$s] ?? [];
         $students_in_s = $plan->sessions[$s] ?? [];
+        $sheet_has_x = false;
+        foreach ($students_in_s as $ss_stu) {
+            if (tingkat_dari_cohort($ss_stu->cohortname ?? '') === 'X') {
+                $sheet_has_x = true;
+                break;
+            }
+        }
         // map slot index -> student assigned in session s
         $slot_student = [];
         for ($i = 0; $i < count($slots); $i++) {
@@ -981,11 +1018,19 @@ if ($action === 'attendance' && confirm_sesskey()) {
         // group slots by room
         $roomnames = array_map(function($r){ return $r['name']; }, $rooms);
         foreach ($roomnames as $rname) {
-            // collect rows: all slots that belong to this room (preserve slot order)
+            // collect rows: only slots that actually have a student (preserve slot order)
+            // Slot kosong (kapasitas ruang yang tidak terisi, mis. sesi terakhir
+            // yang muridnya tinggal sisa) TIDAK dicetak: kalau ikut dihitung,
+            // halaman terakhir lembar itu hanya berisi baris-baris kosong +
+            // blok Nama/Tanda Tangan Pengawas, sementara halaman sebelumnya
+            // tidak ada blok pengawasnya (26 Nov 2026).
             $all_rows = [];
             foreach ($slots as $idx => $slot) {
                 if ($slot['room'] === $rname) {
                     $stu = $slot_student[$idx] ?? null;
+                    if ($stu === null) {
+                        continue;
+                    }
                     $all_rows[] = ['slotindex' => $idx, 'student' => $stu, 'meja' => $slot['meja']];
                 }
             }
@@ -1162,7 +1207,7 @@ $subtitleFontSize = 10;
 // Title (center)
 $pdf->SetFont('helvetica','B', $titleFontSize);
 $pdf->SetXY(0, $centerY - 6);              // -6 agar garis tengah judul sedikit di atas center
-$pdf->Cell(0, 7, 'DAFTAR HADIR - ' . $nama_ujian, 0, 1, 'C');
+$pdf->Cell(0, 7, 'Daftar Hadir - ' . $nama_ujian, 0, 1, 'C');
 
 // Subtitle (center)
 $pdf->SetFont('helvetica','', $subtitleFontSize);
@@ -1210,7 +1255,11 @@ $pdf->Ln(2); // jarak ke konten tabel
                 // For each date, print its single subcol with the session label.
                 $subidx = 0;
                 foreach ($date_subcounts as $di => $sc) {
-                    $s_on_day = ((($s - 1) + $di) % $num_sessions) + 1;
+                    if ($last_day_x_only && $di === $last_didx) {
+                        $s_on_day = $sheet_has_x ? ((($s - 1) + $di) % $num_sessions_x) + 1 : '-';
+                    } else {
+                        $s_on_day = ((($s - 1) + $di) % $num_sessions) + 1;
+                    }
                     $pdf->Cell($subcolWidths[$subidx], $tableHeaderH, (string)$s_on_day, 1, 0, 'C');
                     $subidx += 1;
                 }
@@ -1228,8 +1277,11 @@ $pdf->Ln(2); // jarak ke konten tabel
                     $pdf->Cell($colKelasW, $rowh, $kelasText, 1, 0, 'L');
 
                     // print empty cells for each subcol (these are the signature cells)
-                    foreach ($subcolWidths as $sw) {
-                        $pdf->Cell($sw, $rowh, '', 1, 0, 'C');
+                    // hari terakhir hanya untuk kelas X: murid XI/XII ditandai '-'.
+                    $stu_is_x = $stu && tingkat_dari_cohort($stu->cohortname ?? '') === 'X';
+                    foreach ($subcolWidths as $swidx => $sw) {
+                        $celltxt = ($last_day_x_only && $swidx === $last_didx && !$stu_is_x) ? '-' : '';
+                        $pdf->Cell($sw, $rowh, $celltxt, 1, 0, 'C');
                     }
                     $pdf->Ln();
                     $no++;
