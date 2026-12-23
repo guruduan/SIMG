@@ -4,6 +4,7 @@ require(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
 
 require_login();
+require_capability('local/jurnalmengajar:submit', context_system::instance());
 jurnalmengajar_log_page_access();
 
 $context = context_system::instance();
