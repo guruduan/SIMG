@@ -5,3 +5,6 @@ vendor/
 node_modules/
 cli/*.txt
 cli/notif_log_*
+jadwal_pengawas.json
+jadwal_sholat_cache.json
+notif_pengawas_terkirim.json
