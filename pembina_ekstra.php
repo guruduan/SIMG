@@ -65,6 +65,9 @@ $ekstra_list = $DB->get_records('local_jm_ekstra');
 // Ambil semua guru (role teacher)
 // Ambil guru berdasarkan role gurujurnal
 $role = $DB->get_record('role', ['shortname' => 'gurujurnal']);
+if (!$role) {
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Role gurujurnal belum dibuat di Moodle.');
+}
 
 $guru_list = [];
 if ($role) {

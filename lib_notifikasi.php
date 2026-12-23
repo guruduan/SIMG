@@ -170,7 +170,7 @@ file_put_contents($logfile,
     FILE_APPEND
 );
 file_put_contents($logfile,
-    date('Y-m-d H:i:s') . " | Pesan: " . str_replace("\n"," | ",$pesan) . "\n",
+    date('Y-m-d H:i:s') . " | Jumlah tujuan: " . count($tujuan) . "\n", // isi pesan tidak dicatat (audit 24 Des 2026)
     FILE_APPEND
 );
 $berhasilkirim = 0;
@@ -186,7 +186,7 @@ foreach ($tujuan as $nomor) {
     }
 
     file_put_contents($logfile,
-        date('Y-m-d H:i:s') . " | Kirim WA ke $nomor\n",
+        date('Y-m-d H:i:s') . " | Kirim WA\n",
         FILE_APPEND
     );
 
@@ -239,7 +239,7 @@ if (!empty($error)) {
     );
 }
         file_put_contents($logfile,
-        date('Y-m-d H:i:s') . " | Response: $response\n",
+        date('Y-m-d H:i:s') . " | HTTP $httpcode\n",
         FILE_APPEND
     );
 }

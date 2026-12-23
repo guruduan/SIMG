@@ -122,6 +122,9 @@ foreach ($cohorts as $c) {
 }
 
 $role = $DB->get_record('role', ['shortname' => 'gurujurnal']);
+if (!$role) {
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Role gurujurnal belum dibuat di Moodle.');
+}
 $users = get_role_users($role->id, $context);
 $user_options = [];
 foreach ($users as $u) {

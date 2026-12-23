@@ -18,6 +18,9 @@ global $DB;
 // Ambil daftar guru
 // ======================
 $role = $DB->get_record('role', ['shortname' => 'gurujurnal']);
+if (!$role) {
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Role gurujurnal belum dibuat di Moodle.');
+}
 
 $sql = "SELECT u.id, u.lastname
         FROM {role_assignments} ra
