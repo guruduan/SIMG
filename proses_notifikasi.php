@@ -397,7 +397,11 @@ if (!$isrekap) {
         }
 
         // ===== Log TXT =====
-        $logtxt = __DIR__ . '/notif_log_' . date('Y-m-d') . '.txt';
+        // Log berisi nomor WA: simpan di dataroot, bukan folder plugin (audit 23 Des 2026).
+        global $CFG;
+        $logdir = $CFG->dataroot . '/logs';
+        if (!is_dir($logdir)) { mkdir($logdir, 0770, true); }
+        $logtxt = $logdir . '/notif_log_' . date('Y-m-d') . '.txt';
         $logstatus = $res ? 'BERHASIL' : 'GAGAL';
         $line = date('Y-m-d H:i:s')
               . " | Guru: {$info['lastname']}"

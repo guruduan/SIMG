@@ -244,8 +244,8 @@ if ($e->timemodified > 0) {
             html_writer::tag('td', $namakelas) .
             html_writer::tag('td', $e->jamke) .
             html_writer::tag('td', $e->matapelajaran) .
-            html_writer::tag('td', shorten_text($e->materi, 30), ['title' => $e->materi]) .
-            html_writer::tag('td', shorten_text($absentext, 25), ['title' => $absentext]) .
+            html_writer::tag('td', s(shorten_text($e->materi, 30)), ['title' => s($e->materi)]) .
+            html_writer::tag('td', s(shorten_text($absentext, 25)), ['title' => s($absentext)]) .
             html_writer::tag('td', tanggal_indo($e->timecreated)) .
             html_writer::tag('td', $status) .
             html_writer::tag('td', $aksi)

@@ -135,8 +135,8 @@ if ($entries) {
         echo html_writer::tag('td', html_writer::tag('strong', $namakelas));
         echo html_writer::tag('td', $e->jamke);
         echo html_writer::tag('td', $e->matapelajaran);
-        echo html_writer::tag('td', shorten_text($e->materi, 40), ['title' => $e->materi]);
-        echo html_writer::tag('td', $absentext ? shorten_text($absentext, 30) : '-', ['title' => $absentext]);
+        echo html_writer::tag('td', s(shorten_text($e->materi, 40)), ['title' => s($e->materi)]);
+        echo html_writer::tag('td', $absentext ? s(shorten_text($absentext, 30)) : '-', ['title' => s($absentext)]);
         echo html_writer::tag('td', html_writer::tag('small', tanggal_indo($e->timecreated)));
         echo html_writer::tag('td', $editlink, ['class' => 'text-center']);
         echo html_writer::end_tag('tr');

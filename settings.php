@@ -235,7 +235,7 @@ $settings->add(new admin_setting_configtextarea(
         'Digunakan untuk notifikasi WhatsApp'
     ));
 
-    $settings->add(new admin_setting_configtext(
+    $settings->add(new admin_setting_configpasswordunmask(
         'local_jurnalmengajar/apikey',
         'API Key',
         '',
@@ -243,7 +243,7 @@ $settings->add(new admin_setting_configtextarea(
         PARAM_RAW_TRIMMED
     ));
 
-    $settings->add(new admin_setting_configtext(
+    $settings->add(new admin_setting_configpasswordunmask(
         'local_jurnalmengajar/secretkey',
         'Secret Key',
         '',
