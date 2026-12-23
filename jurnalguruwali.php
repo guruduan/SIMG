@@ -269,17 +269,44 @@ null,
 
 echo $OUTPUT->header();
 
+// CSS khusus halaman ini (tampilan saja, tidak menyentuh fungsi/form/JS)
+$jurnal_css = '
+.jurnal-hero{background:linear-gradient(135deg,#155e75 0%,#2a9d8f 100%);border-radius:16px;color:#fff;padding:22px 26px;margin-bottom:20px;box-shadow:0 6px 18px rgba(21,94,117,.25);}
+.jurnal-hero-title{font-size:1.5rem;font-weight:700;color:#fff;line-height:1.2;}
+.jurnal-hero p{margin:6px 0 0;opacity:.92;}
+.jurnal-card{border:0;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.08);overflow:hidden;}
+.jurnal-card .card-body{padding:26px;}
+.jurnal-card-head{background:linear-gradient(135deg,#155e75 0%,#2a9d8f 100%);color:#fff;font-weight:700;border:0;padding:14px 26px;}
+.jurnal-card .col-form-label{font-weight:600;}
+.jurnal-card .form-control:focus{border-color:#2a9d8f;box-shadow:0 0 0 .2rem rgba(42,157,143,.25);}
+.jurnal-card .custom-control{border-radius:10px;padding-top:6px;padding-bottom:6px;}
+.jurnal-card .custom-control:hover{background:#f0f7f5;}
+.jurnal-card .custom-control-input:checked~.custom-control-label{color:#155e75;font-weight:600;}
+.jurnal-section{display:flex;align-items:center;gap:10px;margin:28px 0 14px;}
+.jurnal-section h3{margin:0;font-weight:700;}
+.jurnal-count{background:#e6f4f1;color:#155e75;border-radius:999px;padding:2px 12px;font-size:.85rem;font-weight:600;}
+.jurnal-riwayat{border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.jurnal-riwayat thead th{background:#155e75;color:#fff;border:0;font-weight:600;white-space:nowrap;}
+.jurnal-riwayat tbody tr:hover{background:#f0f7f5;}
+.jurnal-nav .btn{border-radius:999px;padding:8px 20px;}
+';
+echo html_writer::tag('style', $jurnal_css);
+
+// Banner judul + tanggal hari ini
+echo html_writer::start_div('jurnal-hero');
+echo html_writer::tag('div', 'Jurnal Guru Wali', ['class' => 'jurnal-hero-title']);
+echo html_writer::tag('p', tanggal_indo(time(), 'judul') . ' — Catat pembinaan murid binaanmu hari ini.');
+echo html_writer::end_div();
+
 // Tampilkan Form Input/Edit
-echo html_writer::start_div('card mb-4 shadow-sm');
-echo html_writer::div($editid > 0 ? '✏️ Edit Jurnal Guru Wali' : '📝 Input Jurnal Guru Wali', 'card-header bg-light font-weight-bold');
+echo html_writer::start_div('card jurnal-card mb-4');
+echo html_writer::div($editid > 0 ? '✏️ Edit Jurnal Guru Wali' : '📝 Input Jurnal Guru Wali', 'card-header jurnal-card-head');
 echo html_writer::start_div('card-body');
 $mform->display();
 echo html_writer::end_div();
 echo html_writer::end_div();
 
 // Bagian Tabel Riwayat
-echo html_writer::tag('h3', '📋 Riwayat Jurnal Terakhir', ['class' => 'mt-4 mb-3']);
-
 $rows = $DB->get_records_sql("
     SELECT j.*, u.lastname
     FROM {local_jurnalguruwali} j
@@ -288,8 +315,13 @@ $rows = $DB->get_records_sql("
     ORDER BY j.timecreated DESC
 ", [$USER->id], 0, 18);
 
+echo html_writer::start_div('jurnal-section');
+echo html_writer::tag('h3', '📋 Riwayat Jurnal Terakhir');
+echo html_writer::tag('span', count($rows) . ' entri terakhir', ['class' => 'jurnal-count']);
+echo html_writer::end_div();
+
 $table = new html_table();
-$table->attributes['class'] = 'table table-bordered table-striped table-hover generic_table';
+$table->attributes['class'] = 'table table-striped table-hover generaltable mb-0';
 $table->head = ['No', 'Waktu', 'Murid', 'Kelas', 'Topik/Masalah', 'Tindak Lanjut/Solusi', 'Keterangan', 'Aksi'];
 
 $no = 1;
@@ -304,7 +336,7 @@ foreach ($rows as $r) {
         $no++,
         tanggal_indo($r->timecreated),
         html_writer::tag('strong', s(format_nama_siswa($r->lastname))),
-        s($r->kelas),
+        html_writer::tag('span', s($r->kelas), ['class' => 'badge badge-primary']),
         s($r->topik),
         s($r->tindaklanjut),
         s($r->keterangan),
@@ -313,20 +345,22 @@ foreach ($rows as $r) {
 }
 
 if (empty($rows)) {
-    echo $OUTPUT->notification('Belum ada riwayat jurnal yang diisi.', 'info');
+    echo $OUTPUT->notification('📭 Belum ada riwayat jurnal yang diisi.', 'info');
 } else {
+    echo html_writer::start_div('table-responsive jurnal-riwayat');
     echo html_writer::table($table);
+    echo html_writer::end_div();
 }
 
 // Tombol Navigasi Bawah (Ekspor dan Kembali)
-echo html_writer::start_div('d-flex justify-content-between align-items-center mt-4');
+echo html_writer::start_div('jurnal-nav d-flex justify-content-between align-items-center mt-4');
 
 // Tombol Kembali
 echo html_writer::link(
     '#',
     '⬅ Kembali',
     [
-        'class' => 'btn btn-secondary',
+        'class' => 'btn btn-outline-secondary',
         'onclick' => 'history.back(); return false;',
         'title' => 'Kembali ke halaman sebelumnya'
     ]
@@ -340,7 +374,7 @@ echo html_writer::start_tag('form', [
 ]);
 echo html_writer::tag('button', '💾 Ekspor Jurnal per Bulan', [
     'type'  => 'submit',
-    'class' => 'btn btn-success font-weight-bold'
+    'class' => 'btn btn-success font-weight-bold shadow-sm'
 ], false);
 echo html_writer::end_tag('form');
 
