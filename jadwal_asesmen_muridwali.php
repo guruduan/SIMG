@@ -77,7 +77,7 @@ foreach ($guru_list as $g) {
 $is_guruwali = isset($guru_ids[(int)$USER->id]);
 
 if (!$isadmin && !$is_guruwali) {
-    print_error('Hanya guru wali dan admin yang boleh membuka halaman ini.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Hanya guru wali dan admin yang boleh membuka halaman ini.');
 }
 
 function format_hari_tanggal(int $ts): string {
@@ -403,7 +403,7 @@ if ($nama_ujian !== '' && $tanggal_mulai > 0) {
 if (!$isadmin) {
     $guru_filter = (int)$USER->id;
 } elseif ($guru_filter > 0 && !isset($guru_ids[$guru_filter])) {
-    print_error('Guru wali tersebut tidak ada dalam pemetaan guru wali.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Guru wali tersebut tidak ada dalam pemetaan guru wali.');
 }
 
 if (empty($guru_list)) {

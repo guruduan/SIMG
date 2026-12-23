@@ -29,11 +29,11 @@ global $DB, $USER, $PAGE, $OUTPUT;
 // Hanya wali kelas sesuai mapping — admin tidak dikecualikan.
 $my_cohortid = (int)jurnalmengajar_get_kelas_wali($USER->id);
 if (!$my_cohortid) {
-    print_error('Halaman ini hanya bisa dibuka oleh wali kelas yang terdaftar pada mapping wali kelas.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Halaman ini hanya bisa dibuka oleh wali kelas yang terdaftar pada mapping wali kelas.');
 }
 $cohort = $DB->get_record('cohort', ['id' => $my_cohortid], 'id,name');
 if (!$cohort) {
-    print_error('Kelas tidak ditemukan.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Kelas tidak ditemukan.');
 }
 $namakelas = $cohort->name;
 

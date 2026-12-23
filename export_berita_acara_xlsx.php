@@ -74,7 +74,7 @@ $cek = $DB->record_exists(
 );
 
 if (!$cek) {
-    print_error('Anda tidak berhak mengakses berita acara ini');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Anda tidak berhak mengakses berita acara ini');
 }
 
 /*

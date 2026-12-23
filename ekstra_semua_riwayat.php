@@ -111,9 +111,9 @@ $pembina = trim($r->lastname);
         tanggal_indo($r->tanggal, 'tanggal'),
         s($pembina),
         s($r->namaekstra),
-        shorten_text($r->materi ?: '-', 40),
-        shorten_text($r->aktivitas ?: '-', 60),
-        shorten_text($r->catatan ?: '-', 60),
+        s(shorten_text($r->materi ?: '-', 40)),
+        s(shorten_text($r->aktivitas ?: '-', 60)),
+        s(shorten_text($r->catatan ?: '-', 60)),
         $absensi,
         $aksi
     ];

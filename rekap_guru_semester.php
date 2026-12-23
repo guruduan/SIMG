@@ -18,7 +18,7 @@ $userid = required_param('userid', PARAM_INT);
 // =====================
 $user = $DB->get_record('user', ['id' => $userid], 'lastname');
 if (!$user) {
-    print_error('Guru tidak ditemukan.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Guru tidak ditemukan.');
 }
 
 $nama = ucwords($user->lastname);
@@ -30,7 +30,7 @@ $tahunajaran = get_config('local_jurnalmengajar', 'tahun_ajaran') ?: '-';
 $tanggalstring = get_config('local_jurnalmengajar', 'tanggalawalminggu');
 
 if (!$tanggalstring) {
-    print_error('Tanggal awal minggu belum disetting.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Tanggal awal minggu belum disetting.');
 }
 $tanggal_awal = new DateTime($tanggalstring);
 

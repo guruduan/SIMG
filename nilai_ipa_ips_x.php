@@ -102,7 +102,7 @@ foreach ($cohortx as $c) {
 
 $cohortid = optional_param('cohortid', 0, PARAM_INT);
 if ($cohortid && !isset($semua_kelas[$cohortid])) {
-    print_error('Kelas tidak ditemukan.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Kelas tidak ditemukan.');
 }
 $namakelas = $cohortid ? $semua_kelas[$cohortid] : '';
 

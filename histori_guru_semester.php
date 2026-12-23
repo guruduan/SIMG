@@ -61,7 +61,7 @@ $user = $DB->get_record(
 );
 
 if (!$user) {
-    print_error('Guru tidak ditemukan.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Guru tidak ditemukan.');
 }
 
 $nama = ucwords($user->lastname);

@@ -78,7 +78,7 @@ foreach ($DB->get_records('cohort', null, 'name ASC', 'id,name') as $c) {
 }
 
 if (!$isadmin && empty($kelas_saya)) {
-    print_error('Hanya wali kelas dan admin yang boleh membuka halaman ini.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Hanya wali kelas dan admin yang boleh membuka halaman ini.');
 }
 
 function get_logo_plugin_path() {
@@ -234,7 +234,7 @@ if ($nama_ujian !== '' && $tanggal_mulai > 0) {
             } elseif (!isset($kelas_saya[$kelas_filter])) {
                 $cohort = $DB->get_record('cohort', ['id' => $kelas_filter], 'name', IGNORE_MISSING);
                 $namakelas = $cohort ? $cohort->name : ('id ' . $kelas_filter);
-                print_error('Hanya wali kelas ' . $namakelas . ' dan admin yang boleh membuka daftar ini.');
+                throw new moodle_exception('generalexceptionmessage', 'error', '', 'Hanya wali kelas ' . $namakelas . ' dan admin yang boleh membuka daftar ini.');
             }
         }
 

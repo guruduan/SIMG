@@ -68,9 +68,7 @@ $jam_pelajaran = jurnalmengajar_generate_jam_hari(
 $jumlahjp = count($jam_pelajaran);
 
 if ($jumlahjp == 0) {
-    print_error(
-        'Tidak ada konfigurasi jam pelajaran.'
-    );
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Tidak ada konfigurasi jam pelajaran.');
 }
 
 /*

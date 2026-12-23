@@ -67,9 +67,9 @@ $table->data[] = [
     $no++,
     tanggal_indo($r->tanggal, 'tanggal'),
     s($r->namaekstra),
-    shorten_text($r->materi ?: '-', 40),
-    shorten_text($r->aktivitas ?: '-', 50),
-    shorten_text($r->catatan ?: '-', 50),
+    s(shorten_text($r->materi ?: '-', 40)),
+    s(shorten_text($r->aktivitas ?: '-', 50)),
+    s(shorten_text($r->catatan ?: '-', 50)),
     $absen,
     $aksi
 ];

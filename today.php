@@ -76,7 +76,7 @@ if ($entries) {
         $abs = json_decode($e->absen, true);
         if (is_array($abs) && !empty($abs)) {
             $abtxt = implode(', ', array_map(fn($n, $a) => "$n ($a)", array_keys($abs), $abs));
-            $absen_cell = html_writer::tag('span', shorten_text($abtxt, 30), ['class' => 'text-danger font-weight-bold', 'title' => $abtxt]);
+            $absen_cell = html_writer::tag('span', s(shorten_text($abtxt, 30)), ['class' => 'text-danger font-weight-bold', 'title' => $abtxt]);
         } else {
             $absen_cell = html_writer::tag('span', '<i class="fa fa-check-circle text-success"></i> Hadir Semua', ['class' => 'text-success small']);
         }
@@ -96,7 +96,7 @@ if ($entries) {
         echo '<td class="align-middle" style="font-size:0.9rem; color: #212529;">' . s($e->matapelajaran) . '</td>';
         
         // KOLOM MATERI: Menghapus text-secondary dan small, teks diatur menjadi warna biasa (#212529) dengan ukuran standar
-echo '<td class="align-middle text-justify" style="font-size: 0.9rem; color: #212529;" title="' . s($e->materi) . '">' . format_text(shorten_text($e->materi, 45)) . '</td>';
+echo '<td class="align-middle text-justify" style="font-size: 0.9rem; color: #212529;" title="' . s($e->materi) . '">' . s(shorten_text($e->materi, 45)) . '</td>';
         
         // Absen
         echo '<td class="align-middle" style="font-size:0.85rem;">' . $absen_cell . '</td>';

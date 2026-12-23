@@ -61,16 +61,16 @@ foreach ($DB->get_records('cohort', null, 'name ASC', 'id,name') as $c) {
 
 $cohortid = optional_param('cohortid', 0, PARAM_INT);
 if (!$my_cohortid) {
-    print_error('Halaman ini hanya bisa dibuka oleh wali kelas yang terdaftar pada mapping wali kelas.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Halaman ini hanya bisa dibuka oleh wali kelas yang terdaftar pada mapping wali kelas.');
 }
 if (!$cohortid) {
     $cohortid = $my_cohortid;
 }
 if (!isset($semua_kelas[$cohortid])) {
-    print_error('Kelas tidak ditemukan.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Kelas tidak ditemukan.');
 }
 if ((int)jurnalmengajar_get_wali_kelas($cohortid) !== (int)$USER->id) {
-    print_error('Hanya wali kelas ' . $semua_kelas[$cohortid] . ' yang boleh membuka halaman ini.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Hanya wali kelas ' . $semua_kelas[$cohortid] . ' yang boleh membuka halaman ini.');
 }
 $namakelas = $semua_kelas[$cohortid];
 

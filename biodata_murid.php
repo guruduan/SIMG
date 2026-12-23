@@ -166,7 +166,7 @@ if ($mode === 'rekap' || $mode === 'lihat') {
     $cohort = $DB->get_record('cohort', ['id' => $cohortid], '*', MUST_EXIST);
     $id_wali = $cari_walikelas($cohortid);
     if (!$isadmin && $id_wali !== (int)$USER->id) {
-        print_error('Hanya wali kelas ' . $cohort->name . ' (' . s($nama_user($id_wali)) . ') dan admin yang boleh membuka rekap biodata ini.');
+        throw new moodle_exception('generalexceptionmessage', 'error', '', 'Hanya wali kelas ' . $cohort->name . ' (' . s($nama_user($id_wali)) . ') dan admin yang boleh membuka rekap biodata ini.');
     }
 
     // Daftar murid kelas itu + status isi (LEFT JOIN biodata).
@@ -189,7 +189,7 @@ if ($mode === 'rekap' || $mode === 'lihat') {
         $kode_saja = ($export === 'xlsxkode'); // 29 Nov 2026: ekspor kode saja untuk entri Dapodik.
         $semua_data = ($export === 'xlsxall' || $export === 'csvall'); // 2 Des 2026: ekspor semua data, admin saja.
         if ($semua_data && !$isadmin) {
-            print_error('Hanya admin yang boleh mengekspor semua data.');
+            throw new moodle_exception('generalexceptionmessage', 'error', '', 'Hanya admin yang boleh mengekspor semua data.');
         }
         require_sesskey();
         $kolom = ['no','peserta_didik_id','nama','nisn','no_kk','reg_akta_lahir','alamat_jalan','rt','rw','nama_dusun','kode_wilayah','kode_pos','lintang_dan_bujur','jenis_tinggal_id','alat_transportasi_id','nomor_telepon_rumah','nomor_telepon_seluler','email','nama_ayah','nik_ayah','tahun_lahir_ayah','jenjang_pendidikan_ayah','pekerjaan_id_ayah','penghasilan_id_ayah','nik_ibu','tahun_lahir_ibu','jenjang_pendidikan_ibu','pekerjaan_id_ibu','penghasilan_id_ibu','tempat_lahir','tanggal_lahir','jenis_kelamin','agama','anak_ke','nama_ibu','nama_wali','pekerjaan_wali','alamat_wali','sekolah_asal','diterima_kelas','tanggal_diterima'];
@@ -285,7 +285,7 @@ if ($mode === 'rekap' || $mode === 'lihat') {
         // XLSX.
         $autoload = $CFG->libdir . '/phpspreadsheet/vendor/autoload.php';
         if (!file_exists($autoload)) {
-            print_error('PhpSpreadsheet tidak ditemukan di server ini, pakai ekspor CSV.');
+            throw new moodle_exception('generalexceptionmessage', 'error', '', 'PhpSpreadsheet tidak ditemukan di server ini, pakai ekspor CSV.');
         }
         require_once($autoload);
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
@@ -357,7 +357,7 @@ if ($mode === 'rekap' || $mode === 'lihat') {
         // Wali kelas hanya boleh melihat murid anggota cohort-nya sendiri
         // (audit 23 Des 2026); admin bebas.
         if (!$isadmin && !$DB->record_exists('cohort_members', ['cohortid' => $cohortid, 'userid' => $lihatid])) {
-            print_error('Murid itu bukan anggota kelas ' . s($cohort->name) . ', biodatanya tidak boleh dibuka dari sini.');
+            throw new moodle_exception('generalexceptionmessage', 'error', '', 'Murid itu bukan anggota kelas ' . s($cohort->name) . ', biodatanya tidak boleh dibuka dari sini.');
         }
         $rec = $DB->get_record('local_jurnalmengajar_biodata', ['userid' => $lihatid]);
         $muriduser = $DB->get_record('user', ['id' => $lihatid], '*', MUST_EXIST);

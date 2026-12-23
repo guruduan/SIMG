@@ -113,7 +113,7 @@ foreach ($DB->get_records('cohort', null, 'name ASC', 'id,name') as $c) {
 }
 
 if (!$isadmin && empty($kelas_saya)) {
-    print_error('Hanya wali kelas dan admin yang boleh membuka halaman ini.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Hanya wali kelas dan admin yang boleh membuka halaman ini.');
 }
 
 function format_hari_tanggal(int $ts): string {
@@ -380,7 +380,7 @@ if (!$isadmin) {
     if ($kelas_filter > 0 && !isset($kelas_saya[$kelas_filter])) {
         $cohort = $DB->get_record('cohort', ['id' => $kelas_filter], 'name', IGNORE_MISSING);
         $namakelas = $cohort ? $cohort->name : ('id ' . $kelas_filter);
-        print_error('Hanya wali kelas ' . $namakelas . ' dan admin yang boleh membuka jadwal ini.');
+        throw new moodle_exception('generalexceptionmessage', 'error', '', 'Hanya wali kelas ' . $namakelas . ' dan admin yang boleh membuka jadwal ini.');
     }
 }
 

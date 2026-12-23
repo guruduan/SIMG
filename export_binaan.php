@@ -11,7 +11,7 @@ global $CFG;
 $csvfile = $CFG->dataroot . '/binaan.csv';
 
 if (!file_exists($csvfile)) {
-    print_error('File binaan.csv tidak ditemukan');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'File binaan.csv tidak ditemukan');
 }
 
 $filename = 'murid_binaan_' . date('Ymd_His') . '.csv';

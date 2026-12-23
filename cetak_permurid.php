@@ -24,7 +24,7 @@ $sampai = (strtotime($sampaiRaw) ?: time()) + 86399;
 $kelas = $DB->get_record('cohort', ['id' => $kelasid], 'name');
 $siswa = $DB->get_record('user', ['id' => $siswaid], 'firstname, lastname');
 if (!$kelas || !$siswa) {
-    print_error('Data tidak ditemukan');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Data tidak ditemukan');
 }
 $namakelas = $kelas->name;
 $namasiswa  = ucwords(strtolower($siswa->lastname));

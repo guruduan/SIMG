@@ -33,7 +33,7 @@ LOAD JSON
 =====================================================
 */
 $jadwalpengawas = [];
-$jsonfile = __DIR__ . '/jadwal_pengawas.json';
+$jsonfile = $CFG->dataroot . '/jadwal_pengawas.json';
 
 if (file_exists($jsonfile)) {
     $json = file_get_contents($jsonfile);

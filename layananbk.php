@@ -181,9 +181,9 @@ if ($records) {
         $table->data[] = [
             $waktu,
             $namakelas,
-            $r->jenislayanan,
-            $r->topik,
-            shorten_text($peserta_str, 50),
+            s($r->jenislayanan),
+            s($r->topik),
+            s(shorten_text($peserta_str, 50)),
             $gurubk
         ];
     }

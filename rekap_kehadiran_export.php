@@ -25,7 +25,7 @@ $members   = $DB->get_records('cohort_members', ['cohortid' => $kelasid]);
 $userids   = array_map(fn($m) => $m->userid, $members);
 
 if (empty($userids)) {
-    print_error('Tidak ada murid dalam kelas ini.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Tidak ada murid dalam kelas ini.');
 }
 
 list($in_sql, $params) = $DB->get_in_or_equal($userids);

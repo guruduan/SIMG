@@ -632,7 +632,7 @@ $sesiasesmen =
 $jadwalpengawas = [];
 
 $jsonfile =
-    __DIR__.'/jadwal_pengawas.json';
+    $CFG->dataroot.'/jadwal_pengawas.json';
 
 if (file_exists($jsonfile)) {
 

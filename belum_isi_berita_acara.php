@@ -17,7 +17,7 @@ echo $OUTPUT->header();
 
 $tanggal = optional_param('tanggal', date('Y-m-d'), PARAM_TEXT);
 
-$jsonfile = __DIR__ . '/jadwal_pengawas.json';
+$jsonfile = $CFG->dataroot . '/jadwal_pengawas.json';
 
 if (!file_exists($jsonfile)) {
     echo $OUTPUT->notification('File jadwal_pengawas.json tidak ditemukan.', 'notifyproblem');

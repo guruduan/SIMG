@@ -238,12 +238,12 @@ $aksi =
             html_writer::tag('td', $r->jenis) .
             html_writer::tag(
                 'td',
-                shorten_text($r->catatan, 50),
+                s(shorten_text($r->catatan, 50)),
                 ['title' => $r->catatan]
             ) .
             html_writer::tag(
                 'td',
-                shorten_text($r->tindaklanjut, 50),
+                s(shorten_text($r->tindaklanjut, 50)),
                 ['title' => $r->tindaklanjut]
             ) .
             html_writer::tag(

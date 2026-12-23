@@ -25,7 +25,7 @@ $userid = required_param('userid', PARAM_INT);
 $mingguke = required_param('mingguke', PARAM_INT);
 
 if ($mingguke < 1) {
-    print_error('Parameter minggu ke tidak valid.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Parameter minggu ke tidak valid.');
 }
 
 // Tanggal awal minggu pertama
@@ -49,7 +49,7 @@ $entries = $DB->get_records_select('local_jurnalmengajar',
 // Ambil data user
 $user = $DB->get_record('user', ['id' => $userid], 'id, firstname, lastname');
 if (!$user) {
-    print_error('Guru tidak ditemukan.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Guru tidak ditemukan.');
 }
 
 // Header Moodle Config

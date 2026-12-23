@@ -430,7 +430,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         */
 
         $jsonfile =
-            __DIR__.'/jadwal_pengawas.json';
+            $CFG->dataroot.'/jadwal_pengawas.json';
 
         $jadwallama = [];
 

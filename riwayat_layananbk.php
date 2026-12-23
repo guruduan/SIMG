@@ -58,7 +58,7 @@ if ($records) {
             $kelas,
             $r->jenislayanan,
             $r->topik,
-            shorten_text($peserta_str, 40),
+            s(shorten_text($peserta_str, 40)),
             $guru,
             $hapus
         ];

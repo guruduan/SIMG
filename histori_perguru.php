@@ -88,7 +88,7 @@ $totalminggu = jurnalmengajar_get_total_minggu_semester(
 );
 
 if ($mingguke < 1 || $mingguke > $totalminggu) {
-    print_error('Parameter minggu ke tidak valid.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Parameter minggu ke tidak valid.');
 }
 
 // =====================
@@ -112,7 +112,7 @@ $user = $DB->get_record(
 );
 
 if (!$user) {
-    print_error('Guru tidak ditemukan.');
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Guru tidak ditemukan.');
 }
 
 $nama = ucwords($user->lastname);
