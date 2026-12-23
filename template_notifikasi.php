@@ -313,7 +313,7 @@ if (empty($template_reminder_jurnal)) {
     $template_reminder_jurnal =
 "Notifikasi SiM ❗
 
-Bpk/Ibu Guru {guru},
+{sapaan} Guru {guru},
 mohon mengisi jurnal mengajar hari ini ({tanggal}) untuk:
 
 {kelasjam}
@@ -569,6 +569,7 @@ echo $OUTPUT->header();
 
 		<p>
 		    Placeholder:
+		    <code>{sapaan}</code>
 		    <code>{guru}</code>
 		    <code>{tanggal}</code>
 		    <code>{kelasjam}</code>

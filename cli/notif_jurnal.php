@@ -9,6 +9,39 @@ require_once(__DIR__.'/../lib_notifikasi.php');// fungsi kirim WA
 
 global $DB;
 
+/* ======================= Sapaan Bpk/Ibu dari field 'gender' ================
+   Profile field 'gender' (L/P) sudah ada dan sudah dipakai kartu ujian,
+   murid_kelas dan absensi untuk murid; data gender 35 guru pengawas sudah
+   terisi (L 15, P 20, terverifikasi 4 Des 2026). L -> 'Bpk', P -> 'Ibu'.
+   Kalau belum terisi, fallback 'Bpk/Ibu' seperti sebelumnya.
+   Guard function_exists: helper yang sama juga ada di
+   notif_pengawas.php; kedua script CLI ini tidak pernah jalan dalam
+   satu proses yang sama, tapi guard ini menjaga kalau suatu hari
+   helpernya pindah ke lib_notifikasi.php.
+*/
+if (!function_exists('get_sapaan_guru')) {
+    function get_sapaan_guru($userid) {
+        global $DB;
+
+        $g = $DB->get_field_sql(
+            "SELECT d.data FROM {user_info_data} d
+               JOIN {user_info_field} f ON f.id = d.fieldid
+              WHERE d.userid = :userid
+                AND f.shortname = :shortname",
+            ['userid' => (int)$userid, 'shortname' => 'gender']
+        );
+
+        $g = strtoupper(trim((string)$g));
+        if ($g === 'L' || strpos($g, 'LAKI') === 0) {
+            return 'Bpk';
+        }
+        if ($g === 'P' || strpos($g, 'PEREMPUAN') === 0) {
+            return 'Ibu';
+        }
+        return 'Bpk/Ibu';
+    }
+}
+
 $cohortmap = [];
 $cohorts = $DB->get_records('cohort', null, '', 'id,name');
 foreach ($cohorts as $c) {
@@ -338,6 +371,10 @@ if (!$isrekap) {
 
         $nomor = preg_replace('/[^0-9]/', '', $nowa);
 
+        // Sapaan Bpk/Ibu dari profile field 'gender' (L/P).
+        // Kalau belum terisi, fallback 'Bpk/Ibu' seperti sebelumnya.
+        $sapaan = get_sapaan_guru((int)$userid);
+
         $urut = [];
         foreach ($info['kelasjam'] as $kelas => $jamlist) {
             $jamlist = array_unique($jamlist);
@@ -360,6 +397,7 @@ if (!$isrekap) {
         $ringkas = implode('; ', $ringkasParts);
 
         $datawa = [
+            '{sapaan}'   => $sapaan,
             '{guru}'     => $info['lastname'],
             '{tanggal}'  => $todayLabel,
             '{kelasjam}' => trim($listkelas)
@@ -367,7 +405,7 @@ if (!$isrekap) {
 
         if ($dryrun) {
             $pesan = "Notifikasi SiM ❗\n\n";
-            $pesan .= "Bpk/Ibu Guru {$info['lastname']},\n";
+            $pesan .= "$sapaan Guru {$info['lastname']},\n";
             $pesan .= "mohon mengisi jurnal mengajar hari ini ({$todayLabel}) untuk:\n\n";
             $pesan .= trim($listkelas);
             $pesan .= "\n\nTerima kasih.";

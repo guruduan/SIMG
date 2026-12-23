@@ -3,6 +3,7 @@ require('../../config.php');
 require_once(__DIR__ . '/lib.php');
 
 require_login();
+require_capability('local/jurnalmengajar:submit', context_system::instance());
 
 $cohortid = required_param('kelas', PARAM_INT);
 $mapel    = optional_param('matapelajaran', '', PARAM_TEXT);

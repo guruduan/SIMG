@@ -3,7 +3,7 @@
 // =====================================================
 // NOTIFIKASI PENGAWAS ASESMEN - CLI (CRON)
 // =====================================================
-// - Dijalankan crontab tiap 5 menit selama ASAS, misal:
+// - Dijalankan crontab tiap 5 menit selama asesmen (ASAS/ASAJ), misal:
 //   0,5,10,15,20,25,30,35,40,45,50,55 7-15 * * 1-5 /usr/bin/php /var/www/html/moodle/local/jurnalmengajar/cli/notif_pengawas.php >> /var/log/notif_pengawas.log 2>&1
 //   (bentuk ringkasnya: bintang/garis-miring-5 7-15 * * 1-5 -
 //   ditulis panjang di sini supaya tidak tertukar dengan
@@ -66,6 +66,9 @@ $dateOverride = null;
 $sesiOverride = null;
 $menitSebelum = 30;   // WA dikirim sekian menit sebelum sesi mulai
 $menitHadir   = 10;   // pengawas diminta sudah di ruang sekian menit sebelum sesi mulai
+$namaUjian    = '';   // nama ujian di kalimat pesan (--nama=ASAS / --nama=ASAJ);
+                      // kosong = generik "Asesmen", jadi script yang sama
+                      // bisa dipakai ASAS maupun ASAJ tanpa ubah pesan.
 
 foreach ($argv as $arg) {
     if ($arg === '--debug') {
@@ -74,6 +77,8 @@ foreach ($argv as $arg) {
         $dryrun = true;
     } elseif ($arg === '--force') {
         $force = true;
+    } elseif (preg_match('/^--nama=(.+)$/', $arg, $m)) {
+        $namaUjian = trim($m[1]);
     } elseif (preg_match('/^--date=(\d{4}-\d{2}-\d{2})$/', $arg, $m)) {
         $dateOverride = $m[1];
     } elseif (preg_match('/^--sesi=(\d+)$/', $arg, $m)) {
@@ -93,9 +98,17 @@ $hariEn = strtolower(date('l', $tsTanggal));
 if ($debug) {
     mtrace("DEBUG now      : " . $now->format('Y-m-d H:i:s'));
     mtrace("DEBUG tanggal  : $tanggal ($hariEn)");
+    mtrace("DEBUG nama     : " . ($namaUjian !== '' ? $namaUjian : '(generik: Asesmen)'));
     mtrace("DEBUG menit    : kirim $menitSebelum mnt sebelum sesi, hadir $menitHadir mnt sebelum sesi");
     mtrace("DEBUG dry-run  : " . ($dryrun ? 'ya' : 'tidak') . "  force: " . ($force ? 'ya' : 'tidak'));
 }
+
+// Nama ujian di kalimat pesan: kalau --nama diisi (ASAS /
+// ASAJ), nama itu yang dipakai; kalau tidak, kalimatnya
+// generik ("Pengingat Pengawas Asesmen", "Sesi 1 hari
+// ini, ...") — benar untuk ASAS maupun ASAJ.
+$judulUjian = $namaUjian !== '' ? $namaUjian : 'Asesmen';
+$sisipUjian = $namaUjian !== '' ? $namaUjian . ' ' : '';
 
 /* ======================= Libur? ========================================= */
 if (!$force && function_exists('jurnalmengajar_cek_libur') && jurnalmengajar_cek_libur($tanggal)) {
@@ -250,6 +263,33 @@ function wablas_send_personal($url, $token, $secret, $nomor, $message, $debug = 
     return false;
 }
 
+/* ======================= Sapaan Bpk/Ibu dari field 'gender' ================
+   Profile field 'gender' (L/P) sudah ada dan sudah dipakai kartu ujian,
+   murid_kelas dan absensi untuk murid. Field yang sama dipakai di sini
+   untuk guru pengawas: L -> 'Bpk', P -> 'Ibu'. Kalau belum terisi,
+   fallback 'Bpk/Ibu' seperti sebelumnya, jadi WA tetap terkirim.
+*/
+function get_sapaan_guru($userid) {
+    global $DB;
+
+    $g = $DB->get_field_sql(
+        "SELECT d.data FROM {user_info_data} d
+           JOIN {user_info_field} f ON f.id = d.fieldid
+          WHERE d.userid = :userid
+            AND f.shortname = :shortname",
+        ['userid' => (int)$userid, 'shortname' => 'gender']
+    );
+
+    $g = strtoupper(trim((string)$g));
+    if ($g === 'L' || strpos($g, 'LAKI') === 0) {
+        return 'Bpk';
+    }
+    if ($g === 'P' || strpos($g, 'PEREMPUAN') === 0) {
+        return 'Ibu';
+    }
+    return 'Bpk/Ibu';
+}
+
 if (empty($WABLAS_TOKEN) || empty($WABLAS_SECRET) || empty($WABLAS_URL)) {
     mtrace("[ERR] Konfigurasi Wablas belum lengkap (apikey / secretkey / wablas_url di setting plugin).");
     exit(1);
@@ -370,6 +410,10 @@ foreach ($perGuru as $username => $guru) {
             continue;
         }
 
+        // Sapaan Bpk/Ibu dari profile field 'gender' (L/P).
+        // Kalau belum terisi, fallback 'Bpk/Ibu' seperti sebelumnya.
+        $sapaan = get_sapaan_guru((int)$userid);
+
         if (count($sesiBlok) === 1) {
             $daftarRuang = [];
             foreach ($guru['sesi'][$sesiAwal] as $kodeRuang) {
@@ -377,9 +421,9 @@ foreach ($perGuru as $username => $guru) {
             }
             $ruangTeks = implode(', ', $daftarRuang);
 
-            $pesan = "🔔 *Pengingat Pengawas ASAS*\n"
-                . "Yth. Bpk/Ibu {$guru['nama']},\n"
-                . "$labelBlok ASAS hari ini, $tanggalTeks, pukul "
+            $pesan = "🔔 *Pengingat Pengawas $judulUjian*\n"
+                . "Yth. $sapaan {$guru['nama']},\n"
+                . "$labelBlok {$sisipUjian}hari ini, $tanggalTeks, pukul "
                 . substr($sesiWaktu[$sesiAwal]['mulai'], 0, 5) . "–"
                 . substr($sesiWaktu[$sesiAwal]['selesai'], 0, 5)
                 . " WITA, $ruangTeks.\n"
@@ -401,9 +445,9 @@ foreach ($perGuru as $username => $guru) {
                     . " WITA, " . implode(', ', $ruangSesi);
             }
 
-            $pesan = "🔔 *Pengingat Pengawas ASAS*\n"
-                . "Yth. Bpk/Ibu {$guru['nama']},\n"
-                . "$labelBlok ASAS hari ini, $tanggalTeks:\n"
+            $pesan = "🔔 *Pengingat Pengawas $judulUjian*\n"
+                . "Yth. $sapaan {$guru['nama']},\n"
+                . "$labelBlok {$sisipUjian}hari ini, $tanggalTeks:\n"
                 . implode("\n", $baris) . "\n"
                 . "Mohon sudah berada di ruang asesmen pukul "
                 . date('H.i', $hadirTs)

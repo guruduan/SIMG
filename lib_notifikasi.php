@@ -173,6 +173,8 @@ file_put_contents($logfile,
     date('Y-m-d H:i:s') . " | Pesan: " . str_replace("\n"," | ",$pesan) . "\n",
     FILE_APPEND
 );
+$berhasilkirim = 0;
+$gagalkirim = 0;
 foreach ($tujuan as $nomor) {
 
     if (empty($nomor)) {
@@ -213,8 +215,21 @@ foreach ($tujuan as $nomor) {
 
 	$response = curl_exec($ch);
 	$error = curl_error($ch);
+	$httpcode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
 	curl_close($ch);
+
+// Respons Wablas harus benar-benar menyatakan berhasil; kegagalan
+// curl, HTTP error, atau status false dari API dicatat sebagai gagal,
+// bukan ditelan jadi berhasil.
+$respdata = json_decode((string)$response, true);
+$apisukses = is_array($respdata)
+    && (!isset($respdata['status']) || $respdata['status'] === true);
+if (empty($error) && $httpcode >= 200 && $httpcode < 300 && $apisukses) {
+    $berhasilkirim++;
+} else {
+    $gagalkirim++;
+}
 if (!empty($error)) {
     file_put_contents(
         $logfile,
@@ -229,7 +244,8 @@ if (!empty($error)) {
     );
 }
 
-return true;
+// Berhasil hanya bila ada yang terkirim dan tidak ada yang gagal.
+return $berhasilkirim > 0 && $gagalkirim === 0;
 } // <-- PENUTUP fungsi jurnalmengajar_kirim_wa()
 
 /**

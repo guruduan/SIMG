@@ -38,9 +38,24 @@ $setengah = ceil($total / 2);
 $kolom1 = array_slice($members, 0, $setengah);
 $kolom2 = array_slice($members, $setengah);
 
+echo '<style>
+.absen-wrap{display:flex;gap:40px;}
+.absen-kolom{flex:1;min-width:0;}
+.absen-item{display:flex;gap:10px;align-items:center;margin-bottom:8px;}
+.absen-item label{min-width:150px;}
+.absen-item .absen-alasan{min-width:130px;}
+@media (max-width:767px){
+  /* HP: daftar murid 1 kolom, nama + alasan tetap bersebelahan */
+  .absen-wrap{flex-direction:column;gap:0;}
+  .absen-kolom{flex:none;width:100%;}
+  .absen-item{flex-wrap:nowrap;}
+  .absen-item label{min-width:0;flex:1;}
+  .absen-item .absen-alasan{flex:none;min-width:110px;max-width:130px;}
+}
+</style>';
 echo '<div><strong>Pilih siswa tidak hadir & pilih alasannya:</strong></div>';
 echo '<div style="margin-top: 10px;">';
-echo '<div style="display: flex; gap: 40px;">';
+echo '<div class="absen-wrap">';
 
 // Fungsi bantu tampil siswa
 function tampilkan_siswa($daftar, $offset = 0) {
@@ -49,14 +64,14 @@ function tampilkan_siswa($daftar, $offset = 0) {
         $lastname = ucwords(strtolower(trim($user->lastname)));
         if (!$lastname) $lastname = 'Tanpa Nama';
 
-        echo '<div class="absen-item" style="margin-bottom: 8px; display: flex; gap: 10px;">';
+        echo '<div class="absen-item">';
         echo '<input type="checkbox"
     class="absen-checkbox"
     data-nama="' . s($lastname) . '"
     data-userid="' . $user->id . '"
     id="cb_' . $user->id . '">';
-        echo '<label for="cb_' . $user->id . '" style="min-width: 150px;">' . $no . '. ' . format_string($lastname) . '</label>';
-        echo '<select class="absen-alasan" disabled style="min-width: 130px;">
+        echo '<label for="cb_' . $user->id . '">' . $no . '. ' . format_string($lastname) . '</label>';
+        echo '<select class="absen-alasan" disabled>
                 <option value="">-- Alasan --</option>
                 <option value="ijin">Ijin</option>
                 <option value="sakit">Sakit</option>
@@ -68,12 +83,12 @@ function tampilkan_siswa($daftar, $offset = 0) {
 }
 
 // Kolom 1
-echo '<div style="flex:1;">';
+echo '<div class="absen-kolom">';
 tampilkan_siswa($kolom1, 0);
 echo '</div>';
 
 // Kolom 2
-echo '<div style="flex:1;">';
+echo '<div class="absen-kolom">';
 tampilkan_siswa($kolom2, $setengah);
 echo '</div>';
 
