@@ -17,6 +17,7 @@ global $DB;
 // SIMPAN MAPPING
 // =======================
 if (isset($_POST['ekstraid'])) {
+    require_sesskey();
 
     $ekstraid = $_POST['ekstraid'];
 
@@ -91,6 +92,7 @@ if ($selected_ekstra) {
 // FORM
 // =======================
 echo '<form method="post">';
+echo '<input type="hidden" name="sesskey" value="' . sesskey() . '">';
 
 echo '<h3>Pilih Ekstrakurikuler</h3>';
 echo '<select name="ekstraid" onchange="location.href=\'?ekstraid=\'+this.value">';
