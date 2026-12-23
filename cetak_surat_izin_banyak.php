@@ -115,9 +115,7 @@ $render_surat = function (pdf $pdf, stdClass $record) use ($DB, $nip_for, $stemp
     $penginput = $DB->get_record('user',   ['id' => $record->penginput],     'id, lastname', IGNORE_MISSING);
     $guru      = $DB->get_record('user',   ['id' => $record->guru_pengajar], 'id, lastname', IGNORE_MISSING);
 
-$namasiswa = isset($siswa->lastname)
-    ? ucwords(strtolower($siswa->lastname))
-    : '-';
+$namasiswa = $siswa->lastname ?? '-';
 
 $namakelas = $kelas->name ?? '-';
 $namaguru  = $guru->lastname ?? '-';
@@ -135,9 +133,18 @@ $keperluan = $record->keperluan ?? '-';
     $pdf->SetFont('helvetica', '', 10);
 
 $sekolah_upper = mb_strtoupper($sekolah);
+// Judul mengikuti keperluan, bagian keperluannya digarisbawahi.
+$judul_keperluan = mb_strtoupper($keperluan);
+// Semua teks dari database di-escape sebelum masuk HTML PDF.
+$namasiswa = htmlspecialchars($namasiswa);
+$namakelas = htmlspecialchars($namakelas);
+$namaguru = htmlspecialchars($namaguru);
+$namapeng = htmlspecialchars($namapeng);
+$alasan = htmlspecialchars($alasan);
+$judul_keperluan = htmlspecialchars($judul_keperluan);
 $html = <<<HTML
 <h3 style="text-align: center;">
-SURAT IZIN KELUAR/MASUK MURID<br>
+SURAT <u>{$judul_keperluan}</u> MURID<br>
 {$sekolah_upper}
 </h3>
 
@@ -147,7 +154,6 @@ SURAT IZIN KELUAR/MASUK MURID<br>
 <tr><td width="120">Nama</td><td>: {$namasiswa}</td></tr>
 <tr><td>Kelas</td><td>: {$namakelas}</td></tr>
 <tr><td>Alasan</td><td>: {$alasan}</td></tr>
-<tr><td>Keperluan</td><td>: {$keperluan}</td></tr>
 </table>
 
 <br><br>

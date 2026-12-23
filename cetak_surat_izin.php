@@ -5,53 +5,17 @@ require_once($CFG->libdir.'/pdflib.php');
 require_once($CFG->dirroot.'/local/jurnalmengajar/lib.php');
 
 require_login();
+require_capability('local/jurnalmengajar:submit', context_system::instance());
 
+$id = required_param('id', PARAM_INT);
 global $DB;
 
-// Dukung ?id=123 (lama, satu murid) dan ?ids=1,2,3 (baru, gabungan).
-$id_single = optional_param('id', 0, PARAM_INT);
-$ids_raw   = optional_param('ids', '', PARAM_TEXT);
-
-$ids = [];
-if ($id_single > 0) {
-    $ids[] = $id_single;
-}
-if ($ids_raw !== '') {
-    foreach (explode(',', $ids_raw) as $tok) {
-        $tok = (int)trim($tok);
-        if ($tok > 0) {
-            $ids[] = $tok;
-        }
-    }
-}
-$ids = array_values(array_unique($ids));
-
-if (empty($ids)) {
-    throw new moodle_exception(
-        'generalexceptionmessage',
-        'error',
-        '',
-        'Parameter "id" atau "ids" wajib diisi. Contoh: ?id=123 atau ?ids=1,2,3'
-    );
-}
-
-// Ambil semua record surat (lewati ID yang tidak ada).
-$records = [];
-foreach ($ids as $sid) {
-    $rec = $DB->get_record('local_jurnalmengajar_suratizin', ['id' => $sid]);
-    if ($rec) {
-        $records[] = $rec;
-    }
-}
-
-if (empty($records)) {
-    throw new moodle_exception(
-        'generalexceptionmessage',
-        'error',
-        '',
-        'Tidak ada data surat izin yang valid untuk dicetak.'
-    );
-}
+// Ambil data surat
+$data = $DB->get_record('local_jurnalmengajar_suratizin', ['id' => $id], '*', MUST_EXIST);
+$siswa = $DB->get_record('user', ['id' => $data->userid], 'id, lastname');
+$kelas = $DB->get_record('cohort', ['id' => $data->kelasid], 'id, name');
+$penginput = $DB->get_record('user', ['id' => $data->penginput], 'id, lastname');
+$guru = $DB->get_record('user', ['id' => $data->guru_pengajar], 'id, lastname');
 
 // ==========================
 // SETTINGS SEKOLAH
@@ -62,87 +26,37 @@ $tempat  = get_config('local_jurnalmengajar', 'tempat_ttd');
 // Ambil NIP (aman jika field belum ada)
 $fieldid_nip = $DB->get_field('user_info_field', 'id', ['shortname' => 'nip']);
 
-function cetak_izin_nip($userid) {
-    global $DB, $fieldid_nip;
+$nip_guru = '-';
+$nip_penginput = '-';
 
-    if (empty($fieldid_nip) || empty($userid)) {
-        return '-';
-    }
+if ($fieldid_nip) {
+    $nip_guru = $DB->get_field('user_info_data', 'data', [
+        'userid' => $guru->id,
+        'fieldid' => $fieldid_nip
+    ]) ?: '-';
 
-    return $DB->get_field('user_info_data', 'data', [
-        'userid' => $userid,
+    $nip_penginput = $DB->get_field('user_info_data', 'data', [
+        'userid' => $penginput->id,
         'fieldid' => $fieldid_nip
     ]) ?: '-';
 }
 
-function cetak_izin_gabung_nama(array $nama) {
-    $nama = array_values(array_filter($nama));
-
-    if (empty($nama)) {
-        return '-';
-    }
-
-    if (count($nama) === 1) {
-        return $nama[0];
-    }
-
-    if (count($nama) === 2) {
-        return $nama[0] . ' dan ' . $nama[1];
-    }
-
-    return implode(', ', array_slice($nama, 0, -1)) . ', dan ' . end($nama);
-}
+$tanggal = tanggal_indo($data->timecreated, 'judul');
 
 // ==========================
-// KELOMPOKKAN: SATU SURAT GABUNGAN ATAU SATU HALAMAN PER SURAT
+// UNTUK FILE PDF
 // ==========================
-// Kalau semua record sama kelas, keperluan, alasan, guru pengajar
-// dan penginputnya (inilah yang dikirim izin_murid.php untuk satu
-// surat gabungan), cetak SATU surat dengan nama digabung.
-// Kalau tidak sama (mis. ID dicampur dari surat yang berbeda),
-// jatuhkan ke satu halaman per surat seperti sebelumnya.
-$gabung = true;
-$pertama = $records[0];
-foreach ($records as $rec) {
-    if ($rec->kelasid !== $pertama->kelasid
-        || $rec->keperluan !== $pertama->keperluan
-        || $rec->alasan !== $pertama->alasan
-        || $rec->guru_pengajar !== $pertama->guru_pengajar
-        || $rec->penginput !== $pertama->penginput) {
-        $gabung = false;
-        break;
-    }
-}
-
-$halaman = [];
-if ($gabung) {
-    $nama = [];
-    foreach ($records as $rec) {
-        $siswa = $DB->get_record('user', ['id' => $rec->userid], 'id, lastname');
-        if ($siswa) {
-            $nama[] = ucwords(strtolower($siswa->lastname));
-        }
-    }
-
-    $halaman[] = [
-        'nama'      => cetak_izin_gabung_nama($nama),
-        'record'    => $pertama,
-    ];
-} else {
-    foreach ($records as $rec) {
-        $siswa = $DB->get_record('user', ['id' => $rec->userid], 'id, lastname');
-        $halaman[] = [
-            'nama'      => $siswa ? ucwords(strtolower($siswa->lastname)) : '-',
-            'record'    => $rec,
-        ];
-    }
-}
+$tanggalfile = tanggal_indo($data->timecreated, 'tanggal');
+$alasan = htmlspecialchars($data->alasan);
+$keperluan = htmlspecialchars($data->keperluan);
+$namasiswa = htmlspecialchars($siswa->lastname);
+$namaguru  = htmlspecialchars($guru->lastname);
+$namapenginput = htmlspecialchars($penginput->lastname);
+$namakelas = htmlspecialchars($kelas->name);
 
 // ==========================
 // SIAPKAN PDF
 // ==========================
-$tanggalfile = tanggal_indo($pertama->timecreated, 'tanggal');
-
 $pdf = new pdf();
 $pdf->setPrintHeader(false);
 $pdf->setPrintFooter(false);
@@ -150,34 +64,16 @@ $pdf->SetAuthor($sekolah);
 $pdf->SetTitle('Surat Izin Murid - ' . $sekolah . ' - ' . $tanggalfile);
 $pdf->SetSubject('Surat Izin Murid');
 
-foreach ($halaman as $hal) {
-    $data = $hal['record'];
+$pdf->AddPage();
+$pdf->SetFont('helvetica', '', 10);
 
-    // Nama sudah digabung di $hal['nama'] (satu nama atau "Ahmad dan Budi").
-    $kelas = $DB->get_record('cohort', ['id' => $data->kelasid], 'id, name');
-    $penginput = $DB->get_record('user', ['id' => $data->penginput], 'id, lastname');
-    $guru = $DB->get_record('user', ['id' => $data->guru_pengajar], 'id, lastname');
-
-    $tanggal = tanggal_indo($data->timecreated, 'judul');
-
-    $alasan = htmlspecialchars($data->alasan);
-    $keperluan = htmlspecialchars($data->keperluan);
-    $namasiswa = htmlspecialchars($hal['nama']);
-    $namaguru  = htmlspecialchars($guru->lastname ?? '-');
-    $namapenginput = htmlspecialchars($penginput->lastname ?? '-');
-    $namakelas = htmlspecialchars($kelas->name ?? '-');
-
-    $nip_guru = cetak_izin_nip($data->guru_pengajar);
-    $nip_penginput = cetak_izin_nip($data->penginput);
-
-    $pdf->AddPage();
-    $pdf->SetFont('helvetica', '', 10);
-
-    // Isi surat
-    $sekolah_upper = mb_strtoupper($sekolah);
-    $html = <<<HTML
+// Isi surat
+$sekolah_upper = mb_strtoupper($sekolah);
+// Judul mengikuti keperluan, bagian keperluannya digarisbawahi.
+$judul_keperluan = mb_strtoupper($keperluan);
+$html = <<<HTML
 <h3 style="text-align: center;">
-SURAT IZIN KELUAR/MASUK MURID<br>
+SURAT <u>{$judul_keperluan}</u> MURID<br>
 {$sekolah_upper}
 </h3>
 
@@ -187,7 +83,6 @@ SURAT IZIN KELUAR/MASUK MURID<br>
 <tr><td width="120">Nama</td><td>: {$namasiswa}</td></tr>
 <tr><td>Kelas</td><td>: {$namakelas}</td></tr>
 <tr><td>Alasan</td><td>: {$alasan}</td></tr>
-<tr><td>Keperluan</td><td>: {$keperluan}</td></tr>
 </table>
 
 <br><br>
@@ -213,25 +108,24 @@ SURAT IZIN KELUAR/MASUK MURID<br>
 </table>
 HTML;
 
-    // Garis potong
-    $separator = <<<HTML
+// Garis potong
+$separator = <<<HTML
 <br>
 <hr style="border-top: 1px dashed #000;">
 <br><br>
 HTML;
 
-    // Tulis HTML
-    $htmloutput = $html . $separator;
-    $pdf->writeHTML($htmloutput);
+// Tulis HTML
+$htmloutput = $html . $separator;
+$pdf->writeHTML($htmloutput);
 
-    // Ambil stempel dari settings
-    $stempel_path = jurnalmengajar_get_stempel_path();
+// Ambil stempel dari settings
+$stempel_path = jurnalmengajar_get_stempel_path();
 
-    // Tambahkan stempel setelah HTML
-    if (!empty($stempel_path) && file_exists($stempel_path)) {
-        // Posisi stempel (atur sesuai kebutuhan)
-        $pdf->Image($stempel_path, 70, 42, 38, 38, 'PNG');
-    }
+// Tambahkan stempel setelah HTML
+if (!empty($stempel_path) && file_exists($stempel_path)) {
+    // Posisi stempel (atur sesuai kebutuhan)
+    $pdf->Image($stempel_path, 70, 42, 38, 38, 'PNG');
 }
 
 // Output PDF
