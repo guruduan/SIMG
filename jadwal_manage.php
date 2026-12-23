@@ -107,7 +107,7 @@ usort($grouped, function($a, $b) {
 // Tombol atas
 // ============================
 echo html_writer::link(
-    new moodle_url('/local/jurnalmengajar/import_acuan.php'),
+    new moodle_url('/local/jurnalmengajar/import_jadwalmengajar.php'),
     'Import CSV',
     ['class' => 'btn btn-secondary']
 );
