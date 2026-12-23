@@ -54,7 +54,7 @@ if (!empty($userids) && $fieldid) {
 }
 
 // ================= PAGE =================
-$PAGE->set_url('/local/jurnalmengajar/input_surat_izin_guru.php');
+$PAGE->set_url('/local/jurnalmengajar/izin_guru.php');
 $PAGE->set_context($context);
 $PAGE->set_title('Input Surat Izin Guru/Pegawai');
 $PAGE->set_heading('Input Surat Izin Guru/Pegawai');
@@ -80,7 +80,7 @@ if ($mform->is_cancelled()) {
 
     $insertid = $DB->insert_record('local_jurnalmengajar_suratizinguru', $record);
 redirect(
-    new moodle_url('/local/jurnalmengajar/input_surat_izin_guru.php'),
+    new moodle_url('/local/jurnalmengajar/izin_guru.php'),
     'Surat izin berhasil disimpan',
     null,
     \core\output\notification::NOTIFY_SUCCESS

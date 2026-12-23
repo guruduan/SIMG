@@ -57,7 +57,7 @@ if (!empty($userids) && $fieldid) {
 }
 
 // ================= PAGE =================
-$PAGE->set_url('/local/jurnalmengajar/input_surat_izin_guru.php');
+$PAGE->set_url('/local/jurnalmengajar/izin_guru.php');
 $PAGE->set_context($context);
 $PAGE->set_title('Input Surat Izin Guru/Pegawai');
 $PAGE->set_heading('Input Surat Izin Guru/Pegawai');

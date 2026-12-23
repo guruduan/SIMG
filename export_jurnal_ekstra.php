@@ -22,7 +22,7 @@ $bulan = [
 $tahun_ini = date('Y');
 $bulan_sekarang = date('m');
 
-echo '<form method="get" action="export_jurnal_ekstra_xlsx.php">';
+echo '<form method="get" action="ekstra_export.php">';
 
 // BULAN
 echo 'Bulan: <select name="bulan">';

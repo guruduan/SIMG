@@ -145,7 +145,7 @@ $record->id = $id;
 $mform = new jurnal_form(null, ['mode' => 'edit']);
 
 if ($mform->is_cancelled()) {
-    redirect(new moodle_url('/local/jurnalmengajar/all.php'));
+    redirect(new moodle_url('/local/jurnalmengajar/all_jurnal.php'));
 
 } else if ($data = $mform->get_data()) {
 
