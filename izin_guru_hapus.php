@@ -6,7 +6,7 @@ require_once($CFG->libdir.'/pdflib.php');
 
 require_login();
 $context = context_system::instance();
-require_capability('local/jurnalmengajar:submitsuratizin', $context);
+require_capability('moodle/site:config', $context);
 
 global $DB, $USER, $PAGE, $OUTPUT;
 

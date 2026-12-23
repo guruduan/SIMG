@@ -207,6 +207,7 @@ $judul_halaman = [
     'jabatan.php' => 'Mapping Jabatan',
     'jadwal_add.php' => 'Tambah Jadwal Mengajar',
     'jadwal_asesmen.php' => 'Jadwal Asesmen',
+    'jadwal_asesmen_muridwali.php' => 'Jadwal Asesmen Murid Binaan',
     'jadwal_edit.php' => 'Edit Jadwal Mengajar',
     'jadwal_guru_hari.php' => 'Jadwal Mengajar Hari Ini',
     'jadwal_kelas.php' => 'Jadwal Per Kelas',

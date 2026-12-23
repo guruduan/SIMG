@@ -5,7 +5,7 @@ require_login();
 jurnalmengajar_log_page_access();
 
 $context = context_system::instance();
-require_capability('local/jurnalmengajar:view', $context);
+require_capability('moodle/site:config', $context);
 
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/jurnalmengajar/riwayat_layananbk.php'));
