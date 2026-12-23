@@ -304,7 +304,13 @@ if ($muridid && $murid) {
     $count_wali = 0; $count_walikelas = 0; $count_mapel = 0;
 
     /* 1. ABSEN JURNAL MENGAJAR */
-    $rows = $DB->get_records('local_jurnalmengajar');
+    // Saring di SQL (audit 23 Des 2026): hanya baris yang JSON absensinya
+    // menyebut murid ini, bukan seluruh tabel dimuat ke PHP.
+    $likeid = $DB->sql_like('absenid', ':likeid', false);
+    $likenama = $DB->sql_like('absen', ':likenama', false);
+    $rows = $DB->get_records_select('local_jurnalmengajar',
+        "($likeid OR $likenama)",
+        ['likeid' => '%"' . $muridid . '":%', 'likenama' => '%' . $DB->sql_like_escape($namasiswa) . '%']);
     foreach ($rows as $r) {
         $match = false;
         $alasan = '-';
@@ -353,7 +359,11 @@ if ($muridid && $murid) {
     }
 
     /* 3. LAYANAN BK */
-    $bk = $DB->get_records('local_jurnallayananbk');
+    $likepid = $DB->sql_like('pesertaid', ':likepid', false);
+    $likepnama = $DB->sql_like('peserta', ':likepnama', false);
+    $bk = $DB->get_records_select('local_jurnallayananbk',
+        "($likepid OR $likepnama)",
+        ['likepid' => '%' . $muridid . '%', 'likepnama' => '%' . $DB->sql_like_escape($namasiswa) . '%']);
     foreach ($bk as $r) {
         $match = false;
         if (!empty($r->pesertaid)) {
@@ -378,7 +388,11 @@ if ($muridid && $murid) {
     }
 
     /* 4. PEMBINAAN BK */
-    $pembinaan = $DB->get_records('local_jurnalpembinaan');
+    $likepid2 = $DB->sql_like('pesertaid', ':likepid2', false);
+    $likepnama2 = $DB->sql_like('peserta', ':likepnama2', false);
+    $pembinaan = $DB->get_records_select('local_jurnalpembinaan',
+        "($likepid2 OR $likepnama2)",
+        ['likepid2' => '%' . $muridid . '%', 'likepnama2' => '%' . $DB->sql_like_escape($namasiswa) . '%']);
     foreach ($pembinaan as $r) {
         $match = false;
         if (!empty($r->pesertaid)) {
