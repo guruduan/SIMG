@@ -6,7 +6,7 @@ $id = required_param('id', PARAM_INT);
 require_sesskey();
 
 $context = context_system::instance();
-require_capability('local/jurnalmengajar:view', $context);
+require_capability('moodle/site:config', $context);
 
 global $DB;
 

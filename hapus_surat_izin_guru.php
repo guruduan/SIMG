@@ -3,7 +3,8 @@ require('../../config.php');
 
 require_login();
 $context = context_system::instance();
-require_capability('local/jurnalmengajar:submitsuratizin', $context);
+require_capability('moodle/site:config', $context);
+require_sesskey();
 
 $id = required_param('id', PARAM_INT);
 

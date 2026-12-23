@@ -2,6 +2,7 @@
 require_once('../../config.php');
 require_login();
 $context = context_system::instance();
+require_capability('local/jurnalmengajar:submitsuratizin', $context);
 $PAGE->set_context($context);
 
 global $CFG, $DB, $USER;

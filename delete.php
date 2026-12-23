@@ -4,7 +4,8 @@ require_login();
 
 $id = required_param('id', PARAM_INT);
 $context = context_system::instance();
-require_capability('local/jurnalmengajar:submit', $context);
+require_capability('moodle/site:config', $context);
+require_sesskey();
 
 global $DB, $USER;
 
