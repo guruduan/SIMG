@@ -271,6 +271,18 @@ foreach ($candidates as $jid) {
     }
 }
 
+// Catat hasil kirim ke berkas log di dataroot supaya jejaknya tetap ada
+// sesudah cron selesai (23 Des 2026). Tanpa nomor/token di log.
+global $CFG;
+$logdir = $CFG->dataroot . '/logs';
+if (!is_dir($logdir)) { mkdir($logdir, 0770, true); }
+file_put_contents(
+    $logdir . '/notif_seragam.log',
+    date('Y-m-d H:i:s') . ' | target: ' . $tanggal . ' | mode=' . $mode
+        . ' | status: ' . ($sent ? 'BERHASIL' : 'GAGAL') . "\n",
+    FILE_APPEND
+);
+
 if (!$sent) {
     mtrace("[ERR] Semua percobaan gagal.");
     mtrace("     • Pastikan Group JID benar (format 120…-……@g.us)");
