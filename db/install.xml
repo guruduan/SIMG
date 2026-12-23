@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <XMLDB PATH="local/jurnalmengajar/db"
-       VERSION="2026032500"
+       VERSION="2026122301"
        COMMENT="Final production schema Jurnal Mengajar Sesudah diperbaiki"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
@@ -23,6 +23,9 @@
 <FIELD NAME="absen" TYPE="text"/>
 <FIELD NAME="keterangan" TYPE="text"/>
 <FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true" DEFAULT="0"/>
+<FIELD NAME="absenid" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="modifiedby" TYPE="int" LENGTH="19" NOTNULL="true"/>
 </FIELDS>
 <KEYS>
 <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -59,6 +62,7 @@
 <FIELD NAME="ruang" TYPE="char" LENGTH="20"/>
 <FIELD NAME="timecreated" TYPE="int" LENGTH="19"/>
 <FIELD NAME="timemodified" TYPE="int" LENGTH="19"/>
+<FIELD NAME="mapel" TYPE="char" LENGTH="100" NOTNULL="true"/>
 </FIELDS>
 <KEYS>
 <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -81,6 +85,8 @@
 <FIELD NAME="keperluan" TYPE="text" NOTNULL="true"/>
 <FIELD NAME="penginput" TYPE="int" LENGTH="19" NOTNULL="true"/>
 <FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="kelas" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="catatan" TYPE="text" NOTNULL="false"/>
 </FIELDS>
 
 <KEYS>
@@ -108,6 +114,7 @@
 <FIELD NAME="keperluan" TYPE="text" NOTNULL="true"/>
 <FIELD NAME="waktuinput" TYPE="int" LENGTH="19" NOTNULL="true"/>
 <FIELD NAME="nip" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="userinput" TYPE="int" LENGTH="19" NOTNULL="false"/>
 </FIELDS>
 
 <KEYS>
@@ -131,6 +138,8 @@
 <FIELD NAME="tindaklanjut" TYPE="text"/>
 <FIELD NAME="keterangan" TYPE="text"/>
 <FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="false"/>
+<FIELD NAME="kelas" TYPE="char" LENGTH="20" NOTNULL="false"/>
 </FIELDS>
 <KEYS>
 <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -174,6 +183,7 @@
 <FIELD NAME="tindaklanjut" TYPE="text"/>
 <FIELD NAME="catatan" TYPE="text"/>
 <FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="pesertaid" TYPE="text" NOTNULL="false"/>
 </FIELDS>
 <KEYS>
 <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -196,6 +206,7 @@
 <FIELD NAME="tindakan" TYPE="text" NOTNULL="false"/>
 <FIELD NAME="tempat" TYPE="char" LENGTH="255" NOTNULL="false"/>
 <FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="pesertaid" TYPE="text" NOTNULL="false"/>
 </FIELDS>
 
 <KEYS>
@@ -221,7 +232,8 @@
         <FIELD NAME="kelas" TYPE="char" LENGTH="100" NOTNULL="true"/>
         <FIELD NAME="tanggal" TYPE="char" LENGTH="10" NOTNULL="true"/>
         <FIELD NAME="nilaijson" TYPE="text" NOTNULL="false"/>
-    </FIELDS>
+    <FIELD NAME="judul" TYPE="char" LENGTH="100" NOTNULL="true"/>
+</FIELDS>
 
     <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -234,5 +246,365 @@
     </INDEXES>
 </TABLE>
 
+<TABLE NAME="local_ekstra_absen">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="jurnalid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="false"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_ekstra_jurnal">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="ekstraid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="pembinaid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tanggal" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="materi" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="aktivitas" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="catatan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="false"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jm_ekstra">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="namaekstra" TYPE="char" LENGTH="100" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jm_ekstra_pembina">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="ekstraid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jm_ekstra_peserta">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="ekstraid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="cohortid" TYPE="int" LENGTH="19" NOTNULL="false"/>
+<FIELD NAME="kelas" TYPE="char" LENGTH="20" NOTNULL="false"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_asesmen">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="namaasesmen" TYPE="char" LENGTH="255" NOTNULL="true"/>
+<FIELD NAME="tanggal" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="kelasid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="ruang" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="sesi" TYPE="int" LENGTH="9" NOTNULL="true"/>
+<FIELD NAME="pengawasid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="jumlahpeserta" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="hadir" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="sakit" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="izin" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="alpa" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="catatan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="gangguan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_asesmen_catatan">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="asesmenid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tanggal" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="sesiaktual" TYPE="int" LENGTH="9" NOTNULL="true"/>
+<FIELD NAME="pengawasid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="catatan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_asesmen_detail">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="asesmenid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="pengawasid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tanggal" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="sesiaktual" TYPE="int" LENGTH="9" NOTNULL="true"/>
+<FIELD NAME="status" TYPE="char" LENGTH="1" NOTNULL="true"/>
+<FIELD NAME="keterangan" TYPE="char" LENGTH="255" NOTNULL="false"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_asesmen_jadwal">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="asesmenid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tanggal" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="sesiaktual" TYPE="int" LENGTH="9" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_asesmen_peserta">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="asesmenid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="kelasid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="sesi" TYPE="int" LENGTH="9" NOTNULL="true"/>
+<FIELD NAME="ruang" TYPE="char" LENGTH="50" NOTNULL="true"/>
+<FIELD NAME="nomeja" TYPE="int" LENGTH="9" NOTNULL="true"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_biodata">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="peserta_didik_id" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="nama" TYPE="char" LENGTH="255" NOTNULL="true"/>
+<FIELD NAME="nisn" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="no_kk" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="reg_akta_lahir" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="alamat_jalan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="rt" TYPE="char" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="rw" TYPE="char" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="nama_dusun" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="kode_wilayah" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="kode_pos" TYPE="char" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="lintang_dan_bujur" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="jenis_tinggal_id" TYPE="int" LENGTH="4" NOTNULL="false"/>
+<FIELD NAME="alat_transportasi_id" TYPE="int" LENGTH="4" NOTNULL="false"/>
+<FIELD NAME="nomor_telepon_rumah" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="nomor_telepon_seluler" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="email" TYPE="char" LENGTH="255" NOTNULL="false"/>
+<FIELD NAME="nama_ayah" TYPE="char" LENGTH="255" NOTNULL="false"/>
+<FIELD NAME="nik_ayah" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="tahun_lahir_ayah" TYPE="int" LENGTH="4" NOTNULL="false"/>
+<FIELD NAME="jenjang_pendidikan_ayah" TYPE="int" LENGTH="4" NOTNULL="false"/>
+<FIELD NAME="pekerjaan_id_ayah" TYPE="int" LENGTH="4" NOTNULL="false"/>
+<FIELD NAME="penghasilan_id_ayah" TYPE="int" LENGTH="4" NOTNULL="false"/>
+<FIELD NAME="nik_ibu" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="tahun_lahir_ibu" TYPE="int" LENGTH="4" NOTNULL="false"/>
+<FIELD NAME="jenjang_pendidikan_ibu" TYPE="int" LENGTH="4" NOTNULL="false"/>
+<FIELD NAME="pekerjaan_id_ibu" TYPE="int" LENGTH="4" NOTNULL="false"/>
+<FIELD NAME="penghasilan_id_ibu" TYPE="int" LENGTH="4" NOTNULL="false"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="modifiedby" TYPE="int" LENGTH="19" NOTNULL="false"/>
+<FIELD NAME="tempat_lahir" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="tanggal_lahir" TYPE="char" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="jenis_kelamin" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="agama" TYPE="char" LENGTH="30" NOTNULL="false"/>
+<FIELD NAME="anak_ke" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="nama_ibu" TYPE="char" LENGTH="150" NOTNULL="false"/>
+<FIELD NAME="nama_wali" TYPE="char" LENGTH="150" NOTNULL="false"/>
+<FIELD NAME="pekerjaan_wali" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="alamat_wali" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="sekolah_asal" TYPE="char" LENGTH="150" NOTNULL="false"/>
+<FIELD NAME="diterima_kelas" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="tanggal_diterima" TYPE="char" LENGTH="10" NOTNULL="false"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_catatanwalikelas">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="cohortid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tahunajaran" TYPE="char" LENGTH="9" NOTNULL="true"/>
+<FIELD NAME="semester" TYPE="char" LENGTH="10" NOTNULL="true"/>
+<FIELD NAME="catatan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="modifiedby" TYPE="int" LENGTH="19" NOTNULL="false"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_guruwali">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="guruid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="muridid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_kegiatan">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="tanggal" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="kelas" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="jamke" TYPE="char" LENGTH="50" NOTNULL="true"/>
+<FIELD NAME="keterangan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_kehadiran">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tanggalmulai" TYPE="int" LENGTH="9" NOTNULL="true"/>
+<FIELD NAME="tanggalselesai" TYPE="int" LENGTH="9" NOTNULL="true"/>
+<FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true"/>
+<FIELD NAME="keterangan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="penginput" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="9" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="9" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_kristen">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_nilaiipaips">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="cohortid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="jenis" TYPE="char" LENGTH="3" NOTNULL="true"/>
+<FIELD NAME="mapel" TYPE="char" LENGTH="20" NOTNULL="true"/>
+<FIELD NAME="nilai" TYPE="number" LENGTH="10,2" NOTNULL="false"/>
+<FIELD NAME="tahunajaran" TYPE="char" LENGTH="9" NOTNULL="true"/>
+<FIELD NAME="semester" TYPE="char" LENGTH="10" NOTNULL="true"/>
+<FIELD NAME="savedby" TYPE="int" LENGTH="19" NOTNULL="false"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_nilairapor">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="nis" TYPE="char" LENGTH="32" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="nama" TYPE="char" LENGTH="255" NOTNULL="true"/>
+<FIELD NAME="kelas" TYPE="char" LENGTH="16" NOTNULL="true"/>
+<FIELD NAME="cohortid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tahunajaran" TYPE="char" LENGTH="16" NOTNULL="true"/>
+<FIELD NAME="semester" TYPE="char" LENGTH="16" NOTNULL="true"/>
+<FIELD NAME="matapelajaran" TYPE="char" LENGTH="128" NOTNULL="true"/>
+<FIELD NAME="nilai" TYPE="number" LENGTH="10,2" NOTNULL="true"/>
+<FIELD NAME="uploadedby" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_pembinaanmapel">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="jurnalid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="muridid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="kelas" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="jenis" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="catatan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="tindaklanjut" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_riwayatakademik">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="kelas" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tahunajaran" TYPE="char" LENGTH="20" NOTNULL="true"/>
+<FIELD NAME="jenis" TYPE="char" LENGTH="20" NOTNULL="true"/>
+<FIELD NAME="tanggal" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="keterangan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="useridinput" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_riwayatkelas">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="cohortid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tahunajaran" TYPE="char" LENGTH="20" NOTNULL="true"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
+<TABLE NAME="local_jurnalwalikelas">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="kelas" TYPE="char" LENGTH="20" NOTNULL="true"/>
+<FIELD NAME="jenis" TYPE="char" LENGTH="50" NOTNULL="true"/>
+<FIELD NAME="muridid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="topik" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="tindaklanjut" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="uraian" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="false"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+</TABLE>
 </TABLES>
 </XMLDB>
