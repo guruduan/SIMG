@@ -47,6 +47,7 @@
 require(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
 require_login();
+jurnalmengajar_log_page_access();
 
 $context = context_system::instance();
 
@@ -421,10 +422,19 @@ if ($guru_filter === 0) {
 // Nama guru terpilih.
 $nama_guru = $guru_ids[$guru_filter] ?? '';
 
-// Default hari: hari ini kalau hari ini ada ujian, kalau tidak hari pertama.
+// Default hari: hari ini kalau hari ini ada ujian, kalau tidak besok
+// kalau besok ada ujian, kalau tidak hari pertama. (6 Des 2026, Edho:
+// supaya filter langsung membuka hari ini/besok, bukan hari pertama ujian.)
 if (!in_array($hari, $tanggal_list, true)) {
     $hari_ini = strtotime(date('Y-m-d'));
-    $hari = in_array($hari_ini, $tanggal_list, true) ? $hari_ini : (int)$tanggal_list[0];
+    $hari_besok = $hari_ini + 86400;
+    if (in_array($hari_ini, $tanggal_list, true)) {
+        $hari = $hari_ini;
+    } else if (in_array($hari_besok, $tanggal_list, true)) {
+        $hari = $hari_besok;
+    } else {
+        $hari = (int)$tanggal_list[0];
+    }
 }
 $label_hari = format_hari_tanggal($hari);
 

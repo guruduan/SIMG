@@ -21,6 +21,14 @@ JADWAL PENGAWAS ASESMEN — HALAMAN PUBLIK (DISPLAY)
   halaman masuk fullscreen (Chromium/IFP), ketuk lagi
   untuk keluar. Reload otomatis tiap 5 menit tidak
   mengeluarkan halaman dari fullscreen.
+- MODE KIOSK (?kiosk=1): full layar saja - tombol Suara /
+  Layar Penuh, navigasi hari, pemilih tanggal, dan catatan
+  kaki disembunyikan, tabel memenuhi layar, kursor hilang
+  sesudah 3 detik diam. Ketukan pertama di mana saja
+  mencoba masuk fullscreen + membuka kunci audio. Keluar
+  dari mode kiosk: klik-ganda pada bar judul (kembali ke
+  tampilan biasa, tanggal tetap sama). Tombol "Mode Kiosk"
+  di tampilan biasa membuka ?kiosk=1.
 - Baris sesi yang sudah selesai dihilangkan otomatis
   (hanya untuk hari ini; melihat tanggal lain tampil
   lengkap). Kalau semua sesi sudah selesai, tampil
@@ -55,6 +63,10 @@ $tanggal = isset($_GET['tanggal']) ? trim($_GET['tanggal']) : date('Y-m-d');
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
     $tanggal = date('Y-m-d');
 }
+
+/* Mode kiosk (?kiosk=1): full layar saja, tanpa tombol/navigasi. */
+$is_kiosk = (isset($_GET['kiosk']) && $_GET['kiosk'] !== '0' && $_GET['kiosk'] !== '')
+    || (isset($_GET['mode']) && $_GET['mode'] === 'kiosk');
 
 /* Penyembunyian sesi yang sudah lewat hanya berlaku untuk hari ini. */
 $is_hari_ini = ($tanggal === date('Y-m-d'));
@@ -264,7 +276,7 @@ function esc($s) {
         background: #0d6efd;
         color: #fff;
         text-align: center;
-        padding: 12px 20px 14px;
+        padding: 18px 20px 20px;
     }
     .pita-countdown.selesai { background: #6c757d; }
     .pita-countdown.istirahat { background: #fd7e14; }
@@ -277,19 +289,19 @@ function esc($s) {
     .pita-countdown.sesi-6 { background: #dc3545; }
     .pita-countdown.sesi-7 { background: #fd7e14; }
     .pita-countdown .label {
-        font-size: 20px;
+        font-size: 28px;
         letter-spacing: 1px;
         opacity: .9;
     }
     .pita-countdown .angka {
-        font-size: 46px;
+        font-size: 84px;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         line-height: 1.05;
     }
     .pita-countdown .bar-luar {
-        max-width: 720px;
-        height: 10px;
+        max-width: 900px;
+        height: 14px;
         background: rgba(255,255,255,.35);
         border-radius: 5px;
         margin: 8px auto 0;
@@ -375,21 +387,32 @@ function esc($s) {
         font-size: 15px;
         margin-top: 14px;
     }
+    /* MODE KIOSK: full layar saja — sembunyikan semua kontrol. */
+    body.kiosk { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    body.kiosk .btn-fs, body.kiosk .nav-bawah, body.kiosk .catatan { display: none !important; }
+    body.kiosk .bungkus { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 18px; }
+    body.kiosk table { flex: 1; font-size: 22px; }
+    body.kiosk tbody td { padding: 16px 14px; }
+    body.kiosk .pita-countdown { padding: 22px 20px 26px; }
+    body.kiosk .pita-countdown .label { font-size: 32px; }
+    body.kiosk .pita-countdown .angka { font-size: 110px; }
+    body.kiosk.kursor-sembunyi { cursor: none; }
+    body.kiosk.kursor-sembunyi * { cursor: none !important; }
 </style>
 </head>
-<body>
+<body<?= $is_kiosk ? ' class="kiosk"' : ''; ?>>
 
-<div class="bar-atas">
+<div class="bar-atas" id="bar-atas">
     <div>
         <h1>Jadwal Pengawas Asesmen</h1>
         <div class="sub"><?= esc($hari_ini_teks); ?> &middot; SMAN 2 Kandangan</div>
     </div>
     <div class="jam-besar">
         <div class="jam" id="jam">--:--:--</div>
-        <div class="ket">WITA &middot; <span id="tanggal-jam"><?= esc($hari_ini_teks); ?></span></div>
     </div>
     <button type="button" class="btn-fs" id="btn-suara" onclick="toggleSuara()">Suara: Mati</button>
     <button type="button" class="btn-fs" id="btn-fs" onclick="toggleFullscreen()">&#9974; Layar Penuh</button>
+    <?php if (!$is_kiosk): ?><button type="button" class="btn-fs" id="btn-kiosk" onclick="masukKiosk()">&#9635; Mode Kiosk</button><?php endif; ?>
 </div>
 
 <div class="pita-countdown" id="pita">
@@ -495,6 +518,7 @@ var sesi = <?= json_encode($sesi_js, JSON_UNESCAPED_UNICODE); ?>;
 var isHariIni = <?= $is_hari_ini ? 'true' : 'false'; ?>;
 var isGelombang = <?= $is_gelombang ? 'true' : 'false'; ?>;
 var tanggalParam = <?= json_encode($tanggal, JSON_UNESCAPED_UNICODE); ?>;
+var isKiosk = <?= $is_kiosk ? 'true' : 'false'; ?>;
 var tanggalTeks = <?= json_encode($hari_ini_teks, JSON_UNESCAPED_UNICODE); ?>;
 
 function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -679,6 +703,61 @@ document.addEventListener('keydown', function () {
     }
 });
 perbaruiTombolSuara();
+
+/* Masuk mode kiosk: tambah ?kiosk=1, tanggal tetap sama. */
+function masukKiosk() {
+    var u = new URL(window.location.href);
+    u.searchParams.set('kiosk', '1');
+    window.location.href = u.toString();
+}
+
+/* MODE KIOSK: full layar saja. Ketukan pertama di mana saja
+   mencoba masuk fullscreen (browser hanya mengizinkan
+   fullscreen sesudah ketukan pengguna) + membuka kunci audio.
+   Klik-ganda pada bar judul keluar dari mode kiosk.
+   Kursor hilang sesudah 3 detik diam, muncul lagi saat mouse bergerak. */
+if (isKiosk) {
+    var kioskFsDicoba = false;
+    var kioskTimerKursor = null;
+    function kioskMasukFullscreen(dariKetukan) {
+        if (kioskFsDicoba || document.fullscreenElement || document.webkitFullscreenElement) { return; }
+        /* Percobaan saat muat tidak mengunci: browser hampir pasti
+           menolak fullscreen tanpa ketukan, jadi ketukan pertama
+           harus tetap boleh mencoba lagi. */
+        if (dariKetukan) { kioskFsDicoba = true; }
+        var el = document.documentElement;
+        try {
+            if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) { pr.catch(function () { kioskFsDicoba = false; }); } }
+            else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
+        } catch (e) { kioskFsDicoba = false; }
+    }
+    /* Coba langsung saat muat (biasanya ditolak browser tanpa
+       ketukan — gagal diam-diam, ketukan pertama yang mengunci). */
+    kioskMasukFullscreen(false);
+    document.addEventListener('pointerdown', function () {
+        kioskMasukFullscreen(true);
+        /* Ketukan ini juga membuka kunci audio bila suara aktif. */
+        if (suaraAktif && suaraTertunda) {
+            var no = suaraTertunda; suaraTertunda = null; putarSuara(no);
+        }
+    });
+    document.getElementById('bar-atas').addEventListener('dblclick', function () {
+        var u = new URL(window.location.href);
+        u.searchParams.delete('kiosk');
+        u.searchParams.delete('mode');
+        window.location.href = u.toString();
+    });
+    function kioskSembunyikanKursor() {
+        document.body.classList.add('kursor-sembunyi');
+    }
+    function kioskTampilkanKursor() {
+        document.body.classList.remove('kursor-sembunyi');
+        if (kioskTimerKursor) { clearTimeout(kioskTimerKursor); }
+        kioskTimerKursor = setTimeout(kioskSembunyikanKursor, 3000);
+    }
+    document.addEventListener('mousemove', kioskTampilkanKursor);
+    kioskTimerKursor = setTimeout(kioskSembunyikanKursor, 3000);
+}
 
 /* Layar penuh (Chromium/IFP): harus dipicu ketukan pengguna. */
 function toggleFullscreen() {

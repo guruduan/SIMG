@@ -19,7 +19,8 @@
 //   - Senin–Kamis : 70 menit/sesi (S1 07:45-08:55 … S7 14:45-15:55).
 //   - Jumat       : 30 menit/sesi (S1 07:45-08:15 … S7 10:45-11:15).
 //   - Hari gelombang (hari terakhir, khusus kelas X): 35 menit/gelombang
-//     (G1 07:45-08:20, G2 08:20-08:55, G3 08:55-09:30).
+//     (G1 07:45-08:20, G2 08:20-08:55, G3 08:55-09:30); label kolomnya
+//     tetap "Sesi" (revisi 4 Des 2026, Edho), bukan "Gelombang".
 // Hari gelombang dikenali dari data: sesi aktual tertinggi hari itu <= 3
 // padahal ujian punya lebih dari 3 sesi. Murid yang tidak punya jadwal
 // hari itu (mis. kelas XI/XII di hari terakhir) dicantumkan terpisah.
@@ -46,12 +47,15 @@
 // itu ditampilkan (dari kuis CBT). Revisi 29 Nov 2026 (ke-2): mata
 // pelajaran dibaca dulu dari jadwal_mapel.json (import PDF jadwal ASAS
 // lewat jadwal_pengawas.php) supaya tepat per kelas; kuis CBT hanya
-// fallback kalau JSON belum diimport. Pasang ke:
+// fallback kalau JSON belum diimport. Revisi 4 Des 2026: label sesi hari
+// gelombang tetap "Sesi" (bukan "Gelombang"); durasi 35 menit tidak berubah.
+// Pasang ke:
 //   /var/www/html/moodle/local/jurnalmengajar/jadwal_asesmen.php
 
 require(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
 require_login();
+jurnalmengajar_log_page_access();
 
 $context = context_system::instance();
 
@@ -408,10 +412,19 @@ if ($kelas_filter === 0) {
     $kelas_filter = $default;
 }
 
-// Default hari: hari ini kalau hari ini ada ujian, kalau tidak hari pertama.
+// Default hari: hari ini kalau hari ini ada ujian, kalau tidak besok
+// kalau besok ada ujian, kalau tidak hari pertama. (6 Des 2026, Edho:
+// supaya filter langsung membuka hari ini/besok, bukan hari pertama ujian.)
 if (!in_array($hari, $tanggal_list, true)) {
     $hari_ini = strtotime(date('Y-m-d'));
-    $hari = in_array($hari_ini, $tanggal_list, true) ? $hari_ini : (int)$tanggal_list[0];
+    $hari_besok = $hari_ini + 86400;
+    if (in_array($hari_ini, $tanggal_list, true)) {
+        $hari = $hari_ini;
+    } else if (in_array($hari_besok, $tanggal_list, true)) {
+        $hari = $hari_besok;
+    } else {
+        $hari = (int)$tanggal_list[0];
+    }
 }
 $label_hari = format_hari_tanggal($hari);
 
@@ -497,7 +510,7 @@ if (!empty($asesmen_ids)) {
             'nama' => $row->lastname,
             'ruang' => $asesmen->ruang,
             'sesi' => $s_aktual,
-            'label_sesi' => $is_gelombang ? ('Gelombang ' . $s_aktual) : ('Sesi ' . $s_aktual),
+            'label_sesi' => 'Sesi ' . $s_aktual, // Revisi 4 Des 2026 (Edho): kolom tetap "Sesi", bukan "Gelombang", termasuk hari gelombang 10 Des; durasi 35 menit tetap dari $is_gelombang di atas.
             'waktu' => waktu_sesi($s_aktual, $durasi),
             'waktu_wa' => waktu_sesi_wa($s_aktual, $durasi),
         ];
