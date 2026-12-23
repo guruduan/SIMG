@@ -354,6 +354,11 @@ if ($mode === 'rekap' || $mode === 'lihat') {
     // ----- Wali edit peserta_didik_id + kode_wilayah satu murid -----
     if ($mode === 'lihat') {
         $lihatid = required_param('userid', PARAM_INT);
+        // Wali kelas hanya boleh melihat murid anggota cohort-nya sendiri
+        // (audit 23 Des 2026); admin bebas.
+        if (!$isadmin && !$DB->record_exists('cohort_members', ['cohortid' => $cohortid, 'userid' => $lihatid])) {
+            print_error('Murid itu bukan anggota kelas ' . s($cohort->name) . ', biodatanya tidak boleh dibuka dari sini.');
+        }
         $rec = $DB->get_record('local_jurnalmengajar_biodata', ['userid' => $lihatid]);
         $muriduser = $DB->get_record('user', ['id' => $lihatid], '*', MUST_EXIST);
         // BUG yang diperbaiki 27 Nov 2026: dulu pakai PARAM_ALPHA untuk

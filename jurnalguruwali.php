@@ -167,6 +167,10 @@ if ($data = $mform->get_data()) {
     require_sesskey();
     $muridids = optional_param_array('muridids', [], PARAM_INT);
 
+    // Murid yang dicentang wajib murid binaan guru yang login
+    // (audit 23 Des 2026); yang bukan binaan dibuang.
+    $muridids = array_values(array_intersect($muridids, array_map('intval', array_keys($murid_options))));
+
     if (empty($muridids)) {
         echo $OUTPUT->header();
         echo $OUTPUT->notification('Pilih minimal satu murid.', 'error');
@@ -179,6 +183,11 @@ if ($data = $mform->get_data()) {
 
    // Jika bernilai editid > 0, kita perbarui record tunggal saja
 if ($data->editid > 0) {
+
+    // Hanya pemilik jurnal yang boleh mengubahnya (audit 23 Des 2026).
+    if (!$DB->record_exists('local_jurnalguruwali', ['id' => $data->editid, 'guruid' => $USER->id])) {
+        throw new moodle_exception('generalexceptionmessage', 'error', '', 'Jurnal itu bukan milik Anda, tidak bisa diubah.');
+    }
 
     $muridid = reset($muridids); // ambil murid pertama yang dicentang
 

@@ -192,6 +192,12 @@ HTML;
 $printed = 0;
 foreach ($ids as $sid) {
     $record = $DB->get_record('local_jurnalmengajar_suratizin', ['id' => $sid]);
+    // Cetak ulang hanya penginputnya dan admin (keputusan Guru Ridhwan
+    // 23 Des 2026); surat orang lain dilewati.
+    global $USER;
+    if ($record && !is_siteadmin() && (int)$record->penginput !== (int)$USER->id) {
+        continue;
+    }
     if (!$record) {
         // Lewati ID yang tidak ditemukan (silent skip)
         continue;

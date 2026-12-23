@@ -12,6 +12,11 @@ global $DB;
 
 // Ambil data surat
 $data = $DB->get_record('local_jurnalmengajar_suratizin', ['id' => $id], '*', MUST_EXIST);
+// Cetak ulang hanya penginputnya dan admin (keputusan Guru Ridhwan 23 Des 2026).
+global $USER;
+if (!is_siteadmin() && (int)$data->penginput !== (int)$USER->id) {
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Surat izin ini hanya boleh dicetak ulang oleh penginputnya dan admin.');
+}
 $siswa = $DB->get_record('user', ['id' => $data->userid], 'id, lastname');
 $kelas = $DB->get_record('cohort', ['id' => $data->kelasid], 'id, name');
 $penginput = $DB->get_record('user', ['id' => $data->penginput], 'id, lastname');
