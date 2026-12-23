@@ -5,6 +5,7 @@ require_once(__DIR__.'/jam_pelajaran_lib.php');
 require_once(__DIR__.'/lib.php');
 
 require_login();
+require_capability('local/jurnalmengajar:submit', context_system::instance());
 jurnalmengajar_log_page_access();
 
 $context = context_system::instance();
@@ -222,7 +223,7 @@ if (empty($semua_kelas)) {
 
     echo '<td colspan="' . ($jumlahjp + 2) . '" class="text-center text-muted p-4">';
 
-    echo '<i>Tidak ada entri data jadwal acuan untuk hari ' . s($filterhari) . '.</i>';
+    echo '<i>Tidak ada entri data jadwal mengajar untuk hari ' . s($filterhari) . '.</i>';
 
     echo '</td>';
 
