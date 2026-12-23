@@ -432,7 +432,7 @@ if ($oldversion < 2026053101) {
     if ($oldversion < 2026122301) {
         if (!$dbman->table_exists('local_ekstra_absen')) {
             $table = new xmldb_table('local_ekstra_absen');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('jurnalid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('status', XMLDB_TYPE_CHAR, '20', null, null, null, null);
@@ -441,7 +441,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_ekstra_jurnal')) {
             $table = new xmldb_table('local_ekstra_jurnal');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('ekstraid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('pembinaid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('tanggal', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
@@ -454,14 +454,14 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jm_ekstra')) {
             $table = new xmldb_table('local_jm_ekstra');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('namaekstra', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL, null, null);
             $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
             $dbman->create_table($table);
         }
         if (!$dbman->table_exists('local_jm_ekstra_pembina')) {
             $table = new xmldb_table('local_jm_ekstra_pembina');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('ekstraid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
@@ -469,7 +469,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jm_ekstra_peserta')) {
             $table = new xmldb_table('local_jm_ekstra_peserta');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('ekstraid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('cohortid', XMLDB_TYPE_INTEGER, '19', null, null, null, null);
@@ -514,7 +514,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_asesmen')) {
             $table = new xmldb_table('local_jurnalmengajar_asesmen');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('namaasesmen', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
             $table->add_field('tanggal', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('kelasid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
@@ -535,7 +535,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_asesmen_catatan')) {
             $table = new xmldb_table('local_jurnalmengajar_asesmen_catatan');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('asesmenid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('tanggal', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('sesiaktual', XMLDB_TYPE_INTEGER, '9', null, XMLDB_NOTNULL, null, null);
@@ -548,7 +548,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_asesmen_detail')) {
             $table = new xmldb_table('local_jurnalmengajar_asesmen_detail');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('asesmenid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('pengawasid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
@@ -562,7 +562,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_asesmen_jadwal')) {
             $table = new xmldb_table('local_jurnalmengajar_asesmen_jadwal');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('asesmenid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('tanggal', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('sesiaktual', XMLDB_TYPE_INTEGER, '9', null, XMLDB_NOTNULL, null, null);
@@ -571,7 +571,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_asesmen_peserta')) {
             $table = new xmldb_table('local_jurnalmengajar_asesmen_peserta');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('asesmenid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('kelasid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
@@ -584,7 +584,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_biodata')) {
             $table = new xmldb_table('local_jurnalmengajar_biodata');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('peserta_didik_id', XMLDB_TYPE_CHAR, '50', null, null, null, null);
             $table->add_field('nama', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
@@ -634,7 +634,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_catatanwalikelas')) {
             $table = new xmldb_table('local_jurnalmengajar_catatanwalikelas');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('cohortid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('tahunajaran', XMLDB_TYPE_CHAR, '9', null, XMLDB_NOTNULL, null, null);
@@ -648,7 +648,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_guruwali')) {
             $table = new xmldb_table('local_jurnalmengajar_guruwali');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('guruid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('muridid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
@@ -663,7 +663,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_kegiatan')) {
             $table = new xmldb_table('local_jurnalmengajar_kegiatan');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('tanggal', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('kelas', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('jamke', XMLDB_TYPE_CHAR, '50', null, XMLDB_NOTNULL, null, null);
@@ -676,7 +676,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_kehadiran')) {
             $table = new xmldb_table('local_jurnalmengajar_kehadiran');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('tanggalmulai', XMLDB_TYPE_INTEGER, '9', null, XMLDB_NOTNULL, null, null);
             $table->add_field('tanggalselesai', XMLDB_TYPE_INTEGER, '9', null, XMLDB_NOTNULL, null, null);
@@ -690,7 +690,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_kristen')) {
             $table = new xmldb_table('local_jurnalmengajar_kristen');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
@@ -699,7 +699,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_nilaiipaips')) {
             $table = new xmldb_table('local_jurnalmengajar_nilaiipaips');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('cohortid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('jenis', XMLDB_TYPE_CHAR, '3', null, XMLDB_NOTNULL, null, null);
@@ -715,7 +715,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_nilairapor')) {
             $table = new xmldb_table('local_jurnalmengajar_nilairapor');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('nis', XMLDB_TYPE_CHAR, '32', null, XMLDB_NOTNULL, null, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('nama', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
@@ -733,7 +733,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_pembinaanmapel')) {
             $table = new xmldb_table('local_jurnalmengajar_pembinaanmapel');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('jurnalid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('muridid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
@@ -748,7 +748,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_riwayatakademik')) {
             $table = new xmldb_table('local_jurnalmengajar_riwayatakademik');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('kelas', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('tahunajaran', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, null);
@@ -763,7 +763,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalmengajar_riwayatkelas')) {
             $table = new xmldb_table('local_jurnalmengajar_riwayatkelas');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('cohortid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('tahunajaran', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, null);
@@ -793,7 +793,7 @@ if ($oldversion < 2026053101) {
         }
         if (!$dbman->table_exists('local_jurnalwalikelas')) {
             $table = new xmldb_table('local_jurnalwalikelas');
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, XMLDB_SEQUENCE);
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
             $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
             $table->add_field('kelas', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, null);
             $table->add_field('jenis', XMLDB_TYPE_CHAR, '50', null, XMLDB_NOTNULL, null, null);
