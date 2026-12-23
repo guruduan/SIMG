@@ -192,7 +192,7 @@ if ($mode === 'rekap' || $mode === 'lihat') {
             print_error('Hanya admin yang boleh mengekspor semua data.');
         }
         require_sesskey();
-        $kolom = ['no','peserta_didik_id','nama','nisn','no_kk','reg_akta_lahir','alamat_jalan','rt','rw','nama_dusun','kode_wilayah','kode_pos','lintang_dan_bujur','jenis_tinggal_id','alat_transportasi_id','nomor_telepon_rumah','nomor_telepon_seluler','email','nama_ayah','nik_ayah','tahun_lahir_ayah','jenjang_pendidikan_ayah','pekerjaan_id_ayah','penghasilan_id_ayah','nik_ibu','tahun_lahir_ibu','jenjang_pendidikan_ibu','pekerjaan_id_ibu','penghasilan_id_ibu'];
+        $kolom = ['no','peserta_didik_id','nama','nisn','no_kk','reg_akta_lahir','alamat_jalan','rt','rw','nama_dusun','kode_wilayah','kode_pos','lintang_dan_bujur','jenis_tinggal_id','alat_transportasi_id','nomor_telepon_rumah','nomor_telepon_seluler','email','nama_ayah','nik_ayah','tahun_lahir_ayah','jenjang_pendidikan_ayah','pekerjaan_id_ayah','penghasilan_id_ayah','nik_ibu','tahun_lahir_ibu','jenjang_pendidikan_ibu','pekerjaan_id_ibu','penghasilan_id_ibu','tempat_lahir','tanggal_lahir','jenis_kelamin','agama','anak_ke','nama_ibu','nama_wali','pekerjaan_wali','alamat_wali','sekolah_asal','diterima_kelas','tanggal_diterima'];
         // $kolom ada 29 = kolom A sampai AC di Excel. Jangan tambah/hapus
         // tanpa mengubah template-data-murid-XC.xlsx juga.
         if ($semua_data) {
@@ -312,7 +312,7 @@ if ($mode === 'rekap' || $mode === 'lihat') {
         }
         // Kolom yang harus tetap teks (angka depan 0 / 16 digit jangan hilang).
         $kolom_teks = ['nisn','no_kk','nik_ayah','nik_ibu','nomor_telepon_rumah','nomor_telepon_seluler','kode_pos','kode_wilayah','reg_akta_lahir','peserta_didik_id'];
-        $lebar = ['no'=>5,'peserta_didik_id'=>16,'nama'=>24,'nisn'=>12,'no_kk'=>18,'reg_akta_lahir'=>18,'alamat_jalan'=>28,'rt'=>6,'rw'=>6,'nama_dusun'=>16,'kode_wilayah'=>13,'kode_pos'=>9,'lintang_dan_bujur'=>20,'jenis_tinggal_id'=>24,'alat_transportasi_id'=>50,'nomor_telepon_rumah'=>16,'nomor_telepon_seluler'=>16,'email'=>24,'nama_ayah'=>22,'nik_ayah'=>18,'tahun_lahir_ayah'=>11,'jenjang_pendidikan_ayah'=>18,'pekerjaan_id_ayah'=>24,'penghasilan_id_ayah'=>34,'nik_ibu'=>18,'tahun_lahir_ibu'=>11,'jenjang_pendidikan_ibu'=>18,'pekerjaan_id_ibu'=>24,'penghasilan_id_ibu'=>34];
+        $lebar = ['no'=>5,'peserta_didik_id'=>16,'nama'=>24,'nisn'=>12,'no_kk'=>18,'reg_akta_lahir'=>18,'alamat_jalan'=>28,'rt'=>6,'rw'=>6,'nama_dusun'=>16,'kode_wilayah'=>13,'kode_pos'=>9,'lintang_dan_bujur'=>20,'jenis_tinggal_id'=>24,'alat_transportasi_id'=>50,'nomor_telepon_rumah'=>16,'nomor_telepon_seluler'=>16,'email'=>24,'nama_ayah'=>22,'nik_ayah'=>18,'tahun_lahir_ayah'=>11,'jenjang_pendidikan_ayah'=>18,'pekerjaan_id_ayah'=>24,'penghasilan_id_ayah'=>34,'nik_ibu'=>18,'tahun_lahir_ibu'=>11,'jenjang_pendidikan_ibu'=>18,'pekerjaan_id_ibu'=>24,'penghasilan_id_ibu'=>34,'tempat_lahir'=>18,'tanggal_lahir'=>14,'jenis_kelamin'=>14,'agama'=>14,'anak_ke'=>9,'nama_ibu'=>22,'nama_wali'=>22,'pekerjaan_wali'=>22,'alamat_wali'=>28,'sekolah_asal'=>26,'diterima_kelas'=>14,'tanggal_diterima'=>16];
         if ($kode_saja) {
             // Kolom kode isinya hanya angka (1-2 digit), jadi tidak perlu lebar.
             $lebar['jenis_tinggal_id'] = 8; $lebar['alat_transportasi_id'] = 8;
@@ -400,6 +400,12 @@ if ($mode === 'rekap' || $mode === 'lihat') {
                 'nik_ibu' => 'NIK Ibu', 'tahun_lahir_ibu' => 'Tahun Lahir Ibu',
                 'jenjang_pendidikan_ibu' => 'Pendidikan Ibu', 'pekerjaan_id_ibu' => 'Pekerjaan Ibu',
                 'penghasilan_id_ibu' => 'Penghasilan Ibu',
+                'tempat_lahir' => 'Tempat Lahir', 'tanggal_lahir' => 'Tanggal Lahir',
+                'jenis_kelamin' => 'Jenis Kelamin', 'agama' => 'Agama', 'anak_ke' => 'Anak Ke',
+                'nama_ibu' => 'Nama Ibu Kandung', 'nama_wali' => 'Nama Wali',
+                'pekerjaan_wali' => 'Pekerjaan Wali', 'alamat_wali' => 'Alamat Wali',
+                'sekolah_asal' => 'Sekolah Asal', 'diterima_kelas' => 'Diterima di Kelas',
+                'tanggal_diterima' => 'Tanggal Diterima',
             ];
             $t = new html_table();
             $t->attributes['class'] = 'table table-bordered table-striped';
@@ -609,6 +615,19 @@ if (optional_param('simpan', 0, PARAM_INT)) {
     $in->jenjang_pendidikan_ibu = optional_param('jenjang_pendidikan_ibu', 0, PARAM_INT);
     $in->pekerjaan_id_ibu = optional_param('pekerjaan_id_ibu', 0, PARAM_INT);
     $in->penghasilan_id_ibu = optional_param('penghasilan_id_ibu', 0, PARAM_INT);
+    // Tambahan identitas rapor (23 Des 2026).
+    $in->tempat_lahir = trim(optional_param('tempat_lahir', '', PARAM_TEXT));
+    $in->tanggal_lahir = trim(optional_param('tanggal_lahir', '', PARAM_TEXT));
+    $in->jenis_kelamin = trim(optional_param('jenis_kelamin', '', PARAM_TEXT));
+    $in->agama = trim(optional_param('agama', '', PARAM_TEXT));
+    $in->anak_ke = optional_param('anak_ke', 0, PARAM_INT);
+    $in->nama_ibu = trim(optional_param('nama_ibu', '', PARAM_TEXT));
+    $in->nama_wali = trim(optional_param('nama_wali', '', PARAM_TEXT));
+    $in->pekerjaan_wali = trim(optional_param('pekerjaan_wali', '', PARAM_TEXT));
+    $in->alamat_wali = trim(optional_param('alamat_wali', '', PARAM_TEXT));
+    $in->sekolah_asal = trim(optional_param('sekolah_asal', '', PARAM_TEXT));
+    $in->diterima_kelas = trim(optional_param('diterima_kelas', '', PARAM_TEXT));
+    $in->tanggal_diterima = trim(optional_param('tanggal_diterima', '', PARAM_TEXT));
     // peserta_didik_id & kode_wilayah TIDAK diambil dari form murid.
 
     // Validasi.
@@ -635,6 +654,17 @@ if (optional_param('simpan', 0, PARAM_INT)) {
     }
     if ($in->nomor_telepon_seluler !== '' && !preg_match('/^08\d{8,11}$/', $in->nomor_telepon_seluler)) {
         $errors[] = 'No HP harus diawali 08, contoh 081234567890.';
+    }
+    foreach (['tanggal_lahir' => 'Tanggal Lahir', 'tanggal_diterima' => 'Tanggal Diterima'] as $k => $l) {
+        if ($in->$k !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $in->$k)) {
+            $errors[] = $l . ' formatnya tanggal, contoh 2010-05-17.';
+        }
+    }
+    if (!in_array($in->jenis_kelamin, ['', 'Laki-laki', 'Perempuan'], true)) {
+        $in->jenis_kelamin = '';
+    }
+    if (!in_array($in->agama, ['', 'Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya'], true)) {
+        $in->agama = '';
     }
     if ($in->email !== '' && !validate_email($in->email)) {
         $errors[] = 'Email tidak valid.';
@@ -744,6 +774,15 @@ echo $field('Nama Lengkap (sesuai KK / Akta)', 'nama', 'text', 'Tanpa gelar.', t
 echo $field('NISN', 'nisn', 'text', '10 angka. Lihat di rapor / ijazah SMP.', false, 'inputmode="numeric" maxlength="10"');
 echo $field('No KK (Nomor Kartu Keluarga)', 'no_kk', 'text', '16 angka, lihat di Kartu Keluarga.', false, 'inputmode="numeric" maxlength="16"');
 echo $field('No Registrasi Akta Lahir', 'reg_akta_lahir', 'text', 'Lihat di Akta Kelahiran.', false);
+echo $field('Tempat Lahir', 'tempat_lahir', 'text', 'Sesuai Akta Kelahiran, contoh Kandangan.', false);
+echo $field('Tanggal Lahir', 'tanggal_lahir', 'date', 'Sesuai Akta Kelahiran.', false);
+echo '<div class="mb-3"><label class="form-label"><strong>Jenis Kelamin</strong></label><select class="form-control" name="jenis_kelamin"><option value="">— Pilih —</option>' . '<option value="Laki-laki"' . ($val('jenis_kelamin') === 'Laki-laki' ? ' selected' : '') . '>Laki-laki</option>' . '<option value="Perempuan"' . ($val('jenis_kelamin') === 'Perempuan' ? ' selected' : '') . '>Perempuan</option></select></div>';
+echo '<div class="mb-3"><label class="form-label"><strong>Agama</strong></label><select class="form-control" name="agama"><option value="">— Pilih —</option>';
+foreach (['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya'] as $ag) {
+    echo '<option value="' . $ag . '"' . ($val('agama') === $ag ? ' selected' : '') . '>' . $ag . '</option>';
+}
+echo '</select></div>';
+echo $field('Anak Ke', 'anak_ke', 'text', 'Angka saja, contoh anak pertama isi 1.', false, 'inputmode="numeric" maxlength="2"');
 echo $endsection;
 
 echo $section('2. Alamat Tempat Tinggal');
@@ -772,11 +811,21 @@ echo '<div class="mb-3"><label class="form-label"><strong>Penghasilan Ayah per B
 echo $endsection;
 
 echo $section('5. Data Ibu Kandung');
-echo $field('NIK Ibu', 'nik_ibu', 'text', '16 angka, lihat di KTP / KK. Nama ibu tidak ditanya di sini karena tidak ada di kolom target.', false, 'inputmode="numeric" maxlength="16"');
+echo $field('Nama Ibu Kandung', 'nama_ibu', 'text', 'Tanpa gelar (tanpa Hj., Alm., Dr., dsb).', false);
+echo $field('NIK Ibu', 'nik_ibu', 'text', '16 angka, lihat di KTP / KK.', false, 'inputmode="numeric" maxlength="16"');
 echo $field('Tahun Lahir Ibu', 'tahun_lahir_ibu', 'text', '4 angka saja, contoh 1988.', false, 'inputmode="numeric" maxlength="4"');
 echo '<div class="mb-3"><label class="form-label"><strong>Jenjang Pendidikan Terakhir Ibu</strong></label><select class="form-control" name="jenjang_pendidikan_ibu">' . $sel($opsi_jenjang, 'jenjang_pendidikan_ibu') . '</select></div>';
 echo '<div class="mb-3"><label class="form-label"><strong>Pekerjaan Ibu</strong></label><select class="form-control" name="pekerjaan_id_ibu">' . $sel($opsi_pekerjaan, 'pekerjaan_id_ibu') . '</select></div>';
 echo '<div class="mb-3"><label class="form-label"><strong>Penghasilan Ibu per Bulan</strong></label><select class="form-control" name="penghasilan_id_ibu">' . $sel($opsi_penghasilan, 'penghasilan_id_ibu') . '</select><div class="form-text">Kosongkan / pilih Tidak Berpenghasilan bila ibu sudah meninggal.</div></div>';
+echo $endsection;
+
+echo $section('6. Wali dan Sekolah Asal');
+echo $field('Nama Wali', 'nama_wali', 'text', 'Kosongkan bila tinggal bersama ayah/ibu dan tidak ada wali.', false);
+echo $field('Pekerjaan Wali', 'pekerjaan_wali', 'text', 'Kosongkan bila tidak ada wali.', false);
+echo '<div class="mb-3"><label class="form-label"><strong>Alamat Wali</strong></label><textarea class="form-control" name="alamat_wali" rows="2">' . $val('alamat_wali') . '</textarea><div class="form-text">Kosongkan bila tidak ada wali.</div></div>';
+echo $field('Sekolah Asal', 'sekolah_asal', 'text', 'Nama SMP/MTs asal, contoh SMPN 1 Kandangan.', false);
+echo $field('Diterima di Kelas', 'diterima_kelas', 'text', 'Kelas saat pertama diterima di sekolah ini, contoh X.', false);
+echo $field('Tanggal Diterima', 'tanggal_diterima', 'date', 'Tanggal pertama diterima di sekolah ini.', false);
 echo $endsection;
 
 echo html_writer::tag('p', 'Dua kolom ini tidak diisi murid, diisi wali kelas / operator dari Dapodik: <code>peserta_didik_id</code> dan <code>kode_wilayah</code>.', ['class' => 'alert alert-light']);
