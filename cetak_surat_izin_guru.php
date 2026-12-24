@@ -18,6 +18,9 @@ $id = required_param('id', PARAM_INT);
 
 // Ambil data surat izin guru
 $surat = $DB->get_record('local_jurnalmengajar_suratizinguru', ['id' => $id], '*', MUST_EXIST);
+if (!is_siteadmin() && (int)($surat->userinput ?? 0) !== (int)$USER->id) {
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Surat izin guru ini hanya boleh dicetak oleh penginputnya dan admin.');
+}
 $guru = $DB->get_record('user', ['id' => $surat->userid], '*', MUST_EXIST);
 
 // Ambil NIP guru dari custom profile field 'nip'

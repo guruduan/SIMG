@@ -117,8 +117,18 @@ $jurnalid = $DB->insert_record(
 
 $statuslist = optional_param_array('status', [], PARAM_TEXT);
 
-foreach ($statuslist as $userid => $status) {
+// Validasi server: hanya peserta ekstra ini dan status resmi.
+$pesertaids = [];
+foreach (ekstra_get_peserta((int)$data->ekstraid) as $p) {
+    $pesertaids[(int)$p->userid] = true;
+}
+$statusresmi = ['Sakit', 'Ijin', 'Alpa', 'Dispensasi'];
 
+foreach ($statuslist as $userid => $status) {
+    $userid = (int)$userid;
+    if (!isset($pesertaids[$userid]) || !in_array($status, $statusresmi, true)) {
+        continue;
+    }
     $absen = new stdClass();
     $absen->jurnalid = $jurnalid;
     $absen->userid = $userid;

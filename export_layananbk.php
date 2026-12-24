@@ -85,14 +85,19 @@ foreach ($records as $r) {
     $peserta = json_decode($r->peserta,true);
     $peserta_str = is_array($peserta) ? implode(', ',$peserta) : $r->peserta;
 
+    // Cegah formula injection: teks diawali = + - @ diberi tanda kutip.
+    $aman = function($v) {
+        $v = (string)$v;
+        return ($v !== '' && str_contains('=+-@', $v[0])) ? "'" . $v : $v;
+    };
     $sheet->fromArray([
-        $no++, 
+        $no++,
         format_tanggal_indonesia($r->timecreated),
-        $kelas,
-        $r->jenislayanan,
-        $r->topik,
-        $peserta_str,
-        $r->tindaklanjut.' / '.$r->catatan
+        $aman($kelas),
+        $aman($r->jenislayanan),
+        $aman($r->topik),
+        $aman($peserta_str),
+        $aman($r->tindaklanjut.' / '.$r->catatan)
     ],null,"A$row");
 
     $sheet->getStyle("A{$row}:G{$row}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);

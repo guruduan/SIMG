@@ -11,6 +11,9 @@ $id = required_param('id', PARAM_INT);
 
 global $DB, $USER;
 $record = $DB->get_record('local_jurnalmengajar_suratizinguru', ['id' => $id], '*', MUST_EXIST);
+if (!is_siteadmin() && (int)($record->userinput ?? 0) !== (int)$USER->id) {
+    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Surat izin guru ini hanya boleh dicetak oleh penginputnya dan admin.');
+}
 $user = $DB->get_record('user', ['id' => $record->userid], 'lastname, firstname, username');
 
 $config = get_config('local_jurnalmengajar');
@@ -29,7 +32,7 @@ $niprecord = $fieldid ? $DB->get_record('user_info_data', [
 
 $nip = $niprecord ? $niprecord->data : '-';
 
-class PDF_SuratIzin extends \core\tcpdf\tcpdf {
+class PDF_SuratIzin extends pdf {
     public function Header() {
         // kosongkan header default
     }
