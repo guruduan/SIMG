@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/lib.php');
 require_login();
 
 $context = context_system::instance();
@@ -102,6 +103,7 @@ header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetm
 header("Content-Disposition: attachment;filename=\"$filename\"");
 header('Cache-Control: max-age=0');
 
+jurnalmengajar_netralkan_formula($spreadsheet);
 $writer = new Xlsx($spreadsheet);
 $writer->save('php://output');
 exit;

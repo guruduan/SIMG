@@ -1257,3 +1257,33 @@ function jurnalmengajar_absen_nama_json(string $absenidjson): string {
     }
     return json_encode($hasil);
 }
+
+/**
+ * Netralkan formula injection pada semua sel spreadsheet sebelum disimpan.
+ * Sel teks berawalan =, +, -, @, tab, atau CR diberi tanda kutip di depan
+ * agar Excel membacanya sebagai teks, bukan rumus.
+ */
+function jurnalmengajar_netralkan_formula($spreadsheet): void {
+    foreach ($spreadsheet->getAllSheets() as $sheet) {
+        foreach ($sheet->getRowIterator() as $row) {
+            foreach ($row->getCellIterator() as $cell) {
+                $nilai = $cell->getValue();
+                if (is_string($nilai) && $nilai !== ''
+                        && in_array($nilai[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                    $cell->setValue("'" . $nilai);
+                }
+            }
+        }
+    }
+}
+
+/** Netralkan satu baris CSV dari formula injection. */
+function jurnalmengajar_netralkan_baris_csv(array $row): array {
+    return array_map(function($nilai) {
+        if (is_string($nilai) && $nilai !== ''
+                && in_array($nilai[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $nilai;
+        }
+        return $nilai;
+    }, $row);
+}

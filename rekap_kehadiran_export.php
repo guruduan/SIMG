@@ -271,6 +271,7 @@ if ($format === 'ods') {
 header('Content-Disposition: attachment; filename="'.$filename.'"');
 header('Cache-Control: max-age=0');
 
+jurnalmengajar_netralkan_formula($sheet);
 $writer = ($format === 'ods') ? new Ods($sheet) : new Xlsx($sheet);
 $writer->save('php://output');
 exit;

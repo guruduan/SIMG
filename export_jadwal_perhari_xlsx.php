@@ -641,6 +641,7 @@ header('Pragma: public');
 =====================================================
 */
 
+jurnalmengajar_netralkan_formula($spreadsheet);
 $writer = new Xlsx($spreadsheet);
 
 $writer->setPreCalculateFormulas(false);

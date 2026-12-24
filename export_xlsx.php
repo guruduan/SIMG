@@ -195,6 +195,7 @@ $sheet->setCellValue("H{$row}", 'NIP '.$nipguru);
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 header("Content-Disposition: attachment; filename=\"$filename\"");
 
+jurnalmengajar_netralkan_formula($spreadsheet);
 $writer = new Xlsx($spreadsheet);
 $writer->save('php://output');
 exit;

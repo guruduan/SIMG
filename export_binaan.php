@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/lib.php');
 
 require_login();
 
@@ -27,7 +28,7 @@ fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
 $fp = fopen($csvfile, 'r');
 
 while (($row = fgetcsv($fp)) !== false) {
-    fputcsv($out, $row);
+    fputcsv($out, jurnalmengajar_netralkan_baris_csv($row));
 }
 
 fclose($fp);

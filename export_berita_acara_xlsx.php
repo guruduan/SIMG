@@ -483,6 +483,7 @@ header(
     'Content-Disposition: attachment; filename="' . $filename . '"'
 );
 
+jurnalmengajar_netralkan_formula($spreadsheet);
 $writer = new Xlsx($spreadsheet);
 
 $writer->save('php://output');

@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/lib.php');
 
 require_login();
 
@@ -20,14 +21,14 @@ $out = fopen('php://output', 'w');
 fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
 // Header kolom.
-fputcsv($out, [
+fputcsv($out, jurnalmengajar_netralkan_baris_csv([
     'username',
     'pwexam',
     'nis',
     'firstname',
     'lastname',
     'cohort1'
-]);
+]));
 
 $sql = "
 SELECT
@@ -61,14 +62,14 @@ $rows = $DB->get_records_sql($sql);
 
 foreach ($rows as $r) {
 
-    fputcsv($out, [
+    fputcsv($out, jurnalmengajar_netralkan_baris_csv([
         $r->username,
         $r->pwexam,
         $r->nis,
         $r->firstname,
         $r->lastname,
         $r->cohort1
-    ]);
+    ]));
 }
 
 fclose($out);
