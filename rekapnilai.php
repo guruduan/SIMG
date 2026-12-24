@@ -260,6 +260,7 @@ if ($export === 'xlsx' && !empty($cohortid)) {
         $sheet->getColumnDimension($column)->setAutoSize(true);
     }
 
+    jurnalmengajar_netralkan_formula($spreadsheet);
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     header('Content-Disposition: attachment; filename="'.$filename.'"');
 
@@ -291,7 +292,7 @@ echo html_writer::start_div('filters', ['style' => 'display:flex; gap:12px; flex
 if (!empty($mapelopts)) {
     $mapelchoices = ['' => '- Semua Mapel -'] + $mapelopts;
     echo html_writer::div(
-        html_writer::label(get_string('matapelajaran', 'local_jurnalmengajar'), 'id_mapel', false) .
+        html_writer::label('Mata Pelajaran', 'id_mapel', false) .
         html_writer::select($mapelchoices, 'mapel', $mapel, null, ['id' => 'id_mapel']),
         'fitem'
     );
@@ -300,7 +301,7 @@ if (!empty($mapelopts)) {
 // Kelas (wajib)
 $kelaschoices = ['' => '-- Pilih Kelas --'] + $cohortopts;
 echo html_writer::div(
-    html_writer::label(get_string('kelas', 'local_jurnalmengajar'), 'id_cohortid', false) .
+    html_writer::label('Kelas', 'id_cohortid', false) .
     html_writer::select($kelaschoices, 'cohortid', $cohortid, null, ['id' => 'id_cohortid', 'required' => 'required']),
     'fitem'
 );
@@ -376,7 +377,8 @@ $table->data = $data;
 if ($N === 0) {
     echo $OUTPUT->notification('Belum ada entri nilai untuk filter ini. Tabel menampilkan siswa dengan kolom Nilai kosong (0).', \core\output\notification::NOTIFY_INFO);
 }
-echo html_writer::table($table);
+echo html_writer::div(html_writer::table($table), 'table-responsive',
+    ['style' => 'overflow-x:auto;-webkit-overflow-scrolling:touch;']);
 
 // Keterangan kolom (opsional)
 if ($N > 0) {
