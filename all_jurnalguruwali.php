@@ -158,9 +158,9 @@ $tanggal = tanggal_indo($r->timecreated, 'judul') . '<br>' .
 
     // Pakai lastname saja
 // Pakai format dari lib.php
-$guru = $r->gurulast;
-$murid = format_nama_siswa($r->muridlast);
-$kelassiswa = $r->kelas ?? '-';
+$guru = s($r->gurulast);
+$murid = s(format_nama_siswa($r->muridlast));
+$kelassiswa = s($r->kelas ?? '-');
 
     $deleteurl = new moodle_url('/local/jurnalmengajar/all_jurnalguruwali.php', [
         'deleteid' => $r->id,
@@ -183,9 +183,9 @@ $kelassiswa = $r->kelas ?? '-';
         $guru,
         $murid,
         $kelassiswa,
-        $r->topik,
-        $r->tindaklanjut,
-        $r->keterangan,
+        s($r->topik),
+        s($r->tindaklanjut),
+        s($r->keterangan),
         $hapus
     ];
 }

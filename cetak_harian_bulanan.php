@@ -213,13 +213,13 @@ if ($results) {
 
         echo "<td>$no</td>";
         echo "<td>$tanggal</td>";
-        echo "<td>" . format_nama_siswa($row->siswa) . "</td>";
-        echo "<td>$kelas</td>";
-        echo "<td>" . format_nama_siswa($row->gurupengajar) . "</td>";
-        echo "<td>{$row->alasan}</td>";
+        echo "<td>" . s(format_nama_siswa($row->siswa)) . "</td>";
+        echo "<td>" . s($kelas) . "</td>";
+        echo "<td>" . s(format_nama_siswa($row->gurupengajar)) . "</td>";
+        echo "<td>" . s($row->alasan) . "</td>";
         echo "<td><b>$label</b></td>";
         //echo "<td>" . format_nama_siswa($row->penginput) . "</td>";
-        echo "<td>{$row->penginput}</td>";
+        echo "<td>" . s($row->penginput) . "</td>";
 
         echo "</tr>";
 

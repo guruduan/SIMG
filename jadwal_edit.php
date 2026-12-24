@@ -102,13 +102,13 @@ echo $OUTPUT->header();
 
 echo "<form method='post'>";
 echo "<input type='hidden' name='sesskey' value='".sesskey()."'>";
-echo "<input type='hidden' name='guru' value='$guru'>";
+echo "<input type='hidden' name='guru' value='" . s($guru) . "'>";
 echo "<input type='hidden' name='userid' value='$userid'>";
 echo "<input type='hidden' name='hari' value='$hari'>";
-echo "<input type='hidden' name='kelas' value='$kelas'>";
+echo "<input type='hidden' name='kelas' value='" . s($kelas) . "'>";
 echo "<table class='generaltable'>";
 
-echo "<tr><td>Guru</td><td>{$user->firstname} {$user->lastname}</td></tr>";
+echo "<tr><td>Guru</td><td>" . s($user->firstname . ' ' . $user->lastname) . "</td></tr>";
 
 // Dropdown hari
 $hari_list = jurnalmengajar_get_hari_sekolah();
@@ -122,14 +122,9 @@ foreach ($hari_list as $h) {
 echo "</select>";
 echo "</td></tr>";
 
-echo "<tr><td>Kelas</td><td>
-<input type='text' name='kelas' value='$kelas'>
-</td></tr>";
+echo "<tr><td>Kelas</td><td><input type='text' name='kelas' value='" . s($kelas) . "'></td></tr>";
 
-echo "<tr><td>Jam (pisahkan koma)</td><td>
-<input type='text' name='jamke' value='$jamgabung'>
-Contoh: 1,2,3
-</td></tr>";
+echo "<tr><td>Jam (pisahkan koma)</td><td><input type='text' name='jamke' value='" . s($jamgabung) . "'> Contoh: 1,2,3</td></tr>";
 
 echo "</table>";
 echo "<br>";

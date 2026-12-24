@@ -55,11 +55,11 @@ if ($records) {
         $table->data[] = [
             $no++,
             $waktu,
-            $kelas,
-            $r->jenislayanan,
-            $r->topik,
+            s($kelas),
+            s($r->jenislayanan),
+            s($r->topik),
             s(shorten_text($peserta_str, 40)),
-            $guru,
+            s($guru),
             $hapus
         ];
     }

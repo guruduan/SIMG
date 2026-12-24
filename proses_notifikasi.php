@@ -41,7 +41,7 @@ function selesai_proses($message = '') {
     }
     
     // Tampilkan semua log di dalam box
-    echo $OUTPUT->box(implode('<br>', $web_logs), 'generalbox alert alert-info mt-3');
+    echo $OUTPUT->box(implode('<br>', array_map('s', $web_logs)), 'generalbox alert alert-info mt-3');
     
     // Tombol untuk kembali ke halaman utama reminder
     echo html_writer::div(
