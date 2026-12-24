@@ -73,9 +73,8 @@ if ($entries) {
     $no = 1;
     foreach ($entries as $e) {
         // Pemrosesan Teks Absen
-        $abs = json_decode($e->absen, true);
-        if (is_array($abs) && !empty($abs)) {
-            $abtxt = implode(', ', array_map(fn($n, $a) => "$n ($a)", array_keys($abs), $abs));
+        $abtxt = jurnalmengajar_absen_text($e);
+        if ($abtxt !== '') {
             $absen_cell = html_writer::tag('span', s(shorten_text($abtxt, 30)), ['class' => 'text-danger font-weight-bold', 'title' => $abtxt]);
         } else {
             $absen_cell = html_writer::tag('span', '<i class="fa fa-check-circle text-success"></i> Hadir Semua', ['class' => 'text-success small']);

@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/lib.php');
 require_login();
 
 $context = context_system::instance();
@@ -120,11 +121,13 @@ if (empty($entries)) {
         
         // Pemrosesan visual Absensi Siswa agar tidak monoton teks polos
         $absen_html = '<span class="text-muted small">Nihil (Hadir Semua)</span>';
-        $absendata = json_decode($entry->absen, true);
-        
-        if (is_array($absendata) && !empty($absendata)) {
+        $absenmap = jurnalmengajar_absen_map($entry);
+
+        if (!empty($absenmap)) {
+            $murids = $DB->get_records_list('user', 'id', array_keys($absenmap), '', 'id, lastname');
             $absen_html = '<div class="d-flex flex-wrap gap-1">';
-            foreach ($absendata as $nama => $alasan) {
+            foreach ($absenmap as $muridid => $alasan) {
+                $nama = $murids[$muridid]->lastname ?? ('#' . $muridid);
                 $reason = strtolower(trim($alasan));
                 
                 // Default warna untuk Alpa / Sakit / Lainnya (Merah)

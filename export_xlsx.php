@@ -138,10 +138,11 @@ $no = 1;
 foreach ($entries as $e) {
 
     $absenlist = [];
-    $absendata = json_decode($e->absen, true);
-
-    if (is_array($absendata)) {
-        foreach ($absendata as $nama => $alasan) {
+    $absenmap = jurnalmengajar_absen_map($e);
+    if (!empty($absenmap)) {
+        $murids = $DB->get_records_list('user', 'id', array_keys($absenmap), '', 'id, lastname');
+        foreach ($absenmap as $muridid => $alasan) {
+            $nama = $murids[$muridid]->lastname ?? ('#' . $muridid);
             $absenlist[] = "$nama: $alasan";
         }
     }

@@ -91,22 +91,16 @@ if ($mode === 'hari') {
     // isi status dari jurnal, pakai prioritas bila bentrok
     foreach ($jurnals as $j) {
         $tgl = date('Y-m-d', $j->timecreated);
-        $absen = json_decode($j->absen, true) ?? [];
-        if (empty($absen)) continue;
-
-        $lookup = [];
-        foreach ($absen as $nama => $alasan) {
-            $lookup[mb_strtolower(trim($nama),'UTF-8')] = normalize_status($alasan);
-        }
+        $lookup = array_map('strtolower', jurnalmengajar_absen_map($j));
+        if (empty($lookup)) continue;
 
         foreach ($users as $uid => $u) {
         if (!jurnalmengajar_is_peserta_mapel($uid, $j->matapelajaran)) {
     continue;
 }
-            $namasiswa = mb_strtolower(trim($u->lastname), 'UTF-8');
-            if (isset($lookup[$namasiswa]) && isset($priority[$lookup[$namasiswa]])) {
+            if (isset($lookup[$uid]) && isset($priority[$lookup[$uid]])) {
                 $old = $perhari[$uid][$tgl] ?? 'hadir';
-                $new = $lookup[$namasiswa];
+                $new = $lookup[$uid];
                 if ($priority[$new] > ($priority[$old] ?? 0)) {
                     $perhari[$uid][$tgl] = $new;
                 }
@@ -131,7 +125,7 @@ if ($mode === 'hari') {
     foreach ($jurnals as $j) {
         $jamke  = array_filter(array_map('trim', explode(',', (string)($j->jamke ?? ''))));
         $jmljam = count($jamke);
-        $absen  = json_decode($j->absen, true) ?? [];
+        $absenmap = array_map('strtolower', jurnalmengajar_absen_map($j));
 
         foreach ($users as $uid => $u) {
         if (!jurnalmengajar_is_peserta_mapel($uid, $j->matapelajaran)) {
@@ -139,14 +133,12 @@ if ($mode === 'hari') {
 }
             $namasiswa = trim($u->lastname);
             $found = false;
-            foreach ($absen as $nama => $alasan) {
-                if (strcasecmp(trim($nama), $namasiswa) === 0) {
-                    $als = normalize_status($alasan);
-                    if (isset($data[$uid][$als])) {
-                        $data[$uid][$als] += $jmljam;
-                    }
-                    $found = true; break;
+            if (isset($absenmap[$uid])) {
+                $als = $absenmap[$uid];
+                if (isset($data[$uid][$als])) {
+                    $data[$uid][$als] += $jmljam;
                 }
+                $found = true;
             }
             if (!$found) {
                 $data[$uid]['hadir'] += $jmljam;
