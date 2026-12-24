@@ -215,11 +215,7 @@ if ($dari && $sampai) {
             $jamke  = array_filter(array_map('trim', explode(',', (string)$j->jamke)));
             $jmljam = count($jamke) ?: 1;
 
-            $absen = json_decode($j->absen, true) ?? [];
-            $lookup = [];
-            foreach ($absen as $nama => $alasan) {
-                $lookup[mb_strtolower(trim($nama),'UTF-8')] = normalize_status($alasan);
-            }
+            $lookup = array_map('strtolower', jurnalmengajar_absen_map($j));
 
             foreach ($users_with_class as $u) {
 if (empty($u->kelasid) ||
@@ -233,7 +229,7 @@ if (!jurnalmengajar_is_peserta_mapel($u->id, $j->matapelajaran)) {
                 $all_dates[$u->id][$tgl] = true;
 
                 $key = mb_strtolower(trim($u->lastname),'UTF-8');
-                $status = $lookup[$key] ?? 'hadir';
+                $status = $lookup[$u->id] ?? 'hadir';
 
                 $perhari[$u->id][$tgl][$status] = ($perhari[$u->id][$tgl][$status] ?? 0) + $jmljam;
             }
@@ -267,7 +263,7 @@ if (!jurnalmengajar_is_peserta_mapel($u->id, $j->matapelajaran)) {
             $jmljam = count($jamke);
             if (!$jmljam) continue;
 
-            $absen = json_decode($j->absen, true) ?? [];
+            $absenmap = array_map('strtolower', jurnalmengajar_absen_map($j));
 
             foreach ($users_with_class as $u) {
 if (empty($u->kelasid) ||
@@ -278,12 +274,9 @@ if (!jurnalmengajar_is_peserta_mapel($u->id, $j->matapelajaran)) {
     continue;
 }
                 $found = false;
-                foreach ($absen as $nama => $alasan) {
-                    if (strcasecmp(trim($nama), trim($u->lastname)) === 0) {
-                        $data[$u->id][normalize_status($alasan)] += $jmljam;
-                        $found = true;
-                        break;
-                    }
+                if (isset($absenmap[$u->id])) {
+                    $data[$u->id][$absenmap[$u->id]] += $jmljam;
+                    $found = true;
                 }
                 if (!$found) {
                     $data[$u->id]['hadir'] += $jmljam;

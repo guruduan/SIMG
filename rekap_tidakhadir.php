@@ -139,11 +139,7 @@ foreach ($kelaslist as $kelas) {
         $jamke  = array_filter(array_map('trim', explode(',', (string)($jurnal->jamke ?? ''))));
         $jmljam = count($jamke) ?: 1;
 
-        $absen = json_decode($jurnal->absen, true) ?? [];
-        $lookup = [];
-        foreach ($absen as $nama => $alasan) {
-            $lookup[mb_strtolower(trim($nama), 'UTF-8')] = strtolower(trim($alasan));
-        }
+        $lookup = array_map('strtolower', jurnalmengajar_absen_map($jurnal));
 
         foreach ($users as $uid => $u) {
             $namasiswa = mb_strtolower(trim($u->lastname), 'UTF-8');
@@ -155,7 +151,7 @@ foreach ($kelaslist as $kelas) {
                 continue;
             }
             
-            $status = isset($lookup[$namasiswa]) ? $lookup[$namasiswa] : 'hadir';
+            $status = $lookup[$uid] ?? 'hadir';
             if (!isset($perhari[$uid][$tgl][$status])) {
                 $status = 'hadir';
             }

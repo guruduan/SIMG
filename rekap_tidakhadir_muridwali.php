@@ -171,15 +171,7 @@ if (!empty($jurnals)) {
         $jamke = array_filter(array_map('trim', explode(',', (string)$jurnal->jamke)));
         $jmljam = count($jamke) ?: 1;
 
-        $absen = json_decode($jurnal->absen, true);
-        if (!is_array($absen)) {
-            continue;
-        }
-
-        $lookup = [];
-        foreach ($absen as $nama => $alasan) {
-            $lookup[mb_strtolower(trim($nama), 'UTF-8')] = normalize_status($alasan);
-        }
+        $lookup = array_map('strtolower', jurnalmengajar_absen_map($jurnal));
 
         foreach ($users as $u) {
             if (empty($u->kelasid) || (int)$jurnal->kelas !== (int)$u->kelasid) {
@@ -190,7 +182,7 @@ if (!empty($jurnals)) {
             }
 
             $namasiswa = mb_strtolower(trim($u->lastname), 'UTF-8');
-            $status = $lookup[$namasiswa] ?? 'hadir';
+            $status = $lookup[$u->id] ?? 'hadir';
 
             if (!isset($perhari[$u->id][$tgl])) {
                 $perhari[$u->id][$tgl] = [

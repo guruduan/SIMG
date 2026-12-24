@@ -165,9 +165,8 @@ foreach ($hari as $eng => $indo) {
             $jam_html = html_writer::tag('span', $r->jamke, ['class' => 'badge badge-info p-1 font-weight-normal']);
             
             // === LOGIKA BARU: Ambil data absensi (Menggantikan Materi) ===
-            $abs = json_decode($r->absen ?? '', true);
-            if (is_array($abs) && !empty($abs)) {
-                $abtxt = implode(', ', array_map(fn($n, $a) => "$n ($a)", array_keys($abs), $abs));
+            $abtxt = jurnalmengajar_absen_text($r);
+            if ($abtxt !== '') {
                 // Tampilkan teks absen dengan format warna merah jika ada siswa absen
                 $absen_cell = html_writer::tag('div', s($abtxt), ['class' => 'text-danger font-weight-bold small', 'style' => 'line-height:1.4']);
             } else {
