@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once($CFG->libdir . '/phpspreadsheet/vendor/autoload.php');
 require_login();
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;

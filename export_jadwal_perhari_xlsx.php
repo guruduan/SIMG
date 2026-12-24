@@ -1,7 +1,7 @@
 <?php
 require('../../config.php');
 
-require_once(__DIR__.'/vendor/autoload.php');
+require_once($CFG->libdir . '/phpspreadsheet/vendor/autoload.php');
 require_once(__DIR__.'/jadwal_acuan_lib.php');
 require_once(__DIR__.'/jam_pelajaran_lib.php');
 require_once(__DIR__.'/lib.php');

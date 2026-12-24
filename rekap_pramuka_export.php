@@ -11,7 +11,7 @@ $dari = strtotime(required_param('dari', PARAM_RAW));
 $sampai = strtotime(required_param('sampai', PARAM_RAW)) + 86399;
 $format = optional_param('format', 'xlsx', PARAM_ALPHA);
 
-require_once($CFG->dirroot . '/local/jurnalmengajar/vendor/autoload.php'); // PhpSpreadsheet
+require_once($CFG->libdir . '/phpspreadsheet/vendor/autoload.php');
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
