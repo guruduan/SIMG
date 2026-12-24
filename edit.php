@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/lib.php');
 require_login();
 
 use local_jurnalmengajar\form\jurnal_form;
@@ -402,7 +403,7 @@ if (!preg_match('/^\d+(,\d+)*$/', $data->jamke)) {
     $record->matapelajaran = $data->matapelajaran;
     $record->materi = $data->materi;
     $record->aktivitas = $data->aktivitas;
-    $record->absen = $data->absen;
+    $record->absen = jurnalmengajar_absen_nama_json($data->absenid ?? '{}');
     $record->absenid = $data->absenid ?? '{}';
     $record->keterangan = $data->keterangan;
     if (isset($data->tanggaldibuat)) {

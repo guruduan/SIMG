@@ -68,13 +68,36 @@ if ($mform->is_cancelled()) {
 
     global $DB, $USER;
 
+    // Peserta divalidasi server: ID harus anggota cohort terpilih,
+    // nama diambil dari database, bukan kiriman klien.
+    $pesertaidarr = json_decode($data->pesertaid ?? '[]', true);
+    if (!is_array($pesertaidarr)) {
+        throw new moodle_exception('generalexceptionmessage', 'error', '', 'Data peserta tidak valid.');
+    }
+    $pesertaidarr = array_values(array_unique(array_map('intval', $pesertaidarr)));
+    $anggotakelas = array_map('intval', $DB->get_fieldset_sql(
+        'SELECT userid FROM {cohort_members} WHERE cohortid = ?',
+        [(int)$data->kelas]));
+    foreach ($pesertaidarr as $muridid) {
+        if (!in_array($muridid, $anggotakelas, true)) {
+            throw new moodle_exception('generalexceptionmessage', 'error', '', 'Peserta bukan anggota kelas ini.');
+        }
+    }
+    $pesertanama = [];
+    if (!empty($pesertaidarr)) {
+        $murids = $DB->get_records_list('user', 'id', $pesertaidarr, '', 'id, lastname');
+        foreach ($pesertaidarr as $muridid) {
+            $pesertanama[] = $murids[$muridid]->lastname;
+        }
+    }
+
     $record = new stdClass();
     $record->userid        = $USER->id;
     $record->kelas         = (int)$data->kelas;
     $record->jenislayanan  = $data->jenislayanan;
     $record->topik         = $data->topik;
-    $record->peserta       = $data->peserta ?? '[]';
-    $record->pesertaid     = $data->pesertaid ?? '[]';
+    $record->peserta       = json_encode($pesertanama);
+    $record->pesertaid     = json_encode($pesertaidarr);
     $record->tindaklanjut  = $data->tindaklanjut ?: '-';
     $record->catatan       = $data->catatan ?: '-';
     $record->timecreated   = time();

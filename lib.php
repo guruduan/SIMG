@@ -1237,3 +1237,23 @@ function jurnalmengajar_absen_text($jurnal): string {
     }
     return implode(', ', $parts);
 }
+
+/**
+ * Bangun JSON absen berbasis nama dari absenid yang sudah divalidasi.
+ * Nama diambil dari lastname murid di database, bukan kiriman klien.
+ */
+function jurnalmengajar_absen_nama_json(string $absenidjson): string {
+    global $DB;
+    $map = json_decode($absenidjson, true);
+    if (!is_array($map) || empty($map)) {
+        return '{}';
+    }
+    $users = $DB->get_records_list('user', 'id', array_keys($map), '', 'id, lastname');
+    $hasil = [];
+    foreach ($map as $userid => $alasan) {
+        if (isset($users[$userid])) {
+            $hasil[$users[$userid]->lastname] = $alasan;
+        }
+    }
+    return json_encode($hasil);
+}
