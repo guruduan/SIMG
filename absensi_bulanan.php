@@ -999,38 +999,8 @@ foreach ($jurnals as $jurnal) {
     }
 
 
-    // Absensi JSON.
-    $absen = json_decode(
-        $jurnal->absen,
-        true
-    );
-
-    if (!is_array($absen)) {
-        $absen = [];
-    }
-
-
-    // Lookup nama => status.
-    $lookup = [];
-
-    foreach ($absen as $nama => $alasan) {
-
-        $key = mb_strtolower(
-            trim($nama),
-            'UTF-8'
-        );
-
-        $status = strtolower(
-            trim($alasan)
-        );
-
-        if ($status === 'izin') {
-            $status = 'ijin';
-        }
-
-        $lookup[$key] = $status;
-    }
-
+    // Absensi berbasis ID lewat helper bersama.
+    $lookup = array_map('strtolower', jurnalmengajar_absen_map($jurnal));
 
     foreach ($users as $uid => $user) {
         if (!isset($perhari[$uid][$hari])) {
@@ -1045,13 +1015,7 @@ foreach ($jurnals as $jurnal) {
         }
 
 
-        $namasiswa = mb_strtolower(
-            trim($user->lastname),
-            'UTF-8'
-        );
-
-
-        $status = $lookup[$namasiswa]
+        $status = $lookup[$uid]
             ?? 'hadir';
 
 
