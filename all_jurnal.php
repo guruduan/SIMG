@@ -192,16 +192,7 @@ if ($entries) {
         $namaguru  = $e->lastname;
         $namakelas = $e->namakelas ?? '???';
 
-        $absendata = json_decode($e->absen, true);
-        $absentext = '';
-        if (is_array($absendata)) {
-            foreach ($absendata as $nama => $alasan) {
-                $absentext .= "$nama ($alasan), ";
-            }
-            $absentext = rtrim($absentext, ', ');
-        } else {
-            $absentext = $e->absen;
-        }
+        $absentext = jurnalmengajar_absen_text($e);
 
         $editurl = new moodle_url('/local/jurnalmengajar/edit_jurnal.php', ['id' => $e->id]);
         $deleteurl = new moodle_url('/local/jurnalmengajar/delete.php', [

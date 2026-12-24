@@ -113,15 +113,7 @@ if ($entries) {
     $no = 1;
 
     foreach ($entries as $e) {
-        $absendata = json_decode($e->absen, true);
-        $absentext = '';
-
-        if (is_array($absendata)) {
-            foreach ($absendata as $nama => $alasan) {
-                $absentext .= "$nama ($alasan), ";
-            }
-            $absentext = rtrim($absentext, ', ');
-        }
+        $absentext = jurnalmengajar_absen_text($e);
 
         $namakelas = get_nama_kelas($e->kelas);
         $editurl = new moodle_url('/local/jurnalmengajar/edit.php', ['id' => $e->id]);

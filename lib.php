@@ -1218,3 +1218,22 @@ function jurnalmengajar_absen_map($jurnal): array {
     }
     return $hasil;
 }
+
+/**
+ * Teks ketidakhadiran satu jurnal untuk tampilan: "Nama (Alasan), ...".
+ * Nama diambil dari lastname murid berdasarkan ID hasil absen_map.
+ */
+function jurnalmengajar_absen_text($jurnal): string {
+    global $DB;
+    $map = jurnalmengajar_absen_map($jurnal);
+    if (empty($map)) {
+        return '';
+    }
+    $users = $DB->get_records_list('user', 'id', array_keys($map), '', 'id, lastname');
+    $parts = [];
+    foreach ($map as $userid => $alasan) {
+        $nama = $users[$userid]->lastname ?? ('#' . $userid);
+        $parts[] = "$nama ($alasan)";
+    }
+    return implode(', ', $parts);
+}
