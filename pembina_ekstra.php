@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/ekstra_lib.php');
 require_login();
 
 $context = context_system::instance();
@@ -42,6 +43,7 @@ if (isset($_POST['ekstraid'])) {
 }
 
 echo $OUTPUT->header();
+echo ekstra_nav('pembina_ekstra.php');
 echo '<div style="margin-bottom:15px;">';
 
 // tombol lihat pembina

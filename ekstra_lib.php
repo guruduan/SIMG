@@ -82,3 +82,27 @@ function ekstra_format_absensi($jurnalid) {
 
     return implode('<br>', $hasil);
 }
+
+function ekstra_nav(string $aktif = ''): string {
+    $context = context_system::instance();
+    $admin = has_capability('moodle/site:config', $context);
+    $menu = [];
+    if ($admin) {
+        $menu['ekstra.php'] = 'Data Ekstra';
+        $menu['pembina_ekstra.php'] = 'Pembina';
+        $menu['peserta_ekstra.php'] = 'Peserta';
+    }
+    $menu['ekstra_input.php'] = 'Input Jurnal';
+    $menu['ekstra_riwayat.php'] = 'Riwayat Saya';
+    if ($admin) {
+        $menu['ekstra_semua_riwayat.php'] = 'Semua Riwayat';
+    }
+    $menu['export_jurnal_ekstra.php'] = 'Ekspor';
+    $html = '<div class="mb-3" style="display:flex;gap:6px;flex-wrap:wrap;">';
+    foreach ($menu as $file => $label) {
+        $kelas = $file === $aktif ? 'btn btn-primary btn-sm' : 'btn btn-outline-primary btn-sm';
+        $html .= html_writer::link(
+            new moodle_url('/local/jurnalmengajar/' . $file), $label, ['class' => $kelas]);
+    }
+    return $html . '</div>';
+}

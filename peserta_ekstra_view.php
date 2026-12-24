@@ -1,9 +1,10 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/ekstra_lib.php');
 require_login();
 
 $context = context_system::instance();
-//require_capability('moodle/site:config', $context);
+require_capability('local/jurnalmengajar:submit', $context);
 require_capability('local/jurnalmengajar:view', $context);
 
 $PAGE->set_context($context);
@@ -15,6 +16,7 @@ $PAGE->set_heading('Peserta Ekstrakurikuler');
 global $DB;
 
 echo $OUTPUT->header();
+echo ekstra_nav('peserta_ekstra_view.php');
 
 // =======================
 // AMBIL DATA GABUNGAN

@@ -45,6 +45,15 @@ $nipguru = $DB->get_field('user_info_data', 'data', [
 |--------------------------------------------------------------------------
 */
 
+$bulan = optional_param('bulan', 0, PARAM_INT);
+$tahun = optional_param('tahun', 0, PARAM_INT);
+$where = 'j.pembinaid = ?';
+$params = [$USER->id];
+if ($bulan >= 1 && $bulan <= 12 && $tahun > 0) {
+    $where .= ' AND j.tanggal >= ? AND j.tanggal < ?';
+    $params[] = mktime(0, 0, 0, $bulan, 1, $tahun);
+    $params[] = mktime(0, 0, 0, $bulan + 1, 1, $tahun);
+}
 $data = $DB->get_records_sql("
     SELECT
         j.*,
@@ -52,9 +61,9 @@ $data = $DB->get_records_sql("
     FROM {local_ekstra_jurnal} j
     JOIN {local_jm_ekstra} e
         ON e.id = j.ekstraid
-    WHERE j.pembinaid = ?
+    WHERE $where
     ORDER BY j.tanggal ASC, j.id ASC
-", [$USER->id]);
+", $params);
 
 $first = reset($data);
 

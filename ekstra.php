@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/ekstra_lib.php');
 require_login();
 $context = context_system::instance();
 
@@ -50,6 +51,7 @@ if (isset($_POST['namaekstra'])) {
 // TAMPILKAN HALAMAN
 // =======================
 echo $OUTPUT->header();
+echo ekstra_nav('ekstra.php');
 
 echo html_writer::link(
     new moodle_url('/local/jurnalmengajar/pembina_ekstra.php'),

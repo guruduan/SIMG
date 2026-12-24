@@ -141,6 +141,7 @@ foreach ($statuslist as $userid => $status) {
 }
 
 echo $OUTPUT->header();
+echo ekstra_nav('ekstra_input.php');
 
 $mform->display();
 

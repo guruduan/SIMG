@@ -20,6 +20,7 @@ $PAGE->set_title('Semua Riwayat Jurnal Ekstra');
 $PAGE->set_heading('Semua Riwayat Jurnal Ekstra');
 
 echo $OUTPUT->header();
+echo ekstra_nav('ekstra_semua_riwayat.php');
 
 echo html_writer::link(
     new moodle_url('/local/jurnalmengajar/ekstra_input.php'),

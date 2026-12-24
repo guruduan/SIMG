@@ -15,6 +15,7 @@ $PAGE->set_title('Rekap Peserta Ekstrakurikuler');
 $PAGE->set_heading('Rekap Peserta Ekstrakurikuler');
 
 echo $OUTPUT->header();
+echo ekstra_nav('rekap_peserta_ekstra.php');
 echo $OUTPUT->heading('Rekap Peserta Ekstrakurikuler');
 
 $sql = "SELECT p.id,
