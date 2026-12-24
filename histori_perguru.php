@@ -250,24 +250,9 @@ foreach ($entries as $entry) {
     $mapel = $entry->matapelajaran ?: '-';
     $materi = $entry->materi ?: '-';
 
-    // absen JSON
-    $absen = '-';
-
-    $absendata = json_decode($entry->absen, true);
-
-    if (is_array($absendata)) {
-
-        $absen = '';
-
-        foreach ($absendata as $nama_siswa => $alasan) {
-            $absen .= "$nama_siswa ($alasan), ";
-        }
-
-        $absen = rtrim($absen, ', ');
-
-    } elseif (!empty($entry->absen)) {
-
-        $absen = $entry->absen;
+    $absen = jurnalmengajar_absen_text($entry);
+    if ($absen === '') {
+        $absen = '-';
     }
 
     $keterangan = $entry->keterangan ?: '-';

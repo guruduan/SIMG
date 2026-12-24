@@ -97,16 +97,10 @@ foreach ($jurnals as $j) {
         continue;
     }
     $tglKey = date('Y-m-d', $j->timecreated);
-    $absen = json_decode($j->absen, true);
-    if (!is_array($absen)) $absen = [];
+    $absenmap = array_map('strtolower', jurnalmengajar_absen_map($j));
 
     $statusJurnal = null;
-    foreach ($absen as $nama => $als) {
-        if (strcasecmp(trim($nama), trim($siswa->lastname)) == 0) {
-            $statusJurnal = strtolower(trim($als));
-            break;
-        }
-    }
+    $statusJurnal = $absenmap[$siswaid] ?? null;
 
     if (!isset($per_tanggal[$tglKey])) {
         $per_tanggal[$tglKey] = [
@@ -235,20 +229,11 @@ unset($info);
         continue;
     }
 
-                $absen = json_decode($j->absen, true);
-
-        if (!is_array($absen)) {
-            $absen = [];
-        }
+                $absenmap = array_map('strtolower', jurnalmengajar_absen_map($j));
 
         $alasan = null;
 
-        foreach ($absen as $nama => $als) {
-    if (strcasecmp(trim($nama), trim($siswa->lastname)) == 0) {
-        $alasan = strtolower(trim($als));
-        break;
-    }
-}
+        $alasan = $absenmap[$siswaid] ?? null;
 
 if (!$alasan) {
     $alasan = 'hadir';

@@ -132,21 +132,13 @@ if ($mode === 'hari') {
     $per_tanggal = [];   // 'Y-m-d' => ['status' => ..., 'rincian' => [..]]
     foreach ($jurnals as $j) {
         $tglKey = date('Y-m-d', $j->timecreated);
-        $absen = json_decode($j->absen, true);
-if (!is_array($absen)) {
-    $absen = [];
-}
+        $absenmap = array_map('strtolower', jurnalmengajar_absen_map($j));
 if (!jurnalmengajar_is_peserta_mapel($siswaid, $j->matapelajaran)) {
     continue;
 }
         $statusJurnal = null;
 
-        foreach ($absen as $nama => $als) {
-            if (strcasecmp(trim($nama), trim($siswa->lastname)) == 0) {
-                $statusJurnal = strtolower(trim($als));
-                break;
-            }
-        }
+        $statusJurnal = $absenmap[$siswaid] ?? null;
 
         // Inisialisasi container hari
         if (!isset($per_tanggal[$tglKey])) {
@@ -286,26 +278,17 @@ foreach ($jurnals as $jurnal) {
     $tanggalkey = date('Y-m-d', $jurnal->timecreated);
     $tanggal = tanggal_indo($jurnal->timecreated, 'judul');
 
-    $absen = json_decode($jurnal->absen, true);
+    $absenmap = array_map('strtolower', jurnalmengajar_absen_map($jurnal));
 if (!jurnalmengajar_is_peserta_mapel($siswaid, $jurnal->matapelajaran)) {
     continue;
 }
-
-    if (!is_array($absen)) {
-        $absen = [];
-    }
 
     $jamke = $jurnal->jamke ?? '-';
     $matpelj = $jurnal->matapelajaran ?? '-';
 
     $alasan = null;
 
-    foreach ($absen as $nama => $als) {
-        if (strcasecmp(trim($nama), trim($siswa->lastname)) == 0) {
-            $alasan = strtolower(trim($als));
-            break;
-        }
-    }
+    $alasan = $absenmap[$siswaid] ?? null;
 
     // tampilkan absensi
     if (!$alasan) {
