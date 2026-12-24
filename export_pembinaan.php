@@ -77,8 +77,8 @@ $row=8;
 $no=1;
 foreach ($records as $r) {
     $murid = implode(', ', json_decode($r->peserta ?? '[]',true) ?? []);
-    $kelas = $DB->get_field('cohort','name',['id'=>$r->kelas]) ?? '-';
-    $gurubk = $DB->get_field('user','lastname',['id'=>$r->userid]) ?? '-';
+    $kelas = ($DB->get_field('cohort','name',['id'=>$r->kelas]) ?: '-');
+    $gurubk = ($DB->get_field('user','lastname',['id'=>$r->userid]) ?: '-');
 
     $sheet->fromArray([
         $no++, format_tanggal_indonesia($r->timecreated), $murid, $kelas,

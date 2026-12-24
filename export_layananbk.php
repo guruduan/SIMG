@@ -82,7 +82,7 @@ $sheet->getStyle('A6:G6')->getFill()->setFillType(Fill::FILL_SOLID)->getStartCol
 // Isi data
 $row = 7; $no = 1;
 foreach ($records as $r) {
-    $kelas = $DB->get_field('cohort','name',['id'=>$r->kelas]) ?? '-';
+    $kelas = ($DB->get_field('cohort','name',['id'=>$r->kelas]) ?: '-');
     $peserta = json_decode($r->peserta,true);
     $peserta_str = is_array($peserta) ? implode(', ',$peserta) : $r->peserta;
 

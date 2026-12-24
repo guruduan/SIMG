@@ -83,7 +83,7 @@ if ($grouped) {
         echo '<tbody>';
 
         foreach ($list as $e) {
-            $kelas = $DB->get_field('cohort', 'name', ['id' => $e->kelas]) ?? '???';
+            $kelas = ($DB->get_field('cohort', 'name', ['id' => $e->kelas]) ?: '???');
             
             // Pemrosesan teks absensi siswa
             $abtxt = jurnalmengajar_absen_text($e);

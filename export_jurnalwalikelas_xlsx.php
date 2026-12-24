@@ -1,6 +1,5 @@
 <?php
 
-error_reporting(E_ALL);
 
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
@@ -115,14 +114,14 @@ $fieldidnip = $DB->get_field(
     ['shortname' => 'nip']
 );
 
-$nipwali = $DB->get_field(
+$nipwali = ($DB->get_field(
     'user_info_data',
     'data',
     [
         'userid' => $USER->id,
         'fieldid' => $fieldidnip
     ]
-) ?? '-';
+) ?: '-');
 
 /* =========================
    Ambil Data

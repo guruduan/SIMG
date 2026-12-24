@@ -35,7 +35,7 @@ if ($records) {
         $peserta = json_decode($r->peserta, true);
         $peserta_str = is_array($peserta) ? implode(', ', $peserta) : '-';
 
-        $guru = $DB->get_field('user','lastname',['id'=>$r->userid]) ?? '-';
+        $guru = ($DB->get_field('user','lastname',['id'=>$r->userid]) ?: '-');
 
         // tombol hapus
         $deleteurl = new moodle_url('/local/jurnalmengajar/delete_layananbk.php', [

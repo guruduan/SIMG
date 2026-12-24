@@ -214,7 +214,7 @@ if ($records) {
             $peserta_str = '-';
         }
 
-        $gurubk = $DB->get_field('user', 'lastname', ['id' => $r->userid]) ?? '-';
+        $gurubk = ($DB->get_field('user', 'lastname', ['id' => $r->userid]) ?: '-');
         $waktu = tanggal_indo($r->timecreated);
 
         $table->data[] = [

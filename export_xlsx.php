@@ -1,5 +1,4 @@
 <?php
-error_reporting(E_ALL);
 
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
@@ -49,10 +48,10 @@ $nipkepsek   = get_config('local_jurnalmengajar', 'nip_kepsek');
 $namaguru = $USER->lastname;
 
 $fieldidnip = $DB->get_field('user_info_field', 'id', ['shortname'=>'nip']);
-$nipguru = $DB->get_field('user_info_data', 'data', [
+$nipguru = ($DB->get_field('user_info_data', 'data', [
     'userid'=>$USER->id,
     'fieldid'=>$fieldidnip
-]) ?? '-';
+]) ?: '-');
 
 /* =========================
    Ambil Data Jurnal

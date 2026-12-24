@@ -176,7 +176,7 @@ $no = $offset + 1;
 
     foreach ($riwayat as $r) {
 
-    $guru = $DB->get_field('user', 'lastname', ['id' => $r->userid]) ?? '-';
+    $guru = ($DB->get_field('user', 'lastname', ['id' => $r->userid]) ?: '-');
     $guru = format_nama_siswa($guru);
 
     if (is_numeric($r->kelas)) {

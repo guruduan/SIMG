@@ -73,7 +73,7 @@ function format_nama_siswa($nama) {
  */
 function get_nama_kelas($id) {
     global $DB;
-    return $DB->get_field('cohort', 'name', ['id' => $id]) ?? "Kelas #$id";
+    return ($DB->get_field('cohort', 'name', ['id' => $id]) ?: "Kelas #$id");
 }
 
 // fungsi hari sekolah

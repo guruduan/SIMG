@@ -35,7 +35,7 @@ if ($records) {
             $kelas = $r->kelas ?: '-';
         }
 
-        $guru = $DB->get_field('user', 'lastname', ['id' => $r->userid]) ?? '-';
+        $guru = ($DB->get_field('user', 'lastname', ['id' => $r->userid]) ?: '-');
 
         $absen_data = json_decode($r->absen, true);
         $daftarabsen = '-';

@@ -175,7 +175,7 @@ if ($records) {
         $peserta = json_decode($r->peserta, true);
         $peserta_str = is_array($peserta) ? implode(', ', $peserta) : '-';
         
-        $gurubk = $DB->get_field('user', 'lastname', ['id' => $r->userid]) ?? '-';
+        $gurubk = ($DB->get_field('user', 'lastname', ['id' => $r->userid]) ?: '-');
         $waktu = tanggal_indo($r->timecreated);
 
         $table->data[] = [

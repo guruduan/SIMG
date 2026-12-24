@@ -238,31 +238,31 @@ $settings->add(new admin_setting_configtextarea(
     $settings->add(new admin_setting_configpasswordunmask(
         'local_jurnalmengajar/apikey',
         'API Key',
-        '',
         'Isi sesuai dashboard Wablas',
+        '',
         PARAM_RAW_TRIMMED
     ));
 
     $settings->add(new admin_setting_configpasswordunmask(
         'local_jurnalmengajar/secretkey',
         'Secret Key',
-        '',
         'Isi sesuai dashboard Wablas',
+        '',
         PARAM_RAW_TRIMMED
     ));
     
  $settings->add(new admin_setting_configtext(
         'local_jurnalmengajar/wablas_url',
         'Wablas URL',
-        '',
-        'Isi sesuai dashboard Wablas'
+        'Isi sesuai dashboard Wablas',
+        ''
     ));
 
     $settings->add(new admin_setting_configtext(
         'local_jurnalmengajar/wablas_group',
         'Group WhatsApp',
-        'Group ID atau JID (120xxx@g.us)',
-        'Isi sesuai dashboard Wablas'
+        'Group ID atau JID (120xxx@g.us), isi sesuai dashboard Wablas',
+        ''
     ));
 
 //  tv

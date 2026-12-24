@@ -36,7 +36,7 @@ function loadSiswa(kelas, absenData = {}) {
         "/local/jurnalmengajar/get_students.php",
         {
             kelas: kelas,
-            matapelajaran: mapel
+            mapel: mapel
         },
         function(data) {
 
@@ -274,7 +274,7 @@ function loadDropdownMurid(kelas, selectedid = '') {
         "/local/jurnalmengajar/get_students_dropdown.php",
         {
             kelas: kelas,
-            matapelajaran: mapel
+            mapel: mapel
         },
         function(data) {
 
