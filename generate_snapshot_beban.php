@@ -76,7 +76,6 @@ if ($generate) {
     }
 }
 
-var_dump($result);
 
 echo $OUTPUT->header();
 
