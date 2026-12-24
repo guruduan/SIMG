@@ -58,8 +58,14 @@ for ($t = $tahun_ini - 2; $t <= $tahun_ini + 3; $t++) {
 }
 echo '</select> ';
 
+echo '<label for="format">Format: </label>';
+echo '<select name="format" id="format">';
+echo '<option value="pdf" selected>PDF berlampiran foto</option>';
+echo '<option value="xlsx">Excel</option>';
+echo '</select> ';
+
 // Tombol ekspor
-echo '<button type="submit" class="btn btn-primary">Ekspor ke file (Excel)</button>';
+echo '<button type="submit" class="btn btn-primary">Ekspor Jurnal Bulanan</button>';
 echo '</form>';
 
 

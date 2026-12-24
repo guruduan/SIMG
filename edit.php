@@ -412,6 +412,37 @@ jurnalmengajar_validasi_jurnal($data);
     
     $DB->update_record('local_jurnalmengajar', $record);
 
+    $fototersimpan = 0;
+    // Foto bukti tambahan lewat edit: maksimal total 3 per jurnal.
+    if (!empty($_FILES['foto_bukti']['tmp_name'])) {
+        $fotodir = $CFG->dataroot . '/foto_jurnal';
+        if (!is_dir($fotodir)) {
+            mkdir($fotodir, 0770, true);
+        }
+        $n = count(glob($fotodir . '/' . (int)$id . '_*.jpg') ?: []);
+        foreach ((array)$_FILES['foto_bukti']['tmp_name'] as $tmp) {
+            if ($n >= 3 || empty($tmp) || !is_uploaded_file($tmp)) {
+                continue;
+            }
+            $info = @getimagesize($tmp);
+            if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
+                continue;
+            }
+            $img = $info[2] === IMAGETYPE_JPEG
+                ? @imagecreatefromjpeg($tmp) : @imagecreatefrompng($tmp);
+            if (!$img) {
+                continue;
+            }
+            if ($info[0] > 1280) {
+                $img = imagescale($img, 1280);
+            }
+            $n++;
+            $fototersimpan++;
+            imagejpeg($img, $fotodir . '/' . (int)$id . '_' . $n . '.jpg', 80);
+            imagedestroy($img);
+        }
+    }
+
 // hapus data pembinaan lama
 $DB->delete_records(
     'local_jurnalmengajar_pembinaanmapel',
@@ -458,7 +489,9 @@ if (!empty($pembinaan)) {
 }
 
     // ✅ Tampilkan pesan sukses
-    redirect(new moodle_url('/local/jurnalmengajar/index.php'), 'Jurnal berhasil diperbarui.', 2);
+    redirect(new moodle_url('/local/jurnalmengajar/index.php'),
+        'Jurnal berhasil diperbarui.'
+        . ($fototersimpan ? ' ' . $fototersimpan . ' foto berhasil disimpan.' : ''), 2);
 }
 
 // ✅ Tampilkan form dengan data lama (termasuk id)

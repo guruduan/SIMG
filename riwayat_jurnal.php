@@ -94,8 +94,8 @@ echo html_writer::tag('h4', '🗓️ Riwayat Bulan: ' . $bulanopsi[$bulan] . ' '
 
 if ($entries) {
     // Membuka kontainer responsif tabel agar aman diakses via smartphone
-    echo html_writer::start_div('table-responsive shadow-sm rounded');
-    echo html_writer::start_tag('table', ['class' => 'table table-striped table-hover generaltable mb-0']);
+    echo html_writer::start_div('table-responsive shadow-sm rounded', ['style' => 'overflow-x:auto;-webkit-overflow-scrolling:touch;']);
+    echo html_writer::start_tag('table', ['class' => 'table table-striped table-hover generaltable mb-0', 'style' => 'min-width:860px;']);
     echo html_writer::start_tag('thead', ['class' => 'thead-dark']);
     echo html_writer::start_tag('tr');
     echo html_writer::tag('th', '#', ['scope' => 'col', 'style' => 'width: 5%;']);
@@ -121,6 +121,13 @@ if ($entries) {
         // Custom button kecil (sm) dengan ikon pensil untuk tombol edit
         $editicon = $OUTPUT->pix_icon('t/edit', 'Edit');
         $editlink = html_writer::link($editurl, $editicon . ' Edit', ['class' => 'btn btn-outline-primary btn-sm']);
+        $nilaiurl = new moodle_url('/local/jurnalmengajar/nilaiharian.php', ['jurnalid' => $e->id]);
+        $nilailink = html_writer::link($nilaiurl, '📝 Nilai', ['class' => 'btn btn-outline-success btn-sm']);
+        $fotourl = new moodle_url('/local/jurnalmengajar/foto_jurnal.php', ['id' => $e->id]);
+        $adafoto = glob($CFG->dataroot . '/foto_jurnal/' . (int)$e->id . '_*.jpg');
+        $fotolink = html_writer::link($fotourl,
+            $adafoto ? '📷 ' . count($adafoto) : '📷',
+            ['class' => 'btn btn-outline-secondary btn-sm', 'title' => 'Foto bukti']);
 
         echo html_writer::start_tag('tr');
         echo html_writer::tag('td', $no++);
@@ -130,7 +137,7 @@ if ($entries) {
         echo html_writer::tag('td', s(shorten_text($e->materi, 40)), ['title' => s($e->materi)]);
         echo html_writer::tag('td', $absentext ? s(shorten_text($absentext, 30)) : '-', ['title' => s($absentext)]);
         echo html_writer::tag('td', html_writer::tag('small', tanggal_indo($e->timecreated)));
-        echo html_writer::tag('td', $editlink, ['class' => 'text-center']);
+        echo html_writer::tag('td', $nilailink . ' ' . $editlink . ' ' . $fotolink, ['class' => 'text-center text-nowrap']);
         echo html_writer::end_tag('tr');
     }
 

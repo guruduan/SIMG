@@ -36,7 +36,7 @@ class nilai_form extends \moodleform {
         }
 
         // ====== Header form ======
-        $mform->addElement('header', 'hdr', \get_string('inputnilaiharian', 'local_jurnalmengajar'));
+        $mform->addElement('header', 'hdr', 'Input Nilai Harian');
 
 $record = $this->_customdata['record'] ?? null;
 
@@ -49,7 +49,7 @@ if ($record) {
 
         // ====== Mata Pelajaran — dengan placeholder ======
         $mapelops = ['' => '- Pilih Mata Pelajaran -'] + $mapels;
-        $mform->addElement('select', 'mapel', \get_string('matapelajaran', 'local_jurnalmengajar'), $mapelops);
+        $mform->addElement('select', 'mapel', 'Mata Pelajaran', $mapelops);
         $mform->setType('mapel', PARAM_TEXT);
         $mform->setDefault('mapel', '');
         $mform->addRule('mapel', \get_string('required'), 'required', null, 'client');
@@ -73,7 +73,7 @@ $mform->addRule(
 
         // ====== Kelas (cohort) — placeholder + auto-submit ======
         $cohortops = ['' => '-- Pilih Kelas --'] + $cohorts;
-        $mform->addElement('select', 'cohortid', \get_string('kelas', 'local_jurnalmengajar'), $cohortops);
+        $mform->addElement('select', 'cohortid', 'Kelas', $cohortops);
         $mform->setType('cohortid', PARAM_INT);
         $mform->setDefault('cohortid', '');
         $mform->addRule('cohortid', \get_string('required'), 'required', null, 'client');
@@ -108,6 +108,10 @@ $record = $this->_customdata['record'] ?? null;
 
     // Ambil cohort yang dipilih.
     $cohortid = \optional_param('cohortid', 0, PARAM_INT);
+    $jurnal = $this->_customdata['jurnal'] ?? null;
+    if (empty($cohortid) && $jurnal) {
+        $cohortid = (int)$jurnal->kelas;
+    }
 
 if (empty($cohortid)) {
 
@@ -157,8 +161,37 @@ if (isset($item['userid'], $item['nilai'])) {
     }
 
 }
-            // Render tabel input nilai
-            $html  = '<div class="table-responsive">';
+            // Tanda tidak hadir dari jurnal guru ini, kelas dan tanggal sama.
+            $absenmap = [];
+            $userid = (int)($this->_customdata['userid'] ?? 0);
+            $tanggalparam = \optional_param_array('tanggal', [], PARAM_INT);
+            if (!empty($tanggalparam['year'])) {
+                $awalhari = mktime(0, 0, 0, (int)$tanggalparam['month'],
+                    (int)$tanggalparam['day'], (int)$tanggalparam['year']);
+            } else if ($record && !empty($record->tanggal)) {
+                $awalhari = is_numeric($record->tanggal)
+                    ? strtotime(date('Y-m-d', $record->tanggal))
+                    : strtotime($record->tanggal);
+            } else {
+                $awalhari = strtotime(date('Y-m-d'));
+            }
+            if ($jurnal) {
+                $absenmap = \jurnalmengajar_absen_map($jurnal);
+            } else if ($userid && $awalhari) {
+                $jurnals = $DB->get_records_select('local_jurnalmengajar',
+                    'userid = ? AND kelas = ? AND timecreated >= ? AND timecreated < ?',
+                    [$userid, $cohortid, $awalhari, $awalhari + 86400], '', 'id, absenid');
+                foreach ($jurnals as $j) {
+                    $absenmap += \jurnalmengajar_absen_map($j);
+                }
+            }
+
+            // Render tabel input nilai, diawali isi cepat.
+            $html  = '<div class="mb-2"><label>Isi cepat: '
+                . '<input type="number" id="nilai-isi-cepat" min="0" max="100" step="1" style="width:90px;" /></label> '
+                . '<button type="button" class="btn btn-secondary btn-sm" id="nilai-isi-semua">Isi Semua</button> '
+                . '<button type="button" class="btn btn-outline-secondary btn-sm" id="nilai-kosongkan">Kosongkan</button></div>';
+            $html .= '<div class="table-responsive">';
             $html .= '<table class="generaltable">';
             $html .= '<thead><tr><th style="width:60px;">No</th><th>Nama Murid</th><th style="width:160px;">Nilai</th></tr></thead><tbody>';
 
@@ -174,13 +207,22 @@ if (isset($nilaimap[$u->id])) {
     $value = (int)$nilaimap[$u->id];
 }
 
-$html .= '<td><input type="number"
+if (isset($absenmap[(int)$u->id])) {
+    $html .= '<td><span class="badge badge-warning">'
+        . \s($absenmap[(int)$u->id]) . '</span> '
+        . '<label class="small"><input type="checkbox" class="nilai-buka" data-userid="' . (int)$u->id . '" /> buka</label>'
+        . '<span class="nilai-buka-input" style="display:none;">'
+        . '<input type="number" name="nilai[' . (int)$u->id . ']" step="1" min="0" max="100" style="width:90px;" />'
+        . '<input type="hidden" name="buka[]" value="' . (int)$u->id . '" disabled /></span></td>';
+} else {
+    $html .= '<td><input type="number" class="nilai-input"
     name="nilai['.$u->id.']"
     value="'.$value.'"
     step="1"
     min="0"
     max="100"
     style="width:140px;" /></td>';
+}
                 $html .= '</tr>';
             }
 
@@ -189,6 +231,23 @@ $html .= '<td><input type="number"
             }
 
             $html .= '</tbody></table></div>';
+            $html .= '<script>
+document.getElementById("nilai-isi-semua").addEventListener("click", function() {
+    var v = document.getElementById("nilai-isi-cepat").value;
+    if (v === "") { return; }
+    document.querySelectorAll(".nilai-input").forEach(function(i) { i.value = v; });
+});
+document.getElementById("nilai-kosongkan").addEventListener("click", function() {
+    document.querySelectorAll(".nilai-input").forEach(function(i) { i.value = ""; });
+});
+document.querySelectorAll(".nilai-buka").forEach(function(c) {
+    c.addEventListener("change", function() {
+        var box = c.closest("td").querySelector(".nilai-buka-input");
+        box.style.display = c.checked ? "inline" : "none";
+        box.querySelectorAll("input").forEach(function(i) { i.disabled = !c.checked; });
+    });
+});
+</script>';
 
             // Sisipkan HTML tabel ke form (sebelum tombol).
             $mform->insertElementBefore($mform->createElement('html', $html), 'buttonar');

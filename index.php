@@ -451,6 +451,37 @@ $jurnalid = $DB->insert_record(
     $record
 );
 
+$fototersimpan = 0;
+// Foto bukti opsional: maksimal 3, JPG/PNG, dikompres maks lebar 1280.
+if (!empty($_FILES['foto_bukti']['tmp_name'])) {
+    $fotodir = $CFG->dataroot . '/foto_jurnal';
+    if (!is_dir($fotodir)) {
+        mkdir($fotodir, 0770, true);
+    }
+    $n = 0;
+    foreach ((array)$_FILES['foto_bukti']['tmp_name'] as $i => $tmp) {
+        if ($n >= 3 || empty($tmp) || !is_uploaded_file($tmp)) {
+            continue;
+        }
+        $info = @getimagesize($tmp);
+        if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
+            continue;
+        }
+        $img = $info[2] === IMAGETYPE_JPEG
+            ? @imagecreatefromjpeg($tmp) : @imagecreatefrompng($tmp);
+        if (!$img) {
+            continue;
+        }
+        if ($info[0] > 1280) {
+            $img = imagescale($img, 1280);
+        }
+        $n++;
+        $fototersimpan++;
+        imagejpeg($img, $fotodir . '/' . $jurnalid . '_' . $n . '.jpg', 80);
+        imagedestroy($img);
+    }
+}
+
 $namaguru = !empty($USER->lastname)
     ? $USER->lastname
     : $USER->firstname;
@@ -583,6 +614,7 @@ if ($kelasid) {
         redirect(
             new moodle_url('/local/jurnalmengajar/index.php'),
             '⚠️ Jurnal tersimpan, tetapi notifikasi WhatsApp gagal terkirim.'
+                . ($fototersimpan ? ' ' . $fototersimpan . ' foto berhasil disimpan.' : '')
                 . ' Periksa nomor tujuan atau hubungi admin.',
             5,
             \core\output\notification::NOTIFY_WARNING
@@ -590,7 +622,9 @@ if ($kelasid) {
     }
     redirect(
         new moodle_url('/local/jurnalmengajar/index.php'),
-        '✅ Jurnal berhasil disimpan. Cek Riwayat Jurnal di bawah.',
+        '✅ Jurnal berhasil disimpan.'
+        . ($fototersimpan ? ' ' . $fototersimpan . ' foto berhasil disimpan.' : '')
+        . ' Cek Riwayat Jurnal di bawah.',
         2
     );
 }
@@ -660,7 +694,7 @@ echo html_writer::end_div();
 echo html_writer::end_div();
 
 // ================= SECTION RIWAYAT =================
-$sql = "SELECT * FROM {local_jurnalmengajar} WHERE userid = :userid ORDER BY id DESC LIMIT 7";
+$sql = "SELECT * FROM {local_jurnalmengajar} WHERE userid = :userid ORDER BY id DESC LIMIT 15";
 $params = ['userid' => $USER->id];
 $entries = $DB->get_records_sql($sql, $params);
 
@@ -671,8 +705,8 @@ echo html_writer::end_div();
 
 if ($entries) {
     // Penambahan class 'table-responsive' agar aman dibuka di HP
-    echo html_writer::start_div('table-responsive jurnal-riwayat');
-    echo html_writer::start_tag('table', ['class' => 'table table-striped table-hover generaltable mb-0']);
+    echo html_writer::start_div('table-responsive jurnal-riwayat', ['style' => 'overflow-x:auto;-webkit-overflow-scrolling:touch;']);
+    echo html_writer::start_tag('table', ['class' => 'table table-striped table-hover generaltable mb-0', 'style' => 'min-width:760px;']);
     echo html_writer::start_tag('thead'); // Warna header diatur CSS .jurnal-riwayat
     echo html_writer::start_tag('tr');
     echo html_writer::tag('th', '#', ['scope' => 'col', 'style' => 'width: 5%;']);
@@ -707,6 +741,13 @@ if ($entries) {
         // Tombol edit dengan style Bootstrap primary kecil (btn-sm) + Icon Pensil
         $editicon = $OUTPUT->pix_icon('t/edit', 'Edit');
         $editlink = html_writer::link($editurl, $editicon . ' Edit', ['class' => 'btn btn-outline-primary btn-sm']);
+        $nilaiurl = new moodle_url('/local/jurnalmengajar/nilaiharian.php', ['jurnalid' => $e->id]);
+        $nilailink = html_writer::link($nilaiurl, '📝 Nilai', ['class' => 'btn btn-outline-success btn-sm']);
+        $fotourl = new moodle_url('/local/jurnalmengajar/foto_jurnal.php', ['id' => $e->id]);
+        $adafoto = glob($CFG->dataroot . '/foto_jurnal/' . (int)$e->id . '_*.jpg');
+        $fotolink = ' ' . html_writer::link($fotourl,
+            $adafoto ? '📷 ' . count($adafoto) : '📷',
+            ['class' => 'btn btn-outline-secondary btn-sm', 'title' => 'Foto bukti']);
 
         echo html_writer::start_tag('tr');
         echo html_writer::tag('td', $no++);
@@ -716,7 +757,7 @@ if ($entries) {
         echo html_writer::tag('td', s(shorten_text($e->materi, 30)), ['title' => $e->materi]);
         echo html_writer::tag('td', $absentext ? s(shorten_text($absentext, 25)) : '-', ['title' => $absentext, 'class' => 'd-none d-md-table-cell']);
         echo html_writer::tag('td', html_writer::tag('small', tanggal_indo($e->timecreated)));
-        echo html_writer::tag('td', $editlink, ['class' => 'text-center']);
+        echo html_writer::tag('td', $nilailink . ' ' . $editlink . $fotolink, ['class' => 'text-center text-nowrap']);
         echo html_writer::end_tag('tr');
     }
 

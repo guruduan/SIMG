@@ -19,6 +19,12 @@ global $DB, $USER;
 /* =========================
    Ambil Parameter
 ========================= */
+if (optional_param('format', 'xlsx', PARAM_TEXT) === 'pdf') {
+    redirect(new moodle_url('/local/jurnalmengajar/export_pdf.php', [
+        'bulan' => optional_param('bulan', date('m'), PARAM_TEXT),
+        'tahun' => optional_param('tahun', (int)date('Y'), PARAM_INT),
+    ]));
+}
 $bulan = optional_param('bulan', null, PARAM_TEXT);
 $tahun = optional_param('tahun', null, PARAM_INT);
 

@@ -25,6 +25,12 @@ $PAGE->set_context($context);
 global $DB, $USER, $OUTPUT;
 
 $id = optional_param('id', 0, PARAM_INT);
+$jurnalid = optional_param('jurnalid', 0, PARAM_INT);
+$jurnal = null;
+if ($jurnalid) {
+    $jurnal = $DB->get_record('local_jurnalmengajar',
+        ['id' => $jurnalid, 'userid' => $USER->id], '*', MUST_EXIST);
+}
 
 $urlparams = [];
 
@@ -131,8 +137,18 @@ function jm_format_nama($nama) {
 ====================================================== */
 
 $mform = new nilai_form(null, [
-    'record' => $record
+    'record' => $record,
+    'userid' => $USER->id,
+    'jurnal' => $jurnal
 ]);
+
+if ($jurnal && !$record) {
+    $mform->set_data([
+        'mapel' => $jurnal->matapelajaran,
+        'cohortid' => (int)$jurnal->kelas,
+        'tanggal' => (int)$jurnal->timecreated,
+    ]);
+}
 
 if ($record) {
 
@@ -218,6 +234,21 @@ if ($data = $mform->get_data()) {
         PARAM_INT
     );
 
+    // Murid tidak hadir menurut jurnal guru ini di kelas dan tanggal
+    // yang sama tidak diberi nilai.
+    $awalhari = strtotime($tanggal . ' 00:00:00');
+    $jurnals = $DB->get_records_select('local_jurnalmengajar',
+        'userid = ? AND kelas = ? AND timecreated >= ? AND timecreated < ?',
+        [$USER->id, $cohortid, $awalhari, $awalhari + 86400], '', 'id, absenid');
+    $absenmap = [];
+    foreach ($jurnals as $j) {
+        $absenmap += jurnalmengajar_absen_map($j);
+    }
+    // Murid tidak hadir yang sengaja dibuka guru boleh diberi nilai.
+    foreach (optional_param_array('buka', [], PARAM_INT) as $bukauid) {
+        unset($absenmap[(int)$bukauid]);
+    }
+
     $rows = [];
 
     $no = 1;
@@ -243,8 +274,8 @@ if ($data = $mform->get_data()) {
         )
         : null;
 
-        // Hanya simpan nilai yang diisi.
-        if ($val === null) {
+        // Hanya simpan nilai yang diisi, murid tidak hadir dilewati.
+        if ($val === null || isset($absenmap[(int)$u->id])) {
             continue;
         }
 
