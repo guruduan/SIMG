@@ -1157,3 +1157,64 @@ function jurnalmengajar_log_page_access($nama_file = null) {
         FILE_APPEND | LOCK_EX
     );
 }
+
+/**
+ * Peta ketidakhadiran satu jurnal: [userid => alasan resmi].
+ *
+ * Membaca absenid (berbasis ID) lebih dulu. Bila kosong (data lama),
+ * jatuh ke absen (berbasis nama) dan mencocokkan nama persis ke anggota
+ * cohort kelas jurnal itu; nama yang tidak ketemu dilewati, tidak ditebak.
+ * Alasan diseragamkan ke Sakit, Ijin, Alpa, Dispensasi.
+ */
+function jurnalmengajar_absen_map($jurnal): array {
+    global $DB;
+
+    $seragam = function($alasan) {
+        $a = strtolower(trim((string)$alasan));
+        $map = [
+            'sakit' => 'Sakit', 'skt' => 'Sakit',
+            'ijin' => 'Ijin', 'izin' => 'Ijin',
+            'alpa' => 'Alpa', 'alpha' => 'Alpa', 'absen' => 'Alpa',
+            'dispensasi' => 'Dispensasi', 'dispen' => 'Dispensasi', 'disp' => 'Dispensasi',
+        ];
+        return $map[$a] ?? null;
+    };
+
+    $hasil = [];
+
+    $absenid = json_decode((string)($jurnal->absenid ?? ''), true);
+    if (is_array($absenid) && !empty($absenid)) {
+        foreach ($absenid as $userid => $alasan) {
+            $resmi = $seragam($alasan);
+            if ((int)$userid > 0 && $resmi !== null) {
+                $hasil[(int)$userid] = $resmi;
+            }
+        }
+        return $hasil;
+    }
+
+    $absen = json_decode((string)($jurnal->absen ?? ''), true);
+    if (!is_array($absen) || empty($absen) || empty($jurnal->kelas)) {
+        return $hasil;
+    }
+
+    $anggota = $DB->get_records_sql(
+        "SELECT u.id, u.lastname
+           FROM {cohort_members} cm
+           JOIN {user} u ON u.id = cm.userid
+          WHERE cm.cohortid = :cohortid",
+        ['cohortid' => (int)$jurnal->kelas]
+    );
+    $byname = [];
+    foreach ($anggota as $u) {
+        $byname[mb_strtolower(trim($u->lastname), 'UTF-8')] = (int)$u->id;
+    }
+    foreach ($absen as $nama => $alasan) {
+        $resmi = $seragam($alasan);
+        $userid = $byname[mb_strtolower(trim((string)$nama), 'UTF-8')] ?? 0;
+        if ($userid > 0 && $resmi !== null) {
+            $hasil[$userid] = $resmi;
+        }
+    }
+    return $hasil;
+}
