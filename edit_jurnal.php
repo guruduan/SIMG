@@ -150,10 +150,7 @@ if ($mform->is_cancelled()) {
 
 } else if ($data = $mform->get_data()) {
 
-    // 🔥 VALIDASI jamke
-    if (!preg_match('/^\\d+(,\\d+)*$/', $data->jamke)) {
-        throw new moodle_exception('generalexceptionmessage', 'error', '', 'Isian "Jam Pelajaran Ke" hanya boleh angka dan koma, contoh: 2,3');
-    }
+    jurnalmengajar_validasi_jurnal($data);
 
 	$record->kelas = $data->kelas;
 	$record->jamke = $data->jamke;

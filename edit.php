@@ -393,9 +393,7 @@ if ($mform->is_cancelled()) {
 
 } else if ($data = $mform->get_data()) {
 
-if (!preg_match('/^\d+(,\d+)*$/', $data->jamke)) {
-    throw new moodle_exception('generalexceptionmessage', 'error', '', 'Isian "Jam Pelajaran Ke" hanya boleh angka dan koma, contoh: 2,3');
-}
+jurnalmengajar_validasi_jurnal($data);
 
     // ✅ Update data jika disubmit
     $record->kelas = $data->kelas;

@@ -1287,3 +1287,63 @@ function jurnalmengajar_netralkan_baris_csv(array $row): array {
         return $nilai;
     }, $row);
 }
+
+/**
+ * Validasi isian jurnal, dipakai tambah dan edit.
+ * Jam 1-11 urut tanpa kembar, kelas cohort ada, mapel resmi,
+ * murid tidak hadir dan pembinaan anggota kelas itu,
+ * alasan dan jenis pembinaan dari daftar resmi.
+ */
+function jurnalmengajar_validasi_jurnal($data): void {
+    global $DB;
+    if (!preg_match('/^\d+(,\d+)*$/', $data->jamke)) {
+        throw new moodle_exception('generalexceptionmessage', 'error', '', 'Isian "Jam Pelajaran Ke" hanya boleh angka dan koma, contoh: 2,3');
+    }
+    $daftarjam = array_map('intval', explode(',', $data->jamke));
+    foreach ($daftarjam as $satu) {
+        if ($satu < 1 || $satu > 11) {
+            throw new moodle_exception('generalexceptionmessage', 'error', '', 'Jam Pelajaran Ke harus antara 1 sampai 11.');
+        }
+    }
+    $daftarjam = array_values(array_unique($daftarjam));
+    sort($daftarjam);
+    $data->jamke = implode(',', $daftarjam);
+
+    if (empty($data->kelas)
+            || !$DB->record_exists('cohort', ['id' => (int)$data->kelas])) {
+        throw new moodle_exception('generalexceptionmessage', 'error', '', 'Kelas tidak valid.');
+    }
+    $daftar = get_config('local_jurnalmengajar', 'mapel_list');
+    $mapelvalid = $daftar
+        ? array_map('trim', explode(',', $daftar))
+        : ['Fisika', 'Matematika', 'Bahasa Indonesia'];
+    if (!in_array($data->matapelajaran, $mapelvalid, true)) {
+        throw new moodle_exception('generalexceptionmessage', 'error', '', 'Mata pelajaran tidak ada di daftar mapel.');
+    }
+
+    $anggotakelas = $DB->get_fieldset_sql(
+        'SELECT userid FROM {cohort_members} WHERE cohortid = ?',
+        [(int)$data->kelas]);
+    $anggotakelas = array_map('intval', $anggotakelas);
+    $absenidarr = json_decode($data->absenid ?? '{}', true);
+    if (!is_array($absenidarr)) {
+        throw new moodle_exception('generalexceptionmessage', 'error', '', 'Data murid tidak hadir tidak valid.');
+    }
+    foreach ($absenidarr as $muridid => $alasan) {
+        if (!in_array((int)$muridid, $anggotakelas, true)
+                || !in_array($alasan, ['ijin', 'sakit', 'alpa', 'dispensasi'], true)) {
+            throw new moodle_exception('generalexceptionmessage', 'error', '', 'Data murid tidak hadir tidak valid untuk kelas ini.');
+        }
+    }
+    $pembinaanarr = json_decode($data->pembinaanjson ?? '[]', true);
+    if (!is_array($pembinaanarr)) {
+        throw new moodle_exception('generalexceptionmessage', 'error', '', 'Data pembinaan tidak valid.');
+    }
+    foreach ($pembinaanarr as $p) {
+        if (empty($p['muridid'])
+                || !in_array((int)$p['muridid'], $anggotakelas, true)
+                || !isset(get_jenis_pembinaan_options()[$p['jenis'] ?? ''])) {
+            throw new moodle_exception('generalexceptionmessage', 'error', '', 'Data pembinaan tidak valid untuk kelas ini.');
+        }
+    }
+}
