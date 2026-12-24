@@ -193,37 +193,9 @@ if ($oldversion < 2026033001) {
         $dbman->create_table($table);
     }
 
-    // Jurnal Ekstra
-    $table = new xmldb_table('local_jm_ekstra_jurnal');
-
-    if (!$dbman->table_exists($table)) {
-        $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
-        $table->add_field('ekstraid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
-        $table->add_field('tanggal', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
-        $table->add_field('pembinaid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
-        $table->add_field('materi', XMLDB_TYPE_TEXT, null, null, null, null, null);
-        $table->add_field('catatan', XMLDB_TYPE_TEXT, null, null, null, null, null);
-        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '19', null, null, null, null);
-
-        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
-
-        $dbman->create_table($table);
-    }
-
-    // Absensi Ekstra
-    $table = new xmldb_table('local_jm_ekstra_absen');
-
-    if (!$dbman->table_exists($table)) {
-        $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
-        $table->add_field('jurnalid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
-        $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
-        $table->add_field('status', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, null);
-        $table->add_field('keterangan', XMLDB_TYPE_TEXT, null, null, null, null, null);
-
-        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
-
-        $dbman->create_table($table);
-    }
+    // Jurnal dan absensi ekstra memakai local_ekstra_jurnal dan
+    // local_ekstra_absen. Tabel local_jm_ekstra_jurnal dan
+    // local_jm_ekstra_absen tidak dibuat: tidak dipakai halaman mana pun.
 
     upgrade_plugin_savepoint(true, 2026033001, 'local', 'jurnalmengajar');
 }
