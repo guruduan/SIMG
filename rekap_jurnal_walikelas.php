@@ -144,6 +144,7 @@ echo '<th>Tanggal</th>';
 echo '<th>Jenis</th>';
 echo '<th>Murid</th>';
 echo '<th>Kegiatan</th>';
+echo '<th>Aksi</th>';
 echo '</tr>';
 echo '</thead>';
 
@@ -208,6 +209,10 @@ foreach ($data as $row) {
     echo '<td>' .
         $isi .
         '</td>';
+
+    $jmlfoto = count(glob($CFG->dataroot . '/foto_walikelas/' . $row->id . '_*.jpg') ?: []);
+    echo '<td><a class="btn btn-sm btn-outline-secondary" href="foto_walikelas.php?id='
+        . $row->id . '">📷' . ($jmlfoto ? ' ' . $jmlfoto : '') . '</a></td>';
 
     echo '</tr>';
 }

@@ -108,8 +108,13 @@ echo html_writer::select(
 echo html_writer::empty_tag('br');
 echo html_writer::empty_tag('br');
 
+echo html_writer::empty_tag('br');
+echo html_writer::label('Format:', 'format');
+echo html_writer::select(
+    ['pdf' => 'PDF berlampiran foto', 'xlsx' => 'Excel'],
+    'format', 'pdf', false, ['id' => 'format', 'class' => 'custom-select']);
 echo html_writer::tag('button',
-    '📥 Ekspor ke Excel',
+    '📥 Ekspor Jurnal Guru Wali',
     ['type' => 'submit', 'class' => 'btn btn-primary']
 );
 

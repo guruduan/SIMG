@@ -11,12 +11,40 @@ $n = optional_param('n', 0, PARAM_INT);
 $jurnal = $DB->get_record('local_jurnalmengajar', ['id' => $id], '*', MUST_EXIST);
 if ((int)$jurnal->userid !== (int)$USER->id
         && !has_capability('moodle/site:config', $context)) {
-    throw new moodle_exception('nopermissions', 'error', '', 'Foto bukti hanya untuk pemilik jurnal dan admin.');
+    $PAGE->set_context($context);
+    $PAGE->set_url(new moodle_url('/local/jurnalmengajar/foto_jurnal.php', ['id' => $id]));
+    $PAGE->set_title('Foto Bukti');
+    $PAGE->set_heading('Foto Bukti');
+    echo $OUTPUT->header();
+    echo html_writer::div('🔒 Foto bukti hanya untuk pemilik jurnal.', 'alert alert-warning');
+    echo html_writer::link(new moodle_url('/my/'), '⬅ Kembali ke Dashboard',
+        ['class' => 'btn btn-secondary']);
+    echo $OUTPUT->footer();
+    exit;
 }
 
 // Unggah foto bukti lewat halaman ini, formulir multipart tersendiri.
 $pesan = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && optional_param('action', '', PARAM_TEXT) === 'hapus') {
+    require_sesskey();
+    $fotodir = $CFG->dataroot . '/foto_jurnal';
+    $fotos = glob($fotodir . '/' . $id . '_*.jpg') ?: [];
+    sort($fotos);
+    $hapusn = required_param('hapusn', PARAM_INT);
+    if (isset($fotos[$hapusn - 1])) {
+        unlink($fotos[$hapusn - 1]);
+        $pesan = 'Foto ' . $hapusn . ' dihapus.';
+        // Rapikan nomor berkas yang tersisa.
+        $sisa = glob($fotodir . '/' . $id . '_*.jpg') ?: [];
+        sort($sisa);
+        foreach ($sisa as $i => $f) {
+            $baru = $fotodir . '/' . $id . '_' . ($i + 1) . '.jpg';
+            if ($f !== $baru) {
+                rename($f, $baru);
+            }
+        }
+    }
+} else if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
     $fotodir = $CFG->dataroot . '/foto_jurnal';
     if (!is_dir($fotodir)) {
@@ -82,6 +110,12 @@ if (!$fotos) {
 }
 foreach ($fotos as $i => $f) {
     $url = new moodle_url('/local/jurnalmengajar/foto_jurnal.php', ['id' => $id, 'n' => $i + 1]);
-    echo html_writer::empty_tag('img', ['src' => $url, 'style' => 'max-width:100%;margin-bottom:12px;']);
+    echo html_writer::empty_tag('img', ['src' => $url, 'style' => 'max-width:100%;margin-bottom:6px;']);
+    echo '<form method="post" style="margin-bottom:16px;" '
+        . 'onsubmit="return confirm(\'Hapus foto ini?\');">';
+    echo '<input type="hidden" name="sesskey" value="' . sesskey() . '" />';
+    echo '<input type="hidden" name="action" value="hapus" />';
+    echo '<input type="hidden" name="hapusn" value="' . ($i + 1) . '" />';
+    echo '<button type="submit" class="btn btn-danger btn-sm">🗑️ Hapus Foto ' . ($i + 1) . '</button></form>';
 }
 echo $OUTPUT->footer();

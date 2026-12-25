@@ -121,12 +121,12 @@ for (
 
 echo '</select> ';
 
-echo '<button
-        type="submit"
-        class="btn btn-primary"
-      >
-        Ekspor ke File Excel
-      </button>';
+echo '<br><br><label for="format">Format: </label>';
+echo '<select name="format" id="format">';
+echo '<option value="pdf" selected>PDF berlampiran foto</option>';
+echo '<option value="xlsx">Excel</option>';
+echo '</select> ';
+echo '<button type="submit" class="btn btn-primary">Ekspor Jurnal Wali Kelas</button>';
 
 echo '</form>';
 

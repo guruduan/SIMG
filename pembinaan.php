@@ -167,9 +167,12 @@ echo html_writer::label('Tahun', 'tahun', false, ['class' => 'mr-2 me-2 mb-0 sr-
 echo html_writer::select($tahunlist, 'tahun', date('Y'), false, ['class' => 'custom-select form-control mr-3 me-3 mb-2 mb-md-0']);
 
 // Tombol Submit
+echo html_writer::label('Format', 'format', false, ['class' => 'mr-2 me-2 mb-2 mb-md-0']);
+echo html_writer::select(['pdf' => 'PDF berlampiran foto', 'xlsx' => 'Excel'],
+    'format', 'pdf', false, ['class' => 'custom-select form-control mr-3 me-3 mb-2 mb-md-0']);
 echo html_writer::empty_tag('input', [
     'type'  => 'submit',
-    'value' => 'Unduh Excel (XLSX)',
+    'value' => 'Ekspor Pembinaan',
     'class' => 'btn btn-success mb-2 mb-md-0'
 ]);
 
@@ -197,7 +200,7 @@ $records = $DB->get_records_sql("
 if ($records) {
 
     $table = new html_table();
-    $table->head = ['No', 'Waktu', 'Nama Murid', 'Kelas', 'Permasalahan', 'Upaya', 'Guru BK'];
+    $table->head = ['No', 'Waktu', 'Nama Murid', 'Kelas', 'Permasalahan', 'Upaya', 'Guru BK', 'Aksi'];
     
     // Tambahan kelas Bootstrap untuk mempercantik tabel
     $table->attributes['class'] = 'generaltable table table-striped table-hover table-bordered';
@@ -218,6 +221,9 @@ if ($records) {
         $gurubk = ($DB->get_field('user', 'lastname', ['id' => $r->userid]) ?: '-');
         $waktu = tanggal_indo($r->timecreated);
 
+        $jmlfoto = count(glob($CFG->dataroot . '/foto_pembinaan/' . $r->id . '_*.jpg') ?: []);
+        $fotobtn = html_writer::link(new moodle_url('/local/jurnalmengajar/foto_pembinaan.php', ['id' => $r->id]),
+            '📷' . ($jmlfoto ? ' ' . $jmlfoto : ''), ['class' => 'btn btn-sm btn-outline-secondary']);
         $table->data[] = [
             $no++,
             $waktu,
@@ -225,7 +231,8 @@ if ($records) {
             $namakelas,
             format_string($r->permasalahan),
             format_string($r->tindakan),
-            $gurubk
+            $gurubk,
+            $fotobtn
         ];
     }
 

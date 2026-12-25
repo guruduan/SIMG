@@ -4,6 +4,12 @@ require_once($CFG->libdir . '/phpspreadsheet/vendor/autoload.php');
 require_once($CFG->dirroot . '/local/jurnalmengajar/lib.php');
 
 require_login();
+if (optional_param('format', 'xlsx', PARAM_TEXT) === 'pdf') {
+    redirect(new moodle_url('/local/jurnalmengajar/export_layananbk_pdf.php', [
+        'bulan' => optional_param('bulan', date('m'), PARAM_TEXT),
+        'tahun' => optional_param('tahun', (int)date('Y'), PARAM_INT),
+    ]));
+}
 $context = context_system::instance();
 require_capability('local/jurnalmengajar:view', $context);
 

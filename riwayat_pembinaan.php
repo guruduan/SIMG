@@ -221,7 +221,8 @@ if ($records) {
         'Kelas',
         'Permasalahan',
         'Upaya',
-        'Guru BK'
+        'Guru BK',
+        'Aksi'
     ];
 
     $table->attributes['class'] = 'generaltable table-sm';
@@ -244,6 +245,9 @@ if ($records) {
             $peserta_str = '-';
         }
 
+        $jmlfoto = count(glob($CFG->dataroot . '/foto_pembinaan/' . $r->id . '_*.jpg') ?: []);
+        $fotobtn = html_writer::link(new moodle_url('/local/jurnalmengajar/foto_pembinaan.php', ['id' => $r->id]),
+            '📷' . ($jmlfoto ? ' ' . $jmlfoto : ''), ['class' => 'btn btn-sm btn-outline-secondary']);
         $table->data[] = [
             $no++,
             tanggal_indo($r->timecreated),
@@ -251,7 +255,8 @@ if ($records) {
             $namakelas,
             format_string($r->permasalahan),
             format_string($r->tindakan),
-            format_string($r->gurubk)
+            format_string($r->gurubk),
+            $fotobtn
         ];
     }
 

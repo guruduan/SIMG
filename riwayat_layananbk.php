@@ -53,6 +53,9 @@ if ($records) {
             ]
         );
 
+        $jmlfoto = count(glob($CFG->dataroot . '/foto_layananbk/' . $r->id . '_*.jpg') ?: []);
+        $fotobtn = html_writer::link(new moodle_url('/local/jurnalmengajar/foto_layananbk.php', ['id' => $r->id]),
+            '📷' . ($jmlfoto ? ' ' . $jmlfoto : ''), ['class' => 'btn btn-sm btn-outline-secondary']);
         $table->data[] = [
             $no++,
             $waktu,
@@ -61,7 +64,7 @@ if ($records) {
             s($r->topik),
             s(shorten_text($peserta_str, 40)),
             s($guru),
-            $hapus
+            $fotobtn . ' ' . $hapus
         ];
     }
 

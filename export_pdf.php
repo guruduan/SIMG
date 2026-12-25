@@ -142,6 +142,10 @@ foreach ($jurnals as $j) {
         $info = getimagesize($f);
         $lebar = 170;
         $tinggifoto = $info ? $lebar * $info[1] / max(1, $info[0]) : 95;
+        if ($tinggifoto > 155) {
+            $lebar = $lebar * 155 / $tinggifoto;
+            $tinggifoto = 155;
+        }
         if ($pdf->GetY() + $tinggifoto + 12 > 195) {
             $pdf->AddPage();
         }

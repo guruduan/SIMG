@@ -341,6 +341,11 @@ foreach ($rows as $r) {
     ]);
 
     $aksi = html_writer::link($editurl, '✏️ Edit', ['class' => 'btn btn-sm btn-outline-primary']);
+    $jmlfoto = count(glob($CFG->dataroot . '/foto_guruwali/' . $r->id . '_*.jpg') ?: []);
+    $aksi .= ' ' . html_writer::link(
+        new moodle_url('/local/jurnalmengajar/foto_guruwali.php', ['id' => $r->id]),
+        '📷' . ($jmlfoto ? ' ' . $jmlfoto : ''),
+        ['class' => 'btn btn-sm btn-outline-secondary']);
 
     $table->data[] = [
         $no++,
