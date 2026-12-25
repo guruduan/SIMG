@@ -68,167 +68,51 @@ echo $OUTPUT->header();
 ?>
 
 <div class="container-fluid">
-
-    <div class="alert alert-info">
-        <h4>Selamat Datang, <?php echo format_string($USER->lastname); ?></h4>
-        <p><?php echo tanggal_indo(time(), 'judul'); ?></p>
+    <div style="background:linear-gradient(135deg,#14532d,#166534);color:#fff;border-radius:20px;padding:26px 24px;margin-bottom:20px;box-shadow:0 6px 18px rgba(0,0,0,.16);">
+        <div style="font-size:26px;font-weight:800;">Selamat Datang, <?php echo format_string($USER->lastname); ?></div>
+        <div style="opacity:.92;margin-top:4px;"><?php echo tanggal_indo(time(), 'judul'); ?></div>
     </div>
 
-    <div class="card mb-3 shadow-sm">
-        <div class="card-header bg-primary text-white">
-            <strong>📊 Statistik Bulan <?php echo tanggal_indo(time(), 'bulan'); ?></strong>
+    <h3 style="font-weight:800;color:#14532d;">📊 Statistik Bulan <?php echo tanggal_indo(time(), 'bulan'); ?></h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:24px;">
+        <div style="background:linear-gradient(135deg,#01579b,#0288d1);color:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.14);">
+            <div style="font-size:42px;font-weight:800;line-height:1;"><?php echo $jurnal; ?></div>
+            <div style="font-weight:700;margin-top:8px;">📖 Jurnal Mengajar Guru</div>
         </div>
-<div class="card-body">
-            <div class="row">
-
-                <!-- Menggunakan col-12 col-md agar membagi rata lebar otomatis dan full layar -->
-                <div class="col-12 col-md mb-3">
-                    <div class="card text-center h-100">
-                        <div class="card-body" style="background:#7fc7f5;color:#000;">
-                            <h1><?php echo $jurnal; ?></h1>
-                            <h5>📖 Jurnal Mengajar Guru</h5>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-md mb-3">
-                    <div class="card text-center h-100">
-                        <div class="card-body" style="background:#be9ee2;color:#000;">
-                            <h1><?php echo $guruwali; ?></h1>
-                            <h5>📖 Jurnal Guru Wali</h5>
-                        </div>
-                    </div>
-                </div>
-
-                <?php if ($isbk): ?>
-                <div class="col-12 col-md mb-3">
-                    <div class="card text-center h-100">
-                        <div class="card-body text-white" style="background:#17a2b8;">
-                            <h1><?php echo $bk; ?></h1>
-                            <h5>📖 Layanan Guru BK</h5>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-md mb-3">
-                    <div class="card text-center h-100">
-                        <div class="card-body text-white" style="background:#007bff;">
-                            <h1><?php echo $pembinaan; ?></h1>
-                            <h5>📖 Pembinaan Guru BK</h5>
-                        </div>
-                    </div>
-                </div>
-                <?php endif; ?>
-
-                <?php if ($iswali): ?>
-                <div class="col-12 col-md mb-3">
-                    <div class="card text-center h-100">
-                        <div class="card-body text-white" style="background:#0a1347;">
-                            <h1><?php echo $jurnalwalikelas; ?></h1>
-                            <h5>📖 Jurnal Wali Kelas</h5>
-                        </div>
-                    </div>
-                </div>
-                <?php endif; ?>
-
-            </div> <!-- row statistik -->
-        </div> <!-- card-body -->
-    </div> <!-- card statistik -->
-
-<h3>Menu Cepat</h3>
-
-<div class="alert alert-light border mb-3">
-    ℹ️ Menu di bawah ini adalah <strong>akses cepat untuk fitur yang sering digunakan</strong>.
-    Untuk melihat <strong>menu lengkap</strong>, silakan buka
-    <a href="<?php echo $CFG->wwwroot; ?>/my/" class="fw-bold">
-        Dashboard
-    </a>.
-</div>
-
-<div class="row">
-
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn fw-bold w-100" style="background:#7fc7f5;color:#000;" href="index.php">
-                📖 Input Jurnal Mengajar
-            </a>
+        <div style="background:linear-gradient(135deg,#4a148c,#7b1fa2);color:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.14);">
+            <div style="font-size:42px;font-weight:800;line-height:1;"><?php echo $guruwali; ?></div>
+            <div style="font-weight:700;margin-top:8px;">📖 Jurnal Guru Wali</div>
         </div>
-
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn fw-bold w-100" style="background:#7fc7f5;color:#000;" href="export_form.php">
-                📤 Ekspor Jurnal Mengajar
-            </a>
-        </div>
-        
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn fw-bold w-100" style="background:#be9ee2;color:#000;" href="jurnalguruwali.php">
-                👨‍🏫 Input Jurnal Guru Wali
-            </a>
-        </div>
-
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn fw-bold w-100" style="background:#be9ee2;color:#000;" href="exportguruwali_form.php">
-                📤 Ekspor Jurnal Guru Wali
-            </a>
-        </div>
-
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn fw-bold w-100" style="background:#9adca6;color:#000;" href="riwayat_terbaru.php">
-                🚸 Riwayat Murid Terbaru
-            </a>
-        </div>
-        
         <?php if ($isbk): ?>
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn btn-info btn-block w-100" href="layananbk.php">
-                🧠 Input Layanan BK
-            </a>
+        <div style="background:linear-gradient(135deg,#0d47a1,#1976d2);color:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.14);">
+            <div style="font-size:42px;font-weight:800;line-height:1;"><?php echo $bk; ?></div>
+            <div style="font-weight:700;margin-top:8px;">📖 Layanan Guru BK</div>
         </div>
-
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn btn-primary btn-block w-100" href="pembinaan.php">
-                📝 Input Pembinaan BK
-            </a>
+        <div style="background:linear-gradient(135deg,#1565c0,#42a5f5);color:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.14);">
+            <div style="font-size:42px;font-weight:800;line-height:1;"><?php echo $pembinaan; ?></div>
+            <div style="font-weight:700;margin-top:8px;">📖 Pembinaan Guru BK</div>
         </div>
         <?php endif; ?>
-
         <?php if ($iswali): ?>
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn text-white fw-bold w-100" style="background:#0a1347;" href="jurnal_walikelas.php">
-                📄 Input Jurnal Wali Kelas
-            </a>
-        </div>
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn text-white fw-bold w-100" style="background:#0a1347;" href="export_jurnalwalikelas_form.php">
-                📤 Ekspor Jurnal Wali Kelas
-            </a>
-        </div>
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn text-white fw-bold w-100" style="background:#0a1347;" href="rekap_kelas_perminggu.php">
-                📊 Rekap Pekanan KBM di Kelas
-            </a>
+        <div style="background:linear-gradient(135deg,#0a1347,#1a237e);color:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.14);">
+            <div style="font-size:42px;font-weight:800;line-height:1;"><?php echo $jurnalwalikelas; ?></div>
+            <div style="font-weight:700;margin-top:8px;">📖 Jurnal Wali Kelas</div>
         </div>
         <?php endif; ?>
+    </div>
 
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn fw-bold w-100" style="background:#9adca6;color:#000;" href="rekap_kehadiran.php">
-                📊 Rekap Kehadiran Murid
-            </a>
-        </div>
-
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn fw-bold w-100" style="background:#2e7d32;color:#fcfcfc;" href="izin_murid.php">
-                📝 Isi Surat Izin Murid
-            </a>
-        </div>
-        
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
-            <a class="btn fw-bold w-100" style="background:#fde668;color:#000;" href="nilaiharian.php">
-                📝 Isi Nilai Harian
-            </a>
-        </div>
-
-    </div> <!-- row menu -->
-
-</div> <!-- container-fluid -->
+    <h3 style="font-weight:800;color:#14532d;">Menu</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:24px;">
+        <a href="index.php" style="display:block;padding:26px 22px;border-radius:20px;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#01579b,#0288d1);box-shadow:0 6px 18px rgba(0,0,0,.16);"><div style="font-size:40px;line-height:1;margin-bottom:12px;">📚</div><div style="font-size:20px;font-weight:800;line-height:1.25;">Aktivitas Guru &amp; Jadwal Mengajar</div><div style="font-size:14px;opacity:.92;margin-top:6px;line-height:1.45;">Isi jurnal, jadwal, riwayat, ekspor, dan rekap KBM.</div></a>
+        <a href="daftar_tidak_hadir_hari_ini.php" style="display:block;padding:26px 22px;border-radius:20px;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#2e7d32,#43a047);box-shadow:0 6px 18px rgba(0,0,0,.16);"><div style="font-size:40px;line-height:1;margin-bottom:12px;">⏱️</div><div style="font-size:20px;font-weight:800;line-height:1.25;">Presensi &amp; Riwayat Murid</div><div style="font-size:14px;opacity:.92;margin-top:6px;line-height:1.45;">Tidak hadir hari ini, rekap kehadiran, dan riwayat murid.</div></a>
+        <a href="jurnalguruwali.php" style="display:block;padding:26px 22px;border-radius:20px;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#4a148c,#7b1fa2);box-shadow:0 6px 18px rgba(0,0,0,.16);"><div style="font-size:40px;line-height:1;margin-bottom:12px;">📌</div><div style="font-size:20px;font-weight:800;line-height:1.25;">Fitur Guru Wali</div><div style="font-size:14px;opacity:.92;margin-top:6px;line-height:1.45;">Jurnal guru wali, murid binaan, dan jadwal asesmen.</div></a>
+        <a href="nilaiharian.php" style="display:block;padding:26px 22px;border-radius:20px;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#bf360c,#eb7734);box-shadow:0 6px 18px rgba(0,0,0,.16);"><div style="font-size:40px;line-height:1;margin-bottom:12px;">📐</div><div style="font-size:20px;font-weight:800;line-height:1.25;">Penilaian Murid</div><div style="font-size:14px;opacity:.92;margin-top:6px;line-height:1.45;">Nilai harian, berita acara, dan perkembangan nilai rapor.</div></a>
+        <a href="izin_murid.php" style="display:block;padding:26px 22px;border-radius:20px;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#1b5e20,#2e7d32);box-shadow:0 6px 18px rgba(0,0,0,.16);"><div style="font-size:40px;line-height:1;margin-bottom:12px;">👮🏻‍♂️</div><div style="font-size:20px;font-weight:800;line-height:1.25;">Piket Harian</div><div style="font-size:14px;opacity:.92;margin-top:6px;line-height:1.45;">Surat izin keluar, masuk, dan pulang murid.</div></a>
+        <a href="jurnal_walikelas.php" style="display:block;padding:26px 22px;border-radius:20px;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#0a1347,#1a237e);box-shadow:0 6px 18px rgba(0,0,0,.16);"><div style="font-size:40px;line-height:1;margin-bottom:12px;">🛞</div><div style="font-size:20px;font-weight:800;line-height:1.25;">Manajemen Jurnal Wali Kelas</div><div style="font-size:14px;opacity:.92;margin-top:6px;line-height:1.45;">Jurnal wali kelas, absensi, catatan rapor, dan ranking.</div></a>
+        <a href="layananbk.php" style="display:block;padding:26px 22px;border-radius:20px;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#0d47a1,#1976d2);box-shadow:0 6px 18px rgba(0,0,0,.16);"><div style="font-size:40px;line-height:1;margin-bottom:12px;">🤝</div><div style="font-size:20px;font-weight:800;line-height:1.25;">Layanan BK &amp; Pembinaan Murid</div><div style="font-size:14px;opacity:.92;margin-top:6px;line-height:1.45;">Layanan BK, pembinaan, dan riwayatnya.</div></a>
+        <a href="ekstra_input.php" style="display:block;padding:26px 22px;border-radius:20px;text-decoration:none;color:#4e342e;background:linear-gradient(135deg,#f9a825,#fdd835);box-shadow:0 6px 18px rgba(0,0,0,.16);"><div style="font-size:40px;line-height:1;margin-bottom:12px;">🧩</div><div style="font-size:20px;font-weight:800;line-height:1.25;">Jurnal Ekstrakurikuler</div><div style="font-size:14px;opacity:.92;margin-top:6px;line-height:1.45;">Jurnal pembina, peserta, riwayat, dan ekspor ekstra.</div></a>
+    </div>
+</div>
 
 <?php
 echo $OUTPUT->footer();
