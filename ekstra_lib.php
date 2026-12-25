@@ -88,21 +88,27 @@ function ekstra_nav(string $aktif = ''): string {
     $admin = has_capability('moodle/site:config', $context);
     $menu = [];
     if ($admin) {
-        $menu['ekstra.php'] = 'Data Ekstra';
-        $menu['pembina_ekstra.php'] = 'Pembina';
-        $menu['peserta_ekstra.php'] = 'Peserta';
+        $menu['ekstra.php'] = '🏆 Data Ekstra';
+        $menu['pembina_ekstra.php'] = '👨‍🏫 Pembina';
+        $menu['peserta_ekstra.php'] = '🧑‍🎓 Peserta';
     }
-    $menu['ekstra_input.php'] = 'Input Jurnal';
-    $menu['ekstra_riwayat.php'] = 'Riwayat Saya';
+    $menu['ekstra_input.php'] = '📝 Input Jurnal';
+    $menu['ekstra_riwayat.php'] = '📚 Riwayat Saya';
     if ($admin) {
-        $menu['ekstra_semua_riwayat.php'] = 'Semua Riwayat';
+        $menu['ekstra_semua_riwayat.php'] = '🗂️ Semua Riwayat';
     }
-    $menu['export_jurnal_ekstra.php'] = 'Ekspor';
-    $html = '<div class="mb-3" style="display:flex;gap:6px;flex-wrap:wrap;">';
+    $menu['export_jurnal_ekstra.php'] = '📥 Ekspor';
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
+        . 'background:linear-gradient(135deg,#14532d,#166534);border-radius:14px;'
+        . 'box-shadow:0 2px 8px rgba(0,0,0,.18);">';
     foreach ($menu as $file => $label) {
-        $kelas = $file === $aktif ? 'btn btn-primary btn-sm' : 'btn btn-outline-primary btn-sm';
+        $gaya = $file === $aktif
+            ? 'background:#facc15;color:#14532d;font-weight:700;'
+            : 'background:rgba(255,255,255,.14);color:#ffffff;';
         $html .= html_writer::link(
-            new moodle_url('/local/jurnalmengajar/' . $file), $label, ['class' => $kelas]);
+            new moodle_url('/local/jurnalmengajar/' . $file), $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;text-decoration:none;'
+                . 'font-size:14px;line-height:1.2;white-space:nowrap;']);
     }
     return $html . '</div>';
 }

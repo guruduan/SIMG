@@ -28,6 +28,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
 
     $ekstraid = required_param('ekstraid', PARAM_INT);
+    if (optional_param('action', '', PARAM_ALPHA) === 'lihat') {
+        $tetap = optional_param_array('peserta', [], PARAM_INT);
+        $sebelum = $DB->count_records('local_jm_ekstra_peserta', ['ekstraid' => $ekstraid]);
+        if ($tetap) {
+            list($insql, $inparams) = $DB->get_in_or_equal($tetap, SQL_PARAMS_QM, 'param', false);
+            $DB->delete_records_select('local_jm_ekstra_peserta',
+                "ekstraid = ? AND userid $insql", array_merge([$ekstraid], $inparams));
+        } else {
+            $DB->delete_records('local_jm_ekstra_peserta', ['ekstraid' => $ekstraid]);
+        }
+        redirect(
+            new moodle_url('/local/jurnalmengajar/peserta_ekstra.php',
+                ['ekstraid' => $ekstraid, 'lihat' => 1]),
+            'Peserta tersimpan: ' . count($tetap) . ' dari ' . $sebelum
+                . '. Jurnal dan absensi lama tidak dihapus.',
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
+    }
+    if (optional_param('action', '', PARAM_ALPHA) === 'kosongkan') {
+        $jumlah = $DB->count_records('local_jm_ekstra_peserta', ['ekstraid' => $ekstraid]);
+        $DB->delete_records('local_jm_ekstra_peserta', ['ekstraid' => $ekstraid]);
+        redirect(
+            new moodle_url('/local/jurnalmengajar/peserta_ekstra.php', ['ekstraid' => $ekstraid]),
+            $jumlah . ' peserta dikosongkan. Jurnal dan absensi lama tidak dihapus.',
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
+    }
     $cohortid = required_param('cohortid', PARAM_INT);
     $peserta  = optional_param_array('peserta', [], PARAM_INT);
 
@@ -68,7 +97,9 @@ echo ekstra_nav('peserta_ekstra.php');
 // AMBIL DATA
 // =======================
 $ekstra_list = $DB->get_records('local_jm_ekstra');
-$cohort_list = $DB->get_records('cohort');
+$cohort_list = array_filter($DB->get_records('cohort'), function($c) {
+    return preg_match('/^(X|XI|XII)[\s\-]/', trim($c->name));
+});
 
 // Ambil siswa dari cohort
 $siswa_list = [];
@@ -110,6 +141,14 @@ foreach ($ekstra_list as $e) {
     echo '<option value="'.$e->id.'" '.$sel.'>'.format_string($e->namaekstra).'</option>';
 }
 echo '</select>';
+if ($selected_ekstra) {
+    $jumlahpeserta = $DB->count_records('local_jm_ekstra_peserta', ['ekstraid' => $selected_ekstra]);
+    echo '<div class="mt-2"><a class="btn btn-outline-primary btn-sm" href="peserta_ekstra.php?ekstraid='
+        . $selected_ekstra . '&lihat=1">Lihat Semua Peserta (' . $jumlahpeserta . ')</a> '
+        . '<button type="submit" name="action" value="kosongkan" class="btn btn-outline-danger btn-sm" '
+        . 'onclick="return confirm(\'Kosongkan ' . $jumlahpeserta . ' peserta ekstra ini dari semua kelas? '
+        . 'Jurnal dan absensi lama tidak dihapus.\')">Kosongkan Semua Peserta (' . $jumlahpeserta . ')</button></div>';
+}
 
 // COHORT
 echo '<h3>Pilih Kelas</h3>';
@@ -123,14 +162,43 @@ foreach ($cohort_list as $c) {
 echo '</select>';
 
 // =======================
-// TAMPILKAN SISWA
+// LIHAT SEMUA PESERTA
 // =======================
-if ($selected_cohort && $selected_ekstra) {
+if ($selected_ekstra && optional_param('lihat', 0, PARAM_INT)) {
+    $semua = $DB->get_records_sql(
+        "SELECT p.id, p.userid, p.cohortid, u.lastname, c.name AS cohortname
+           FROM {local_jm_ekstra_peserta} p
+           JOIN {user} u ON u.id = p.userid
+      LEFT JOIN {cohort} c ON c.id = p.cohortid
+          WHERE p.ekstraid = ?
+       ORDER BY c.name, u.lastname", [$selected_ekstra]);
+    echo '<h3>Semua Peserta (' . count($semua) . ')</h3>';
+    echo '<p>Hilangkan centang untuk mengeluarkan peserta, lalu Simpan. '
+        . 'Menambah peserta baru lewat pilihan kelas di atas.</p>';
+    echo '<input type="search" id="cariPeserta" class="form-control mb-2" placeholder="Cari nama murid..." autocomplete="off">';
+    $kelas = null;
+    foreach ($semua as $r) {
+        if ($r->cohortname !== $kelas) {
+            if ($kelas !== null) { echo '</div>'; }
+            $kelas = $r->cohortname;
+            echo '<h4>' . format_string($kelas ?: 'Tanpa kelas') . '</h4><div>';
+        }
+        echo '<div class="sel-peserta" data-nama="' . format_string($r->lastname) . '">'
+            . '<label style="cursor:pointer;"><input type="checkbox" class="cb-peserta" checked '
+            . 'data-nama="' . format_string($r->lastname) . '" name="peserta[]" value="' . $r->userid . '"> '
+            . format_string($r->lastname) . '</label></div>';
+    }
+    if ($kelas !== null) { echo '</div>'; }
+    echo '<br><button type="submit" name="action" value="lihat" class="btn btn-primary">'
+        . 'Simpan Peserta (<span id="jumlahTerpilih">0</span> terpilih)</button>';
+    echo '<div id="previewPeserta" style="display:none;"></div>';
+} else if ($selected_cohort && $selected_ekstra) {
 
 echo '<h4>Peserta Terpilih:</h4>';
 echo '<div id="previewPeserta" style="padding:10px; border:1px solid #ccc;"></div>';
 
     echo '<h3>Daftar Siswa ('.count($siswa_list).')</h3>';
+    echo '<input type="search" id="cariPeserta" class="form-control mb-2" placeholder="Cari nama murid..." autocomplete="off">';
 
     echo '<button type="button" onclick="checkAll(true)">Pilih Semua</button> ';
     echo '<button type="button" onclick="checkAll(false)">Hapus Semua</button>';
@@ -144,9 +212,9 @@ echo '<div id="previewPeserta" style="padding:10px; border:1px solid #ccc;"></di
 
         $checked = in_array($s->id, $peserta_terpilih) ? 'checked' : '';
 
-        echo '<td style="padding:5px 25px;">';
-        echo '<input type="checkbox" class="cb-peserta" data-nama="'.format_string($s->lastname).'" name="peserta[]" value="'.$s->id.'" '.$checked.'> ';
-        echo format_string($s->lastname);
+        echo '<td class="sel-peserta" data-nama="'.format_string($s->lastname).'" style="padding:5px 25px;">';
+        echo '<label style="cursor:pointer;"><input type="checkbox" class="cb-peserta" data-nama="'.format_string($s->lastname).'" name="peserta[]" value="'.$s->id.'" '.$checked.'> ';
+        echo format_string($s->lastname).'</label>';
         echo '</td>';
 
         if ($i % 3 == 2) echo '</tr>';
@@ -156,7 +224,7 @@ echo '<div id="previewPeserta" style="padding:10px; border:1px solid #ccc;"></di
 
     echo '</table>';
 
-    echo '<br><button type="submit">Simpan Peserta</button>';
+    echo '<br><button type="submit" class="btn btn-primary">Simpan Peserta (<span id="jumlahTerpilih">0</span> terpilih)</button>';
 } else {
     echo '<p style="color:red">Silakan pilih ekstrakurikuler dan cohort terlebih dahulu.</p>';
 }
@@ -177,6 +245,7 @@ function updatePreview(){
         list.push(cb.dataset.nama);
     });
 
+    document.getElementById("jumlahTerpilih").textContent = list.length;
     let box = document.getElementById("previewPeserta");
 
     if (list.length === 0) {
@@ -189,6 +258,13 @@ function updatePreview(){
 // trigger saat klik
 document.querySelectorAll(".cb-peserta").forEach(cb => {
     cb.addEventListener("change", updatePreview);
+});
+
+document.getElementById("cariPeserta").addEventListener("input", function(){
+    let kata = this.value.toLowerCase();
+    document.querySelectorAll(".sel-peserta").forEach(td => {
+        td.style.visibility = td.dataset.nama.toLowerCase().includes(kata) ? "" : "hidden";
+    });
 });
 
 // jalankan saat load

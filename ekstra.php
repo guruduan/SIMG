@@ -53,12 +53,6 @@ if (isset($_POST['namaekstra'])) {
 echo $OUTPUT->header();
 echo ekstra_nav('ekstra.php');
 
-echo html_writer::link(
-    new moodle_url('/local/jurnalmengajar/pembina_ekstra.php'),
-    'Kelola Pembina Ekstra',
-    ['class' => 'btn btn-primary', 'style' => 'margin-bottom:10px; display:inline-block;']
-);
-
 // =======================
 // FORM INPUT / EDIT
 // =======================

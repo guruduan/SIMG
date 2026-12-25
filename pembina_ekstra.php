@@ -52,12 +52,6 @@ echo '<a href="'.$CFG->wwwroot.'/local/jurnalmengajar/pembina_ekstra_view.php"
         Lihat Data Pembina Ekstrakurikuler
       </a>';
 
-// tombol peserta ekstra
-echo '<a href="'.$CFG->wwwroot.'/local/jurnalmengajar/peserta_ekstra.php"
-        style="padding:8px 12px; background:#007bff; color:white; text-decoration:none; border-radius:5px;">
-        Kelola Peserta Ekstrakurikuler
-      </a>';
-
 echo '</div>';
 // =======================
 // AMBIL DATA EKSTRA
