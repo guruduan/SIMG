@@ -184,6 +184,7 @@ $judul_halaman = [
     'get_students_dropdown.php' => 'Ambil Data Murid (Dropdown)',
     'get_students_pembinaan.php' => 'Ambil Data Murid (Pembinaan)',
     'guru_bk.php' => 'Mapping Guru BK',
+    'mapping_guru_bk.php' => 'Mapping Guru BK',
     'guru_takhadir.php' => 'Guru Tidak Hadir',
     'guru_takhadir_add.php' => 'Tambah Guru Tidak Hadir',
     'guru_takhadir_delete.php' => 'Hapus Guru Tidak Hadir',
