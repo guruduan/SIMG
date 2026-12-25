@@ -96,6 +96,7 @@ if ($kelas) {
 
 // === TAMPILAN HALAMAN (HEADER & FILTER) ===
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('rekap_kelas_perminggu.php');
 
 // Header Halaman & Tombol Kembali
 echo html_writer::start_div('d-flex justify-content-between align-items-center mb-4 flex-wrap');

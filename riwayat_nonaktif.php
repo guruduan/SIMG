@@ -18,6 +18,7 @@ $PAGE->set_title('Riwayat Murid Nonaktif');
 $PAGE->set_heading('Riwayat Murid Nonaktif');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_presensi_nav('riwayat_nonaktif.php');
 echo $OUTPUT->heading('📚 Riwayat Murid Nonaktif');
 
 /*

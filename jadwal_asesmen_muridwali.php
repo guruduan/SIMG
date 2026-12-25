@@ -746,6 +746,7 @@ if ($action === 'pdf') {
 
 // ===== TAMPILAN HTML =====
 echo $OUTPUT->header();
+echo jurnalmengajar_guruwali_nav('jadwal_asesmen_muridwali.php');
 echo html_writer::tag('h3', 'Jadwal Asesmen Murid Binaan');
 echo html_writer::tag('p', 'Jadwal sesi tiap murid binaan untuk satu hari asesmen. Pilih guru wali dan hari, lalu salin jadwalnya untuk dikirim ke grup WA atau ekspor ke PDF atau gambar (file PNG).');
 

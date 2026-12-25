@@ -1398,3 +1398,129 @@ function jurnalmengajar_walikelas_nav(string $aktif = ''): string {
     }
     return $html . '</div>';
 }
+
+function jurnalmengajar_piket_nav(string $aktif = ''): string {
+    $menu = [
+        'izin_murid.php' => '📝 Isi Surat Izin',
+        'rekap_surat_izin.php' => '📋 Rekap Surat Izin',
+        'cetak_surat_izin_form.php' => '🖨️ Cetak Banyak Surat',
+        'izin_id.php' => '🆔 Lihat ID Surat Izin',
+    ];
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
+        . 'background:linear-gradient(135deg,#1b5e20,#2e7d32);border-radius:14px;'
+        . 'box-shadow:0 2px 8px rgba(0,0,0,.18);">';
+    foreach ($menu as $file => $label) {
+        $gaya = $file === $aktif
+            ? 'background:#facc15;color:#1b5e20;font-weight:700;'
+            : 'background:rgba(255,255,255,.14);color:#ffffff;';
+        $html .= html_writer::link(
+            new moodle_url('/local/jurnalmengajar/' . $file), $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;text-decoration:none;'
+                . 'font-size:14px;line-height:1.2;white-space:nowrap;']);
+    }
+    return $html . '</div>';
+}
+
+function jurnalmengajar_penilaian_nav(string $aktif = ''): string {
+    $menu = [
+        'nilaiharian.php' => '📝 Isi Nilai Harian',
+        'rekapnilai.php' => '📋 Rekap Nilai Harian',
+        'jadwal_pengawas_view.php' => '🪖 Jadwal Pengawas',
+        'berita_acara.php' => '🔤 Isi Berita Acara',
+        'riwayat_berita_acara.php' => '📜 Riwayat Berita Acara',
+        'peserta_tidak_hadir_asesmen.php' => '👥 Tidak Hadir Asesmen',
+        'perkembangan_nilai.php' => '📈 Perkembangan Nilai Rapor',
+    ];
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
+        . 'background:linear-gradient(135deg,#bf360c,#eb7734);border-radius:14px;'
+        . 'box-shadow:0 2px 8px rgba(0,0,0,.18);">';
+    foreach ($menu as $file => $label) {
+        $gaya = $file === $aktif
+            ? 'background:#facc15;color:#bf360c;font-weight:700;'
+            : 'background:rgba(255,255,255,.16);color:#ffffff;';
+        $html .= html_writer::link(
+            new moodle_url('/local/jurnalmengajar/' . $file), $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;text-decoration:none;'
+                . 'font-size:14px;line-height:1.2;white-space:nowrap;']);
+    }
+    return $html . '</div>';
+}
+
+function jurnalmengajar_guruwali_nav(string $aktif = ''): string {
+    $menu = [
+        'jurnalguruwali.php' => '📝 Isi Jurnal Guru Wali',
+        'exportguruwali_form.php' => '📤 Ekspor Jurnal',
+        'guruwali_view.php' => '👨‍🎓 Murid Binaan',
+        'rekap_kehadiran_muridwali.php' => '👥 Rekap Kehadiran',
+        'rekap_tidakhadir_muridwali.php' => '🚫 Rekap Tidak Hadir',
+        'riwayat_terbaru_muridbinaan.php' => '🆕 Riwayat Terbaru',
+        'jadwal_asesmen_muridwali.php' => '🗓️ Jadwal Asesmen',
+    ];
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
+        . 'background:linear-gradient(135deg,#4a148c,#7b1fa2);border-radius:14px;'
+        . 'box-shadow:0 2px 8px rgba(0,0,0,.18);">';
+    foreach ($menu as $file => $label) {
+        $gaya = $file === $aktif
+            ? 'background:#facc15;color:#4a148c;font-weight:700;'
+            : 'background:rgba(255,255,255,.16);color:#ffffff;';
+        $html .= html_writer::link(
+            new moodle_url('/local/jurnalmengajar/' . $file), $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;text-decoration:none;'
+                . 'font-size:14px;line-height:1.2;white-space:nowrap;']);
+    }
+    return $html . '</div>';
+}
+
+function jurnalmengajar_presensi_nav(string $aktif = ''): string {
+    $menu = [
+        'daftar_tidak_hadir_hari_ini.php' => '🔴 Tidak Hadir Hari Ini',
+        'rekap_kehadiran.php' => '👣 Rekap Kehadiran',
+        'rekap_tidakhadir.php' => '👥 Rekap Tidak Hadir',
+        'riwayat_individu.php' => '🧑‍🧒 Riwayat Individu',
+        'riwayat_terbaru.php' => '🆕 Riwayat Terbaru',
+        'riwayat_nonaktif.php' => '👋 Riwayat Berhenti',
+    ];
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
+        . 'background:linear-gradient(135deg,#2e7d32,#43a047);border-radius:14px;'
+        . 'box-shadow:0 2px 8px rgba(0,0,0,.18);">';
+    foreach ($menu as $file => $label) {
+        $gaya = $file === $aktif
+            ? 'background:#facc15;color:#2e7d32;font-weight:700;'
+            : 'background:rgba(255,255,255,.16);color:#ffffff;';
+        $html .= html_writer::link(
+            new moodle_url('/local/jurnalmengajar/' . $file), $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;text-decoration:none;'
+                . 'font-size:14px;line-height:1.2;white-space:nowrap;']);
+    }
+    return $html . '</div>';
+}
+
+function jurnalmengajar_aktivitas_nav(string $aktif = ''): string {
+    $menu = [
+        'index.php' => '📝 Isi Jurnal',
+        'jadwal_view.php' => '📋 Jadwal Guru',
+        'riwayat_jurnal.php' => '📜 Riwayat Jurnal',
+        'export_form.php' => '📤 Ekspor Jurnal',
+        'today.php' => '🟢 Mengajar Hari Ini',
+        'jadwal_guru_hari.php' => '🗓️ Jadwal Saya Hari Ini',
+        'jam_pelajaran_view.php' => '⏱️ Alokasi Waktu',
+        'jadwal_kelas.php' => '🏫 Jadwal Perkelas',
+        'jadwal_perhari.php' => '📅 Jadwal Perhari',
+        'rekap_perminggu.php' => '👨‍🎓 Rekap Pekanan Guru',
+        'rekap_perbulan.php' => '📆 Rekap Bulanan Guru',
+        'rekap_kelas_perminggu.php' => '🏫 Rekap Pekanan Kelas',
+    ];
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
+        . 'background:linear-gradient(135deg,#01579b,#0288d1);border-radius:14px;'
+        . 'box-shadow:0 2px 8px rgba(0,0,0,.18);">';
+    foreach ($menu as $file => $label) {
+        $gaya = $file === $aktif
+            ? 'background:#facc15;color:#01579b;font-weight:700;'
+            : 'background:rgba(255,255,255,.16);color:#ffffff;';
+        $html .= html_writer::link(
+            new moodle_url('/local/jurnalmengajar/' . $file), $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;text-decoration:none;'
+                . 'font-size:14px;line-height:1.2;white-space:nowrap;']);
+    }
+    return $html . '</div>';
+}

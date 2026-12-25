@@ -68,6 +68,7 @@ if (!empty($all_userids)) {
 
 // Tampilkan header Moodle
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('rekap_perminggu.php');
 
 // --- ATAS: Header Informasi Sekolah & Tombol Kembali ---
 echo html_writer::start_div('d-flex justify-content-between align-items-center mb-4 flex-wrap');

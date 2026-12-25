@@ -29,6 +29,7 @@ $PAGE->set_heading(
 );
 
 echo $OUTPUT->header();
+echo jurnalmengajar_penilaian_nav('peserta_tidak_hadir_asesmen.php');
 
 /*
 =========================================

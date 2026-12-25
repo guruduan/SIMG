@@ -17,6 +17,7 @@ $PAGE->set_title('Jadwal Mengajar Hari Ini');
 $PAGE->set_heading('Jadwal Mengajar Hari Ini');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('jadwal_guru_hari.php');
 
 global $DB, $USER;
 

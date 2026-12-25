@@ -577,6 +577,7 @@ usort(
 ===================================================== */
 
 echo $OUTPUT->header();
+echo jurnalmengajar_presensi_nav('daftar_tidak_hadir_hari_ini.php');
 
 
 /* Tombol kembali */

@@ -25,6 +25,7 @@ $PAGE->set_heading('Riwayat Berita Acara');
 require_once(__DIR__ . '/lib.php');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_penilaian_nav('riwayat_berita_acara.php');
 
 echo $OUTPUT->heading(
     'Riwayat Berita Acara Asesmen'

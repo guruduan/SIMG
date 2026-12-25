@@ -16,6 +16,7 @@ $PAGE->set_title('Jadwal Per Hari');
 $PAGE->set_heading('Jadwal Mengajar Per Hari');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('jadwal_perhari.php');
 
 // Tambahkan CSS Inline khusus untuk fitur Freeze Column agar tabel tidak berantakan saat dicrop/scroll
 echo '<style>

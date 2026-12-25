@@ -35,6 +35,7 @@ $PAGE->set_title($judul);
 $PAGE->set_heading($judul);
 
 echo $OUTPUT->header();
+echo jurnalmengajar_guruwali_nav('rekap_tidakhadir_muridwali.php');
 echo $OUTPUT->heading($judul, 2);
 
 echo html_writer::div(

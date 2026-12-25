@@ -16,6 +16,7 @@ $PAGE->set_title('Data Murid Binaan Guru Wali');
 $PAGE->set_heading('Data Murid Binaan Guru Wali');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_guruwali_nav('guruwali_view.php');
 
 global $DB, $USER;
 

@@ -19,6 +19,7 @@ $PAGE->set_title('Riwayat Murid Terbaru');
 $PAGE->set_heading('Riwayat Murid Terbaru');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_presensi_nav('riwayat_terbaru.php');
 
 $page = optional_param('page', 0, PARAM_INT);
 

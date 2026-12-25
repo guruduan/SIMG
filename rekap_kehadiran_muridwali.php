@@ -17,6 +17,7 @@ $PAGE->set_title('Rekap Kehadiran Murid Binaan Guru Wali');
 $PAGE->set_heading('Rekap Kehadiran Murid Binaan Guru Wali');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_guruwali_nav('rekap_kehadiran_muridwali.php');
 
 /* ==========================
  * PARAMETER

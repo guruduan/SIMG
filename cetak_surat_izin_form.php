@@ -1,6 +1,7 @@
 <?php
 // /local/jurnalmengajar/cetak_surat_izin_form.php
 require_once('../../config.php');
+require_once(__DIR__ . '/lib.php');
 
 require_login();
 $context = context_system::instance();
@@ -33,6 +34,7 @@ if ($action === 'print' && confirm_sesskey()) {
 }
 
 echo $OUTPUT->header();
+echo jurnalmengajar_piket_nav('cetak_surat_izin_form.php');
 echo $OUTPUT->heading('Cetak Surat Izin sesuai ID', 2, 'mb-4');
 
 // Form dibungkus Card agar lebih terfokus dan rapi

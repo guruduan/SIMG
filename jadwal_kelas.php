@@ -16,6 +16,7 @@ $PAGE->set_title('Jadwal Per Kelas');
 $PAGE->set_heading('Jadwal Per Kelas');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('jadwal_kelas.php');
 
 global $USER; // Tambahkan global USER untuk mengambil ID login saat ini
 

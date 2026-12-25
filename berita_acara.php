@@ -199,6 +199,7 @@ $sesiaktual = optional_param('sesiaktual', 0, PARAM_INT);
 $ruang      = optional_param('ruang', '', PARAM_TEXT);
 
 echo $OUTPUT->header();
+echo jurnalmengajar_penilaian_nav('berita_acara.php');
 
 echo html_writer::tag(
     'h3',

@@ -244,6 +244,7 @@ if ($unduh === 'csv' && $murid) {
 }
 
 echo $OUTPUT->header();
+echo jurnalmengajar_penilaian_nav('perkembangan_nilai.php');
 echo $OUTPUT->heading($judul, 2);
 
 if (!$boleh) {

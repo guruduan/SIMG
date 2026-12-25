@@ -13,6 +13,7 @@ $PAGE->set_title('Ekspor Jurnal Guru Wali per Bulan');
 $PAGE->set_heading('Ekspor Jurnal Guru Wali per Bulan');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_guruwali_nav('exportguruwali_form.php');
 echo $OUTPUT->heading('Pilih bulan dan tahun yang mau diunduh');
 
 // ==========================

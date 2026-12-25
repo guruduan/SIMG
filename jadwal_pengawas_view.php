@@ -195,6 +195,7 @@ function tampil_pengawas($data, $userlogin) {
 }
 
 echo $OUTPUT->header();
+echo jurnalmengajar_penilaian_nav('jadwal_pengawas_view.php');
 
 ?>
 

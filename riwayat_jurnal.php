@@ -15,6 +15,7 @@ $PAGE->set_heading('Riwayat Jurnal Mengajar');
 require_once(__DIR__ . '/lib.php');
 jurnalmengajar_log_page_access();
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('riwayat_jurnal.php');
 
 // Menggunakan utilitas margin Bootstrap bawaan Moodle
 echo $OUTPUT->heading('Riwayat Jurnal Saya', 2, 'mb-4');

@@ -117,6 +117,7 @@ if (!empty($all_userids)) {
 // ===============================
 
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('rekap_perbulan.php');
 
 echo html_writer::start_div(
     'd-flex justify-content-between align-items-center mb-4 flex-wrap'

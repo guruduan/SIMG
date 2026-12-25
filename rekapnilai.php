@@ -271,6 +271,7 @@ if ($export === 'xlsx' && !empty($cohortid)) {
 
 // ====== Mulai output HTML ======
 echo $OUTPUT->header();
+echo jurnalmengajar_penilaian_nav('rekapnilai.php');
 // Tombol kembali
 echo html_writer::div(
     html_writer::link(

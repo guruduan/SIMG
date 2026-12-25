@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/lib.php');
 require_login();
 
 $context = context_system::instance();
@@ -11,6 +12,7 @@ $PAGE->set_title('Ekspor Jurnal per Bulan');
 $PAGE->set_heading('Ekspor Jurnal Mengajar per Bulan');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('export_form.php');
 echo $OUTPUT->heading('Pilih Bulan untuk Ekspor');
 
 $bulan = [

@@ -119,6 +119,7 @@ $results = $DB->get_records_sql($sql, $params);
 // TAMPILKAN HALAMAN
 // =====================
 echo $OUTPUT->header();
+echo jurnalmengajar_piket_nav('rekap_surat_izin.php');
 echo $OUTPUT->heading('Rekap Surat Izin Murid');
 
 // ================= FILTER FORM =================

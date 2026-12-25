@@ -633,6 +633,7 @@ if ($kelasid) {
 
 // ================= TAMPILAN MCOODLE =================
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('index.php');
 
 // CSS khusus halaman ini (tampilan saja, tidak menyentuh fungsi/form/JS)
 $jurnal_css = '

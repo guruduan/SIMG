@@ -192,6 +192,7 @@ if (($do_submit || $do_save) && confirm_sesskey()) {
 
 // ================= TAMPILAN MCOODLE =================
 echo $OUTPUT->header();
+echo jurnalmengajar_piket_nav('izin_murid.php');
 echo $OUTPUT->heading('Input Surat Izin Murid', 2, 'mb-4');
 
 // STEP 1: Pilih Kelas (Dibuat menyerupai mini dashboard card)

@@ -17,6 +17,7 @@ $PAGE->set_title('Jam Pelajaran');
 $PAGE->set_heading('Alokasi Waktu Jam Pelajaran');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('jam_pelajaran_view.php');
 
 // Judul Halaman Tematik dengan Ikon Penanda Waktu
 echo html_writer::start_div('d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom');

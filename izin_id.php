@@ -54,6 +54,7 @@ $riwayatsurat = $DB->get_records_sql($sql, $params);
 
 // ================= TAMPILAN =================
 echo $OUTPUT->header();
+echo jurnalmengajar_piket_nav('izin_id.php');
 echo $OUTPUT->heading('ID Surat Izin Murid');
 
 // Tombol kembali

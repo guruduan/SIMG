@@ -277,6 +277,7 @@ null,
 /* ======================= TAMPILAN PAGE ======================= */
 
 echo $OUTPUT->header();
+echo jurnalmengajar_guruwali_nav('jurnalguruwali.php');
 
 // CSS khusus halaman ini (tampilan saja, tidak menyentuh fungsi/form/JS)
 $jurnal_css = '

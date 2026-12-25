@@ -481,6 +481,7 @@ TAMPILKAN FORM
 */
 
 echo $OUTPUT->header();
+echo jurnalmengajar_penilaian_nav('nilaiharian.php');
 
 $mform->display();
 

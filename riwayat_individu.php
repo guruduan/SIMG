@@ -73,6 +73,7 @@ $PAGE->set_title('Riwayat Individu Murid');
 $PAGE->set_heading('Riwayat Individu Murid');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_presensi_nav('riwayat_individu.php');
 
 // Cek apakah ada murid yang sedang dipilih (untuk mengisi teks di kolom pencarian)
 $murid = null;

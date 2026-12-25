@@ -14,6 +14,7 @@ $PAGE->set_heading('Rekap Kehadiran Murid');
 $PAGE->requires->jquery();
 
 echo $OUTPUT->header();
+echo jurnalmengajar_presensi_nav('rekap_kehadiran.php');
 
 // --- Tombol Aksi Atas ---
 $tombol_kembali = html_writer::link(

@@ -14,6 +14,7 @@ $PAGE->set_title('Jurnal Hari Ini');
 $PAGE->set_heading('Jurnal Mengajar Hari Ini');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('today.php');
 
 // Judul Halaman dengan Ikon Modern
 echo html_writer::start_div('d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom');

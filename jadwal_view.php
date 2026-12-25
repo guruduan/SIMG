@@ -16,6 +16,7 @@ $PAGE->set_title('Jadwal Mengajar');
 $PAGE->set_heading('Jadwal Mengajar');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_aktivitas_nav('jadwal_view.php');
 
 global $USER;
 

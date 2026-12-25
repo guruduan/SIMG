@@ -211,6 +211,7 @@ $timeline = [];
 ===================================================== */
 
 echo $OUTPUT->header();
+echo jurnalmengajar_guruwali_nav('riwayat_terbaru_muridbinaan.php');
 
 echo html_writer::start_div(
     'card mb-3 shadow-sm'
