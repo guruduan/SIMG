@@ -17,7 +17,7 @@ $PAGE->set_context($context);
 $PAGE->set_url(
     '/local/jurnalmengajar/rekap_jurnal_walikelas.php'
 );
-$PAGE->set_pagelayout('standard');
+$PAGE->set_pagelayout('base');
 $PAGE->set_title('Rekap Jurnal Wali Kelas');
 $PAGE->set_heading('Rekap Jurnal Wali Kelas');
 
@@ -83,6 +83,7 @@ $data = $DB->get_records_sql(
 );
 
 echo $OUTPUT->header();
+echo jurnalmengajar_walikelas_nav('rekap_jurnal_walikelas.php');
 echo '<h3>Rekap Jurnal Wali Kelas</h3>';
 
 echo '<div class="alert alert-info">';

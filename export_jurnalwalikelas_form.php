@@ -27,6 +27,7 @@ $kelasid = jurnalmengajar_get_kelas_wali(
 );
 
 echo $OUTPUT->header();
+echo jurnalmengajar_walikelas_nav('export_jurnalwalikelas_form.php');
 
 if (!$kelasid) {
 

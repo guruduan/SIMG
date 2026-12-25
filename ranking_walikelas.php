@@ -69,6 +69,7 @@ $PAGE->set_title($judul);
 $PAGE->set_heading($judul);
 
 echo $OUTPUT->header();
+echo jurnalmengajar_walikelas_nav('ranking_walikelas.php');
 echo html_writer::tag('h3', $judul);
 if ($waktuunggah) {
     echo html_writer::tag('p', 'Data leger terakhir diunggah: '

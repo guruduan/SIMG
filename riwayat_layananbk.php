@@ -13,6 +13,7 @@ $PAGE->set_title('Riwayat Layanan BK');
 $PAGE->set_heading('Riwayat Layanan BK');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_bk_nav('riwayat_layananbk.php');
 echo $OUTPUT->heading('Riwayat Layanan BK');
 
 // ================= DATA =================

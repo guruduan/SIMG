@@ -13,7 +13,7 @@ require_capability('local/jurnalmengajar:view', $context);
 
 $PAGE->set_context($context);
 $PAGE->set_url('/local/jurnalmengajar/jurnal_walikelas.php');
-$PAGE->set_pagelayout('standard');
+$PAGE->set_pagelayout('base');
 $PAGE->set_title('Jurnal Wali Kelas');
 $PAGE->set_heading('Jurnal Wali Kelas');
 
@@ -142,6 +142,7 @@ if (
 }
 
 echo $OUTPUT->header();
+echo jurnalmengajar_walikelas_nav('jurnal_walikelas.php');
 ?>
 
 <div class="alert alert-info">

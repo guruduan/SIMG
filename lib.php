@@ -1347,3 +1347,54 @@ function jurnalmengajar_validasi_jurnal($data): void {
         }
     }
 }
+
+function jurnalmengajar_bk_nav(string $aktif = ''): string {
+    $context = context_system::instance();
+    $menu = [
+        'layananbk.php' => '📝 Isi Layanan BK',
+        'pembinaan.php' => '🎯 Isi Pembinaan',
+        'riwayat_pembinaan.php' => '📜 Riwayat Pembinaan',
+    ];
+    if (has_capability('moodle/site:config', $context)) {
+        $menu['riwayat_layananbk.php'] = '🗂️ Riwayat Layanan BK';
+    }
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
+        . 'background:linear-gradient(135deg,#0d47a1,#1976d2);border-radius:14px;'
+        . 'box-shadow:0 2px 8px rgba(0,0,0,.18);">';
+    foreach ($menu as $file => $label) {
+        $gaya = $file === $aktif
+            ? 'background:#facc15;color:#0d47a1;font-weight:700;'
+            : 'background:rgba(255,255,255,.14);color:#ffffff;';
+        $html .= html_writer::link(
+            new moodle_url('/local/jurnalmengajar/' . $file), $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;text-decoration:none;'
+                . 'font-size:14px;line-height:1.2;white-space:nowrap;']);
+    }
+    return $html . '</div>';
+}
+
+function jurnalmengajar_walikelas_nav(string $aktif = ''): string {
+    $menu = [
+        'wali_kelas.php' => '🪖 Daftar Kelas',
+        'jurnal_walikelas.php' => '📝 Isi Jurnal',
+        'rekap_jurnal_walikelas.php' => '📋 Rekap Jurnal',
+        'export_jurnalwalikelas_form.php' => '📥 Ekspor Jurnal',
+        'absensi_harian.php' => '🗓️ Absensi Harian',
+        'absensi_bulanan.php' => '📅 Absensi Bulanan',
+        'catatan_walikelas.php' => '✍️ Catatan Rapor',
+        'ranking_walikelas.php' => '🏆 Ranking Kelas',
+    ];
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
+        . 'background:linear-gradient(135deg,#0a1347,#1a237e);border-radius:14px;'
+        . 'box-shadow:0 2px 8px rgba(0,0,0,.18);">';
+    foreach ($menu as $file => $label) {
+        $gaya = $file === $aktif
+            ? 'background:#facc15;color:#0a1347;font-weight:700;'
+            : 'background:rgba(255,255,255,.14);color:#ffffff;';
+        $html .= html_writer::link(
+            new moodle_url('/local/jurnalmengajar/' . $file), $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;text-decoration:none;'
+                . 'font-size:14px;line-height:1.2;white-space:nowrap;']);
+    }
+    return $html . '</div>';
+}

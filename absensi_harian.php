@@ -308,6 +308,7 @@ function absensi_harian_build_data($jurnals) {
  * ========================================================= */
 
 echo $OUTPUT->header();
+echo jurnalmengajar_walikelas_nav('absensi_harian.php');
 
 ?>
 

@@ -130,6 +130,7 @@ jm_kirim_template_auto(
 
 // ================= TAMPILAN =================
 echo $OUTPUT->header();
+echo jurnalmengajar_bk_nav('pembinaan.php');
 
 // Menampilkan form input laporan
 $mform->display();

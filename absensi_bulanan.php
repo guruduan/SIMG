@@ -12,7 +12,7 @@ global $DB, $PAGE, $OUTPUT, $USER;
 
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/jurnalmengajar/absensi_bulanan.php'));
-$PAGE->set_pagelayout('standard');
+$PAGE->set_pagelayout('base');
 $PAGE->set_title('Daftar Hadir Siswa');
 $PAGE->set_heading('Daftar Hadir Siswa');
 $PAGE->requires->jquery();
@@ -188,6 +188,7 @@ function absensi_bulanan_nama_hari($timestamp) {
 // ======================================================
 
 echo $OUTPUT->header();
+echo jurnalmengajar_walikelas_nav('absensi_bulanan.php');
 
 
 // ======================================================

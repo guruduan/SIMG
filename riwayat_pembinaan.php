@@ -16,6 +16,7 @@ $PAGE->set_title('Riwayat Pembinaan');
 $PAGE->set_heading('Riwayat Pembinaan Murid');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_bk_nav('riwayat_pembinaan.php');
 //echo $OUTPUT->heading('Riwayat Pembinaan Murid');
 
 // ================= FILTER =================

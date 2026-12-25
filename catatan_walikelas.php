@@ -798,6 +798,7 @@ $PAGE->set_title($judul);
 $PAGE->set_heading($judul);
 
 echo $OUTPUT->header();
+echo jurnalmengajar_walikelas_nav('catatan_walikelas.php');
 echo $OUTPUT->heading($judul, 2);
 
 if ($pesan) {

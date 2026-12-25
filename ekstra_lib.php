@@ -97,6 +97,8 @@ function ekstra_nav(string $aktif = ''): string {
     if ($admin) {
         $menu['ekstra_semua_riwayat.php'] = '🗂️ Semua Riwayat';
     }
+    $menu['pembina_ekstra_view.php'] = '🧑‍🏫 Daftar Pembina';
+    $menu['peserta_ekstra_view.php'] = '👥 Daftar Peserta';
     $menu['export_jurnal_ekstra.php'] = '📥 Ekspor';
     $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
         . 'background:linear-gradient(135deg,#14532d,#166534);border-radius:14px;'

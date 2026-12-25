@@ -140,6 +140,7 @@ jm_kirim_template_auto(
 
 // ================= TAMPILAN =================
 echo $OUTPUT->header();
+echo jurnalmengajar_bk_nav('layananbk.php');
 
 // Menampilkan form input (Moodle QuickForm)
 $mform->display();

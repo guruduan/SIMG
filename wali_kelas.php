@@ -17,6 +17,7 @@ $PAGE->set_title('Daftar Wali Kelas');
 $PAGE->set_heading('Daftar Wali Kelas');
 
 echo $OUTPUT->header();
+echo jurnalmengajar_walikelas_nav('wali_kelas.php');
 
 // ======================================================
 // Ambil Mapping Wali Kelas
