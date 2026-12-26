@@ -2913,7 +2913,7 @@ setInterval(updateCountdownKBM, 1000);
 
     const DAFTAR = <?= json_encode($sholat_untuk_js); ?>;
     const SEBELUM_MENIT = <?= (int) $pengingat_sholat_menit; ?>;
-    const VERSI = '20261109-7';
+    const VERSI = '20261226-1';
     // Patokan waktu = JAM SERVER (bukan jam TV!). Jam TV bisa
     // meleset/salah zona waktu — itu sebabnya pengingat pernah
     // bunyi hampir 1 jam terlambat pada 2026-11-11, dan lagi
