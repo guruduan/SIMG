@@ -2740,7 +2740,7 @@ setInterval(updateCountdownKBM, 1000);
     const SESI_AKTIF = <?= (int)$sesiaktif; ?>;
     const IS_GELOMBANG = <?= !empty($is_gelombang) ? 'true' : 'false'; ?>;
     const TANGGAL   = <?= json_encode($tanggalhariini); ?>;
-    const VERSI_SUARA = '20261109-7'; // naikkan angka ini setiap mengganti file MP3, agar cache browser TV kalah
+    const VERSI_SUARA = '20261226-1'; // naikkan angka ini setiap mengganti file MP3, agar cache browser TV kalah
     // Mode ASESMEN (perbaikan 29 Nov 2026): bunyikan sesi/gelombang
     // yang sedang berjalan (suara/sesi-N.mp3 atau
     // suara/gelombang-N.mp3); mode KBM seperti dulu (jam-N.mp3).
