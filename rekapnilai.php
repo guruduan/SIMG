@@ -21,7 +21,9 @@ $PAGE->set_heading('Rekap Nilai Harian');
 $config = get_config('local_jurnalmengajar');
 $tahunajaran = $config->tahun_ajaran ?? '-';
 $namasekolah = $config->nama_sekolah ?? '-';
-$tanggalawal = get_config('local_jurnalmengajar', 'tanggalawalminggu');
+list($periodedari, $periodesampai, $labelsemester, $pilihansemester) = jurnalmengajar_periode_semester();
+$tanggalawal = date('Y-m-d', $periodedari);
+$tanggalakhir = date('Y-m-d', $periodesampai);
 
 global $DB, $USER, $OUTPUT;
 
@@ -37,11 +39,13 @@ $myMapels = $DB->get_fieldset_sql("
       FROM {local_jm_nilaiharian}
      WHERE userid = :uid
        AND tanggal >= :tanggalawal
+       AND tanggal <= :tanggalakhir
        AND mapel <> ''
   ORDER BY mapel ASC
 ", [
     'uid' => $USER->id,
-    'tanggalawal' => $tanggalawal
+    'tanggalawal' => $tanggalawal,
+    'tanggalakhir' => $tanggalakhir
 ]);
 foreach ($myMapels as $m) {
     $m = trim($m);
@@ -64,10 +68,12 @@ $mycohortids = $DB->get_fieldset_sql("
      WHERE userid = :uid
        AND cohortid > 0
        AND tanggal >= :tanggalawal
+       AND tanggal <= :tanggalakhir
   ORDER BY cohortid ASC
 ", [
     'uid' => $USER->id,
-    'tanggalawal' => $tanggalawal
+    'tanggalawal' => $tanggalawal,
+    'tanggalakhir' => $tanggalakhir
 ]);
 
 if (!empty($mycohortids)) {
@@ -111,12 +117,14 @@ if (!empty($cohortid)) {
     // Ambil entri nilai (milik user ini), filter mapel jika dipilih
 $where = "cohortid = :cohortid
           AND userid = :uid
-          AND tanggal >= :tanggalawal";
+          AND tanggal >= :tanggalawal
+          AND tanggal <= :tanggalakhir";
 
 $params = [
     'cohortid'    => $cohortid,
     'uid'         => $USER->id,
-    'tanggalawal' => $tanggalawal
+    'tanggalawal' => $tanggalawal,
+    'tanggalakhir' => $tanggalakhir
 ];
     if (!empty($mapel)) {
         $where .= " AND mapel = :mapel";
@@ -272,6 +280,7 @@ if ($export === 'xlsx' && !empty($cohortid)) {
 // ====== Mulai output HTML ======
 echo $OUTPUT->header();
 echo jurnalmengajar_penilaian_nav('rekapnilai.php');
+echo jurnalmengajar_tombol_semester($pilihansemester);
 // Tombol kembali
 echo html_writer::div(
     html_writer::link(
@@ -287,6 +296,7 @@ echo html_writer::div(
 // Form filter (GET)
 $url = new moodle_url('/local/jurnalmengajar/rekapnilai.php');
 echo html_writer::start_tag('form', ['method' => 'get', 'action' => $url, 'class' => 'mform']);
+echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'semester', 'value' => $pilihansemester]);
 echo html_writer::start_div('filters', ['style' => 'display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;']);
 
 // Mapel (tampil hanya jika user ini pernah input)

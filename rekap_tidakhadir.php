@@ -22,9 +22,7 @@ if (empty($tanggalawal)) {
     exit;
 }
 
-$dari = strtotime($tanggalawal . ' 00:00:00');
-// PERBAIKAN: Menyamakan batas waktu akhir dengan rekap_kehadiran.php (hingga ujung hari)
-$sampai = strtotime(date('Y-m-d') . ' 23:59:59');
+list($dari, $sampai, $labelsemester, $pilihansemester) = jurnalmengajar_periode_semester();
 $judul = 'Rekap Murid Tidak Hadir s.d. ' . tanggal_indo($sampai, 'tanggal');
 
 $PAGE->set_title($judul);
@@ -33,9 +31,10 @@ $PAGE->set_heading($judul);
 echo $OUTPUT->header();
 echo jurnalmengajar_presensi_nav('rekap_tidakhadir.php');
 echo $OUTPUT->heading($judul, 2);
+echo jurnalmengajar_tombol_semester($pilihansemester);
 
 echo html_writer::div(
-    '<strong>Periode :</strong><br>' .
+    '<strong>Periode (' . $labelsemester . ') :</strong><br>' .
     tanggal_indo($dari, 'tanggal') .
     ' s.d. ' .
     tanggal_indo($sampai, 'tanggal'),

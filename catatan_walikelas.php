@@ -50,6 +50,14 @@ if (is_string($tahunajaran_config) && preg_match('/^\d{4}\/\d{4}$/', $tahunajara
     $tahunajaran = $tahun_mulai . '/' . ($tahun_mulai + 1);
 }
 $semester = ((int)date('n') >= 7) ? 'Ganjil' : 'Genap';
+// Pilihan semester dari tombol (default berjalan). Bila Ganjil/Genap dipilih,
+// catatan yang ditampilkan/disimpan adalah catatan semester itu.
+list($dari, $sampai, $labelsemester, $pilihansemester) = jurnalmengajar_periode_semester();
+if ($pilihansemester === 'ganjil') {
+    $semester = 'Ganjil';
+} else if ($pilihansemester === 'genap') {
+    $semester = 'Genap';
+}
 
 // ---------- Pilihan kelas ----------
 $semua_kelas = [];
@@ -97,9 +105,7 @@ if ($userids) {
 }
 
 // ---------- Kehadiran per murid (logika rekap_tidakhadir.php) ----------
-$tanggalawal = get_config('local_jurnalmengajar', 'tanggalawalminggu');
-$dari = $tanggalawal ? strtotime($tanggalawal . ' 00:00:00') : strtotime(date('Y-07-01') . ' 00:00:00');
-$sampai = strtotime(date('Y-m-d') . ' 23:59:59');
+// Rentang $dari/$sampai dari pilihan semester di atas.
 
 $kehadiran = [];
 foreach ($murid as $uid => $u) {
@@ -800,6 +806,7 @@ $PAGE->set_heading($judul);
 echo $OUTPUT->header();
 echo jurnalmengajar_walikelas_nav('catatan_walikelas.php');
 echo $OUTPUT->heading($judul, 2);
+echo jurnalmengajar_tombol_semester($pilihansemester);
 
 if ($pesan) {
     echo $OUTPUT->notification($pesan, $tabelada ? 'notifysuccess' : 'notifyproblem');
@@ -838,6 +845,7 @@ echo html_writer::start_tag('form', ['method' => 'post', 'enctype' => 'multipart
 echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
 echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'cohortid', 'value' => $cohortid]);
 echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'action', 'value' => 'uploadleger']);
+echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'semester', 'value' => $pilihansemester]);
 echo html_writer::tag('strong', '📤 Leger ' . $namakelas);
 echo html_writer::empty_tag('input', ['type' => 'file', 'name' => 'leger',
     'accept' => '.xlsx,.xls,.csv', 'class' => 'form-control w-auto']);
@@ -873,6 +881,7 @@ $tombolreset = html_writer::tag('button', '↻ Draf ulang semua murid', [
 
 echo html_writer::start_tag('form', ['method' => 'post']);
 echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
+echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'semester', 'value' => $pilihansemester]);
 echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'cohortid', 'value' => $cohortid]);
 echo html_writer::div(
     html_writer::tag('button', '💾 Simpan Catatan', ['type' => 'submit', 'class' => 'btn btn-success'])

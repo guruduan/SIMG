@@ -1524,3 +1524,122 @@ function jurnalmengajar_aktivitas_nav(string $aktif = ''): string {
     }
     return $html . '</div>';
 }
+
+/**
+ * Periode semester untuk halaman rekap.
+ *
+ * Pilihan dari parameter ?semester= : berjalan (default, mengikuti
+ * setting tanggalawalminggu s.d. hari ini), ganjil (1 Jul s.d. 31 Des
+ * tahun pertama tahun_ajaran), genap (1 Jan s.d. 30 Jun tahun kedua,
+ * tidak melewati hari ini). Nilai tak dikenal dianggap berjalan.
+ *
+ * @return array [dari_timestamp, sampai_timestamp, label, semester]
+ */
+function jurnalmengajar_periode_semester(): array {
+    $semester = optional_param('semester', 'berjalan', PARAM_ALPHA);
+    if (!in_array($semester, ['berjalan', 'ganjil', 'genap'], true)) {
+        $semester = 'berjalan';
+    }
+    $hariini = strtotime(date('Y-m-d') . ' 23:59:59');
+
+    if ($semester === 'berjalan') {
+        $tanggalawal = get_config('local_jurnalmengajar', 'tanggalawalminggu');
+        $dari = $tanggalawal ? strtotime($tanggalawal . ' 00:00:00')
+            : strtotime(date('Y-m-d') . ' 00:00:00');
+        return [$dari, $hariini, 'Semester Berjalan', $semester];
+    }
+
+    $tahunajaran = (string)get_config('local_jurnalmengajar', 'tahun_ajaran');
+    if (preg_match('/^(\d{4})\/(\d{4})$/', trim($tahunajaran), $m)) {
+        $tahun1 = (int)$m[1];
+        $tahun2 = (int)$m[2];
+    } else {
+        $tahun1 = ((int)date('n') >= 7) ? (int)date('Y') : (int)date('Y') - 1;
+        $tahun2 = $tahun1 + 1;
+        $tahunajaran = $tahun1 . '/' . $tahun2;
+    }
+
+    if ($semester === 'ganjil') {
+        $dari = strtotime($tahun1 . '-07-01 00:00:00');
+        if ($hariini < $dari) {
+            // Semester belum mulai: kembali ke berjalan.
+            $tanggalawal = get_config('local_jurnalmengajar', 'tanggalawalminggu');
+            return [$tanggalawal ? strtotime($tanggalawal . ' 00:00:00') : $hariini,
+                $hariini, 'Semester Berjalan', 'berjalan'];
+        }
+        return [$dari, strtotime($tahun1 . '-12-31 23:59:59'),
+            'Semester Ganjil ' . $tahunajaran, $semester];
+    }
+    $dari = strtotime($tahun2 . '-01-01 00:00:00');
+    if ($hariini < $dari) {
+        // Semester genap belum mulai: kembali ke berjalan.
+        $tanggalawal = get_config('local_jurnalmengajar', 'tanggalawalminggu');
+        return [$tanggalawal ? strtotime($tanggalawal . ' 00:00:00') : $hariini,
+            $hariini, 'Semester Berjalan', 'berjalan'];
+    }
+    return [$dari,
+        min(strtotime($tahun2 . '-06-30 23:59:59'), $hariini),
+        'Semester Genap ' . $tahunajaran, $semester];
+}
+
+/**
+ * Tiga tombol kapsul pilihan semester (Berjalan/Ganjil/Genap) ke
+ * halaman yang sama. Parameter URL lain yang sedang aktif dipertahankan,
+ * kecuali semester, sesskey, dan dari/sampai (rentang tanggal mengikuti
+ * pilihan semester). Tombol aktif kuning emas seperti menu kapsul lain.
+ */
+function jurnalmengajar_tombol_semester(string $semesteraktif): string {
+    global $PAGE;
+    $pertahankan = [];
+    foreach ($_GET as $kunci => $nilai) {
+        if (in_array($kunci, ['semester', 'sesskey', 'dari', 'sampai'], true)) {
+            continue;
+        }
+        if (is_scalar($nilai)) {
+            $pertahankan[$kunci] = $nilai;
+        }
+    }
+    $pilihan = [
+        'berjalan' => '▶️ Berjalan',
+        'ganjil' => '🍂 Ganjil',
+        'genap' => '🌱 Genap',
+    ];
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;'
+        . 'margin-bottom:16px;">'
+        . '<span style="font-weight:700;">Semester:</span>';
+    // Semester yang belum mulai tombolnya nonaktif (tidak bisa diklik).
+    $tahunajaran = (string)get_config('local_jurnalmengajar', 'tahun_ajaran');
+    if (preg_match('/^(\d{4})\/(\d{4})$/', trim($tahunajaran), $m)) {
+        $tahun1 = (int)$m[1];
+        $tahun2 = (int)$m[2];
+    } else {
+        $tahun1 = ((int)date('n') >= 7) ? (int)date('Y') : (int)date('Y') - 1;
+        $tahun2 = $tahun1 + 1;
+    }
+    $mulai = [
+        'berjalan' => 0,
+        'ganjil' => strtotime($tahun1 . '-07-01 00:00:00'),
+        'genap' => strtotime($tahun2 . '-01-01 00:00:00'),
+    ];
+    foreach ($pilihan as $nilai => $label) {
+        if (time() < $mulai[$nilai]) {
+            $html .= html_writer::tag('span', $label,
+                ['style' => 'background:#e9ecef;color:#868e96;cursor:not-allowed;'
+                    . 'padding:8px 14px;border-radius:999px;font-size:14px;'
+                    . 'line-height:1.2;white-space:nowrap;',
+                 'title' => 'Semester belum mulai']);
+            continue;
+        }
+        $url = clone $PAGE->url;
+        $url->remove_params(['semester', 'sesskey', 'dari', 'sampai']);
+        $url->params($pertahankan);
+        $url->param('semester', $nilai);
+        $gaya = $nilai === $semesteraktif
+            ? 'background:#facc15;color:#01579b;font-weight:700;'
+            : 'background:#e3f2fd;color:#01579b;';
+        $html .= html_writer::link($url, $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;'
+                . 'text-decoration:none;font-size:14px;line-height:1.2;white-space:nowrap;']);
+    }
+    return $html . '</div>';
+}

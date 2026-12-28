@@ -34,6 +34,8 @@ $tombol_bulanan = html_writer::link(
 
 echo html_writer::div($tombol_kembali . $tombol_bulanan, 'mb-4');
 echo $OUTPUT->heading('Rekap Kehadiran Murid Per Kelas', 3, 'mb-4');
+list($periodedari, $periodesampai, $labelsemester, $pilihansemester) = jurnalmengajar_periode_semester();
+echo jurnalmengajar_tombol_semester($pilihansemester);
 
 // Ambil daftar kelas
 $kelaslist = $DB->get_records_menu('cohort', null, 'name ASC', 'id, name');
@@ -54,13 +56,10 @@ if ($kelas_wali && isset($kelaslist[$kelas_wali])) {
 }
 
 // === 2. Tentukan Default Rentang Tanggal ===
-// 'Dari' mengambil pengaturan tanggalawalminggu di plugin
-$default_dari = get_config('local_jurnalmengajar', 'tanggalawalminggu');
-if (empty($default_dari)) {
-    $default_dari = date('Y-m-d'); // Fallback jika belum diatur di admin
-}
-// 'Sampai' mengambil tanggal hari ini
-$default_sampai = date('Y-m-d');
+// Mengikuti pilihan semester (default berjalan = tanggalawalminggu s.d. hari ini).
+// Tanggal tetap bisa diubah manual lewat form di bawah.
+$default_dari = date('Y-m-d', $periodedari);
+$default_sampai = date('Y-m-d', $periodesampai);
 
 // === 3. Ambil parameter form (dengan menerapkan default di atas) ===
 $kelasid     = optional_param('kelas', $default_kelas, PARAM_INT);
@@ -83,6 +82,7 @@ $priority = [
 
 // ===== FORM FILTER RESPONSIVE (BOOTSTRAP GRID) =====
 echo html_writer::start_tag('form', ['method' => 'get', 'class' => 'card card-body bg-light mb-4']);
+echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'semester', 'value' => $pilihansemester]);
 
 echo html_writer::start_div('row g-3 align-items_end mb-3');
 

@@ -14,17 +14,22 @@ $PAGE->set_heading('Rekap Pekanan KBM Kelas');
 
 global $DB, $OUTPUT;
 
-// === Ambil setting tanggal awal minggu ===
+// === Awal rentang dari pilihan semester (default berjalan) ===
 $tanggalawalminggu = get_config('local_jurnalmengajar', 'tanggalawalminggu'); // format: YYYY-MM-DD
 if (empty($tanggalawalminggu)) {
     throw new moodle_exception('Tanggal awal minggu belum diset di pengaturan plugin.');
 }
+list($periodedari, $periodesampai, $labelsemester, $pilihansemester) = jurnalmengajar_periode_semester();
+$tanggalawalminggu = date('Y-m-d', $periodedari);
 
 // === Hitung rentang minggu dinamis ===
 $mingguoptions = [];
 
 $hariini = strtotime(date('Y-m-d'));
-$selisihhari = floor(($hariini - strtotime($tanggalawalminggu)) / (60 * 60 * 24));
+// Berjalan: minggu s.d. hari ini seperti sebelumnya.
+// Ganjil/Genap: semua minggu dalam rentang semester itu.
+$akhirhitung = ($pilihansemester === 'berjalan') ? $hariini : strtotime(date('Y-m-d', $periodesampai));
+$selisihhari = floor(($akhirhitung - strtotime($tanggalawalminggu)) / (60 * 60 * 24));
 
 $jumlahminggu = floor($selisihhari / 7) + 1;
 
@@ -52,10 +57,14 @@ foreach ($kelasrecords as $k) {
     $kelasoptions[$k->id] = $k->name;
 }
 
-// === Hitung minggu berjalan (default) ===
+// === Hitung minggu berjalan (default), tidak melewati akhir rentang ===
 $hariini = strtotime(date('Y-m-d'));
-$diff = floor(($hariini - strtotime($tanggalawalminggu)) / (7 * 24 * 60 * 60));
+$diff = floor((min($hariini, strtotime(date('Y-m-d', $periodesampai)))
+    - strtotime($tanggalawalminggu)) / (7 * 24 * 60 * 60));
 $minggu_berjalan = ($diff >= 0) ? $diff + 1 : 1;
+if ($minggu_berjalan > $jumlahminggu) {
+    $minggu_berjalan = $jumlahminggu;
+}
 
 // === Cek apakah user login adalah Wali Kelas ===
 global $USER;
@@ -97,6 +106,7 @@ if ($kelas) {
 // === TAMPILAN HALAMAN (HEADER & FILTER) ===
 echo $OUTPUT->header();
 echo jurnalmengajar_aktivitas_nav('rekap_kelas_perminggu.php');
+echo jurnalmengajar_tombol_semester($pilihansemester);
 
 // Header Halaman & Tombol Kembali
 echo html_writer::start_div('d-flex justify-content-between align-items-center mb-4 flex-wrap');
@@ -111,6 +121,7 @@ echo html_writer::end_div();
 echo html_writer::start_div('card mb-4 shadow-sm border-0 bg-light');
 echo html_writer::start_div('card-body p-3');
     echo html_writer::start_tag('form', ['method' => 'get', 'class' => 'form-inline m-0 align-items-center']);
+        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'semester', 'value' => $pilihansemester]);
         
 echo html_writer::start_div('form-group mr-4 mb-2 mb-md-0');
             echo html_writer::tag('label', 'Kelas:', ['for' => 'kelas', 'class' => 'mr-2 font-weight-bold small text-uppercase']);

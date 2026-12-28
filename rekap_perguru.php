@@ -29,9 +29,10 @@ if ($mingguke < 1) {
     throw new moodle_exception('generalexceptionmessage', 'error', '', 'Parameter minggu ke tidak valid.');
 }
 
-// Tanggal awal minggu pertama
-$tanggalstring = get_config('local_jurnalmengajar', 'tanggalawalminggu') ?: '2025-06-23';
-$tanggal_awal = new DateTime($tanggalstring);
+// Tanggal awal minggu pertama dari pilihan semester (default berjalan).
+list($periodedari, $periodesampai, $labelsemester, $pilihansemester) = jurnalmengajar_periode_semester();
+$tanggal_awal = new DateTime('@' . $periodedari);
+$tanggal_awal->setTimezone(new DateTimeZone(date_default_timezone_get()));
 $tanggal_awal->modify('+' . (($mingguke - 1) * 7) . ' days');
 $tanggal_akhir = clone $tanggal_awal;
 $tanggal_akhir->modify('+6 days');
@@ -60,6 +61,7 @@ $PAGE->set_title("Riwayat Mengajar {$user->lastname}");
 $PAGE->set_heading("Rekap Mengajar {$user->lastname} - Minggu ke-$mingguke");
 
 echo $OUTPUT->header();
+echo jurnalmengajar_tombol_semester($pilihansemester);
 
 // --- ATAS: Header Dashboard Riwayat Jurnal ---
 echo html_writer::start_div('d-flex justify-content-between align-items-center mb-4 flex-wrap');
@@ -69,7 +71,8 @@ echo html_writer::start_div('d-flex justify-content-between align-items-center m
     echo html_writer::end_div();
     
     echo html_writer::div(
-        html_writer::link(new moodle_url('/local/jurnalmengajar/rekap_perminggu.php', ['mingguke' => $mingguke]), '⬅ Kembali', [
+        html_writer::link(new moodle_url('/local/jurnalmengajar/rekap_perminggu.php',
+            ['mingguke' => $mingguke, 'semester' => $pilihansemester]), '⬅ Kembali', [
             'class' => 'btn btn-outline-secondary shadow-sm mt-2 mt-md-0'
         ])
     );

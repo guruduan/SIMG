@@ -27,8 +27,7 @@ if (empty($tanggalawal)) {
     exit;
 }
 
-$dari = strtotime($tanggalawal . ' 00:00:00');
-$sampai = time();
+list($dari, $sampai, $labelsemester, $pilihansemester) = jurnalmengajar_periode_semester();
 $judul = 'Rekap Murid Binaan GuruWali Tidak Hadir s.d. ' . tanggal_indo($sampai, 'tanggal');
 
 $PAGE->set_title($judul);
@@ -37,9 +36,10 @@ $PAGE->set_heading($judul);
 echo $OUTPUT->header();
 echo jurnalmengajar_guruwali_nav('rekap_tidakhadir_muridwali.php');
 echo $OUTPUT->heading($judul, 2);
+echo jurnalmengajar_tombol_semester($pilihansemester);
 
 echo html_writer::div(
-    '<strong>Periode :</strong><br>' .
+    '<strong>Periode (' . $labelsemester . ') :</strong><br>' .
     tanggal_indo($dari, 'tanggal') .
     ' s.d. ' .
     tanggal_indo($sampai, 'tanggal'),

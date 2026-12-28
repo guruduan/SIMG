@@ -9,23 +9,27 @@ require_capability('local/jurnalmengajar:submit', $context);
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/jurnalmengajar/rekap_perminggu.php'));
 
-// Ambil tanggal awal minggu
-$tanggalstring = get_config('local_jurnalmengajar', 'tanggalawalminggu') ?: '2025-07-01';
-$tanggal_awal = new DateTime($tanggalstring);
-$timestart = $tanggal_awal->getTimestamp();
+// Awal rentang dari pilihan semester (default berjalan = tanggalawalminggu).
+list($timestart, $periodesampai, $labelsemester, $pilihansemester) = jurnalmengajar_periode_semester();
+$tanggal_awal = new DateTime('@' . $timestart);
+$tanggal_awal->setTimezone(new DateTimeZone(date_default_timezone_get()));
 
 // DETEKSI SEMESTER
 $bulan_awal = (int)$tanggal_awal->format('n');
 $semester = ($bulan_awal >= 7) ? 'Ganjil' : 'Genap';
 
-// Hitung minggu berjalan (default)
+// Jumlah minggu dalam rentang terpilih (untuk pilihan Ganjil/Genap).
+$totalminggu = max(1, (int)ceil(($periodesampai - $timestart + 1) / (7 * 24 * 60 * 60)));
+
+// Hitung minggu berjalan (default), tidak melewati akhir rentang.
 $param_mingguke = optional_param('mingguke', 0, PARAM_INT);
 if ($param_mingguke > 0) {
     $mingguke = $param_mingguke;
 } else {
-    $selisih_hari = floor((time() - $timestart) / (60 * 60 * 24));
+    $selisih_hari = floor((min(time(), $periodesampai) - $timestart) / (60 * 60 * 24));
     $mingguke = floor($selisih_hari / 7) + 1;
     if ($mingguke < 1) $mingguke = 1;
+    if ($pilihansemester !== 'berjalan' && $mingguke > $totalminggu) $mingguke = $totalminggu;
 }
 $namasekolah = get_config('local_jurnalmengajar', 'nama_sekolah');
 $tahunajaran = get_config('local_jurnalmengajar', 'tahun_ajaran');
@@ -69,6 +73,7 @@ if (!empty($all_userids)) {
 // Tampilkan header Moodle
 echo $OUTPUT->header();
 echo jurnalmengajar_aktivitas_nav('rekap_perminggu.php');
+echo jurnalmengajar_tombol_semester($pilihansemester);
 
 // --- ATAS: Header Informasi Sekolah & Tombol Kembali ---
 echo html_writer::start_div('d-flex justify-content-between align-items-center mb-4 flex-wrap');
@@ -104,11 +109,13 @@ echo html_writer::start_div('row align-items-center');
     // Sisi Kanan: Form Filter inline
     echo html_writer::start_div('col-md-7');
         echo '<form method="get" class="form-inline justify-content-md-end m-0">';
+        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'semester', 'value' => $pilihansemester]);
         
         echo html_writer::start_div('form-group mr-3 mb-0');
             echo '<label for="mingguke" class="mr-2 font-weight-bold small">Minggu:</label>';
             echo '<select name="mingguke" class="custom-select custom-select-sm" onchange="this.form.submit()">';
-            $maxminggu = max($mingguke, 20);
+            $maxminggu = ($pilihansemester === 'berjalan')
+                ? max($mingguke, 20) : max($mingguke, $totalminggu);
 
             for ($i = 1; $i <= $maxminggu; $i++) {
                 $selected = ($i == $mingguke) ? 'selected' : '';
@@ -269,7 +276,8 @@ $pengurang_libur = jurnalmengajar_get_pengurang_target_libur(
             // Tombol Lihat Detail
             $url = new moodle_url('/local/jurnalmengajar/rekap_perguru.php', [
                 'userid' => $userid,
-                'mingguke' => $mingguke
+                'mingguke' => $mingguke,
+                'semester' => $pilihansemester
             ]);
             $btn_detail = html_writer::link($url, '🔍 Detail', ['class' => 'btn btn-xs btn-outline-primary btn-sm block shadow-sm']);
             echo html_writer::tag('td', $btn_detail, ['class' => 'text-center align-middle']);
