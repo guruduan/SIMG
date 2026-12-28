@@ -170,6 +170,11 @@ foreach ($murid as $m) {
 
     echo html_writer::start_div('card mb-3 kartu-akun', ['data-kelas' => $m->namakelas]);
     echo html_writer::start_div('card-body');
+    // Nama murid diklik membuka profil Moodle-nya.
+    echo html_writer::tag('h5', html_writer::link(
+        new moodle_url('/user/profile.php', ['id' => $m->id]),
+        s($nama)
+    ), ['class' => 'mb-2']);
     echo html_writer::tag('pre', s($teks), [
         'id' => $idteks,
         'class' => 'akun-teks mb-2',
