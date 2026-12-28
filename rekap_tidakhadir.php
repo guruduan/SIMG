@@ -117,7 +117,7 @@ foreach ($kelaslist as $kelas) {
     }
 
     $jurnals = $DB->get_records_sql("
-        SELECT id, timecreated, jamke, matapelajaran, absen
+        SELECT id, timecreated, jamke, matapelajaran, kelas, absen, absenid
         FROM {local_jurnalmengajar}
         WHERE kelas = ? AND timecreated BETWEEN ? AND ?
         ORDER BY timecreated ASC

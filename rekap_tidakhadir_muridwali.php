@@ -153,7 +153,7 @@ if (!empty($kelasids)) {
     $param_jurnal = array_merge($param_kelas, [$dari, $sampai]);
 
     $jurnals = $DB->get_records_sql("
-        SELECT id, timecreated, jamke, matapelajaran, absen, kelas
+        SELECT id, timecreated, jamke, matapelajaran, absen, kelas, absenid
         FROM {local_jurnalmengajar}
         WHERE kelas $in_kelas
           AND timecreated BETWEEN ? AND ?
