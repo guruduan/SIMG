@@ -778,6 +778,45 @@ if ($oldversion < 2026053101) {
             $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
             $dbman->create_table($table);
         }
+        // Tracer alumni: penanda alumni + isian tracer per tahun.
+        // Di Debian tabel dibuat manual lewat tambah-tabel-alumni-tracer.sql;
+        // blok ini untuk laptop/GitHub dan aman diulang.
+        if (!$dbman->table_exists('local_jurnalmengajar_alumni')) {
+            $table = new xmldb_table('local_jurnalmengajar_alumni');
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+            $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('tahun_lulus', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('kelas_terakhir', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $table->add_key('userid_unik', XMLDB_KEY_UNIQUE, ['userid']);
+            $table->add_index('tahun_lulus_idx', XMLDB_INDEX_NOTUNIQUE, ['tahun_lulus']);
+            $dbman->create_table($table);
+        }
+        if (!$dbman->table_exists('local_jurnalmengajar_tracer')) {
+            $table = new xmldb_table('local_jurnalmengajar_tracer');
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+            $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('tahun_isi', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('kegiatan', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('tempat', XMLDB_TYPE_CHAR, '150', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('jabatan_prodi', XMLDB_TYPE_CHAR, '150', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('kota', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('tahun_mulai', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+            $table->add_field('jalur_masuk', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('sesuai_minat', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, 0);
+            $table->add_field('nowa', XMLDB_TYPE_CHAR, '30', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('email', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('tampil_publik', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, 0);
+            $table->add_field('catatan', XMLDB_TYPE_CHAR, '500', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $table->add_key('userid_tahun_unik', XMLDB_KEY_UNIQUE, ['userid', 'tahun_isi']);
+            $table->add_index('tahun_isi_idx', XMLDB_INDEX_NOTUNIQUE, ['tahun_isi']);
+            $dbman->create_table($table);
+        }
         upgrade_plugin_savepoint(true, 2026122301, 'local', 'jurnalmengajar');
     }
     return true;

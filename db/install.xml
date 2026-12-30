@@ -606,5 +606,49 @@
 <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
 </KEYS>
 </TABLE>
+<TABLE NAME="local_jurnalmengajar_alumni">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tahun_lulus" TYPE="int" LENGTH="10" NOTNULL="true"/>
+<FIELD NAME="kelas_terakhir" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT=""/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+<KEY NAME="userid_unik" TYPE="unique" FIELDS="userid"/>
+</KEYS>
+<INDEXES>
+<INDEX NAME="tahun_lulus_idx" UNIQUE="false" FIELDS="tahun_lulus"/>
+</INDEXES>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_tracer">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="tahun_isi" TYPE="int" LENGTH="10" NOTNULL="true"/>
+<FIELD NAME="kegiatan" TYPE="char" LENGTH="20" NOTNULL="true"/>
+<FIELD NAME="tempat" TYPE="char" LENGTH="150" NOTNULL="true" DEFAULT=""/>
+<FIELD NAME="jabatan_prodi" TYPE="char" LENGTH="150" NOTNULL="true" DEFAULT=""/>
+<FIELD NAME="kota" TYPE="char" LENGTH="100" NOTNULL="true" DEFAULT=""/>
+<FIELD NAME="tahun_mulai" TYPE="int" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="jalur_masuk" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT=""/>
+<FIELD NAME="sesuai_minat" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+<FIELD NAME="nowa" TYPE="char" LENGTH="30" NOTNULL="true" DEFAULT=""/>
+<FIELD NAME="email" TYPE="char" LENGTH="100" NOTNULL="true" DEFAULT=""/>
+<FIELD NAME="tampil_publik" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+<FIELD NAME="catatan" TYPE="char" LENGTH="500" NOTNULL="true" DEFAULT=""/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+<KEY NAME="userid_tahun_unik" TYPE="unique" FIELDS="userid, tahun_isi"/>
+</KEYS>
+<INDEXES>
+<INDEX NAME="tahun_isi_idx" UNIQUE="false" FIELDS="tahun_isi"/>
+</INDEXES>
+</TABLE>
 </TABLES>
 </XMLDB>

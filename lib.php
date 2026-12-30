@@ -1643,3 +1643,54 @@ function jurnalmengajar_tombol_semester(string $semesteraktif): string {
     }
     return $html . '</div>';
 }
+
+/** Pilihan kegiatan tracer alumni (kode => label). */
+function jurnalmengajar_alumni_kegiatan(): array {
+    return [
+        'kuliah' => 'Melanjutkan studi / kuliah',
+        'bekerja' => 'Bekerja',
+        'wirausaha' => 'Wirausaha',
+        'belum' => 'Belum bekerja / mencari kerja',
+        'lainnya' => 'Lainnya',
+    ];
+}
+
+/** Pilihan jalur masuk kuliah tracer alumni (kode => label). */
+function jurnalmengajar_alumni_jalur(): array {
+    return [
+        'snbp' => 'SNBP',
+        'snbt' => 'SNBT',
+        'mandiri' => 'Mandiri',
+        'kedinasan' => 'Kedinasan',
+        'lainnya' => 'Lainnya',
+    ];
+}
+
+/**
+ * Menu kapsul kelompok Alumni. Rekap hanya tampil untuk admin;
+ * direktori publik, isian tracer untuk alumni yang login.
+ */
+function jurnalmengajar_alumni_nav(string $aktif = ''): string {
+    global $USER;
+    $menu = [
+        'alumni_tracer.php' => '🎓 Isi Tracer Alumni',
+        'alumni_direktori.php' => '🌐 Direktori Alumni',
+    ];
+    if (!empty($USER->id)
+            && has_capability('moodle/site:config', context_system::instance())) {
+        $menu['alumni_rekap.php'] = '📋 Rekap Tracer Alumni';
+    }
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
+        . 'background:linear-gradient(135deg,#004d40,#00897b);border-radius:14px;'
+        . 'box-shadow:0 2px 8px rgba(0,0,0,.18);">';
+    foreach ($menu as $file => $label) {
+        $gaya = $file === $aktif
+            ? 'background:#facc15;color:#004d40;font-weight:700;'
+            : 'background:rgba(255,255,255,.16);color:#ffffff;';
+        $html .= html_writer::link(
+            new moodle_url('/local/jurnalmengajar/' . $file), $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;text-decoration:none;'
+                . 'font-size:14px;line-height:1.2;white-space:nowrap;']);
+    }
+    return $html . '</div>';
+}
