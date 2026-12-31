@@ -8,6 +8,8 @@ $string['jurnalmengajar:submit'] = 'Kirim jurnal mengajar';
 $string['jurnalmengajar:viewall'] = 'Lihat semua jurnal';
 $string['jurnalmengajar:view'] = 'Lihat jurnal';
 $string['jurnalmengajar:submitsuratizin'] = 'Input surat izin guru/pegawai';
+$string['jurnalmengajar:bukuinduk'] = 'Lihat Buku Induk Siswa';
+$string['jurnalmengajar:sekolahaman'] = 'Tangani Aduan Sekolah Aman';
 $string['jurnalmengajar:viewallsuratizin'] = 'Lihat semua surat izin guru/pegawai';
 
 $string['privacy:metadata'] = 'Plugin ini menyimpan data jurnal guru.';

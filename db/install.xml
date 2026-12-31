@@ -430,6 +430,70 @@
 <FIELD NAME="sekolah_asal" TYPE="char" LENGTH="150" NOTNULL="false"/>
 <FIELD NAME="diterima_kelas" TYPE="char" LENGTH="20" NOTNULL="false"/>
 <FIELD NAME="tanggal_diterima" TYPE="char" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="nik_murid" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="kewarganegaraan" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="jumlah_saudara" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="prestasi" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="nomor_ijazah" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="nomor_skhun" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="telepon_orangtua" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="alamat_orangtua" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="saudara_tiri" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="saudara_angkat" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="status_yatim" TYPE="char" LENGTH="30" NOTNULL="false"/>
+<FIELD NAME="bahasa_rumah" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="tinggal_dengan" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="jarak_rumah_sekolah" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="golongan_darah" TYPE="char" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="penyakit_pernah" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="kelainan_jasmani" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="tinggi_badan" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="berat_badan" TYPE="int" LENGTH="9" NOTNULL="false"/>
+<FIELD NAME="tanggal_sttb_asal" TYPE="char" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="nomor_sttb_asal" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="lama_belajar_asal" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="pindahan_dari" TYPE="char" LENGTH="150" NOTNULL="false"/>
+<FIELD NAME="alasan_pindah" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="diterima_tingkat" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="diterima_kelompok" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="diterima_jurusan" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="tempat_lahir_ayah" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="tanggal_lahir_ayah" TYPE="char" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="agama_ayah" TYPE="char" LENGTH="30" NOTNULL="false"/>
+<FIELD NAME="kewarganegaraan_ayah" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="alamat_ayah" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="telepon_ayah" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="status_hidup_ayah" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="tempat_lahir_ibu" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="tanggal_lahir_ibu" TYPE="char" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="agama_ibu" TYPE="char" LENGTH="30" NOTNULL="false"/>
+<FIELD NAME="kewarganegaraan_ibu" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="alamat_ibu" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="telepon_ibu" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="status_hidup_ibu" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="tempat_lahir_wali" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="tanggal_lahir_wali" TYPE="char" LENGTH="10" NOTNULL="false"/>
+<FIELD NAME="agama_wali" TYPE="char" LENGTH="30" NOTNULL="false"/>
+<FIELD NAME="kewarganegaraan_wali" TYPE="char" LENGTH="50" NOTNULL="false"/>
+<FIELD NAME="pendidikan_wali" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="penghasilan_wali" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="telepon_wali" TYPE="char" LENGTH="20" NOTNULL="false"/>
+<FIELD NAME="kegemaran_kesenian" TYPE="char" LENGTH="255" NOTNULL="false"/>
+<FIELD NAME="kegemaran_olahraga" TYPE="char" LENGTH="255" NOTNULL="false"/>
+<FIELD NAME="kegemaran_organisasi" TYPE="char" LENGTH="255" NOTNULL="false"/>
+<FIELD NAME="kegemaran_lain" TYPE="char" LENGTH="255" NOTNULL="false"/>
+<FIELD NAME="beasiswa" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="tamat_belajar" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="nomor_sttb" TYPE="char" LENGTH="100" NOTNULL="false"/>
+<FIELD NAME="prestasi_kelas_x" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="prestasi_kelas_xi" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="prestasi_kelas_xii" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="ekstra_x_ganjil" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="ekstra_x_genap" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="ekstra_xi_ganjil" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="ekstra_xi_genap" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="ekstra_xii_ganjil" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="ekstra_xii_genap" TYPE="text" NOTNULL="false"/>
 </FIELDS>
 <KEYS>
 <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -648,6 +712,46 @@
 </KEYS>
 <INDEXES>
 <INDEX NAME="tahun_isi_idx" UNIQUE="false" FIELDS="tahun_isi"/>
+</INDEXES>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_aman_kasus">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="kode" TYPE="char" LENGTH="20" NOTNULL="true"/>
+<FIELD NAME="pelaporid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="anonim" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+<FIELD NAME="kategori" TYPE="char" LENGTH="50" NOTNULL="true"/>
+<FIELD NAME="tanggalkejadian" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="lokasi" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT=""/>
+<FIELD NAME="kronologi" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="baru"/>
+<FIELD NAME="rujukpokja" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+<KEY NAME="kode_unik" TYPE="unique" FIELDS="kode"/>
+</KEYS>
+<INDEXES>
+<INDEX NAME="status_idx" UNIQUE="false" FIELDS="status"/>
+<INDEX NAME="pelaporid_idx" UNIQUE="false" FIELDS="pelaporid"/>
+</INDEXES>
+</TABLE>
+<TABLE NAME="local_jurnalmengajar_aman_catatan">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="19" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="kasusid" TYPE="int" LENGTH="19" NOTNULL="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="19" NOTNULL="true" DEFAULT="0"/>
+<FIELD NAME="catatan" TYPE="text" NOTNULL="false"/>
+<FIELD NAME="statusbaru" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT=""/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="19" NOTNULL="true"/>
+</FIELDS>
+<KEYS>
+<KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+</KEYS>
+<INDEXES>
+<INDEX NAME="kasusid_idx" UNIQUE="false" FIELDS="kasusid"/>
 </INDEXES>
 </TABLE>
 </TABLES>

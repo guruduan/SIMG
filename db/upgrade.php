@@ -817,6 +817,121 @@ if ($oldversion < 2026053101) {
             $table->add_index('tahun_isi_idx', XMLDB_INDEX_NOTUNIQUE, ['tahun_isi']);
             $dbman->create_table($table);
         }
+        // Buku Induk Siswa: kolom biodata, termasuk penyesuaian lembar
+        // resmi 57 item A-K. Di Debian kolom dibuat manual lewat
+        // tambah-kolom-buku-induk.sql dan tambah-kolom-buku-induk-resmi.sql;
+        // blok ini untuk laptop/GitHub dan aman diulang.
+        if ($dbman->table_exists('local_jurnalmengajar_biodata')) {
+            $table = new xmldb_table('local_jurnalmengajar_biodata');
+            $kolombukuinduk = [
+                ['nik_murid', XMLDB_TYPE_CHAR, '20'],
+                ['kewarganegaraan', XMLDB_TYPE_CHAR, '50'],
+                ['jumlah_saudara', XMLDB_TYPE_INTEGER, '9'],
+                ['prestasi', XMLDB_TYPE_TEXT, null],
+                ['nomor_ijazah', XMLDB_TYPE_CHAR, '100'],
+                ['nomor_skhun', XMLDB_TYPE_CHAR, '100'],
+                ['telepon_orangtua', XMLDB_TYPE_CHAR, '20'],
+                ['alamat_orangtua', XMLDB_TYPE_TEXT, null],
+                ['saudara_tiri', XMLDB_TYPE_INTEGER, '9'],
+                ['saudara_angkat', XMLDB_TYPE_INTEGER, '9'],
+                ['status_yatim', XMLDB_TYPE_CHAR, '30'],
+                ['bahasa_rumah', XMLDB_TYPE_CHAR, '100'],
+                ['tinggal_dengan', XMLDB_TYPE_CHAR, '100'],
+                ['jarak_rumah_sekolah', XMLDB_TYPE_CHAR, '50'],
+                ['golongan_darah', XMLDB_TYPE_CHAR, '10'],
+                ['penyakit_pernah', XMLDB_TYPE_TEXT, null],
+                ['kelainan_jasmani', XMLDB_TYPE_TEXT, null],
+                ['tinggi_badan', XMLDB_TYPE_INTEGER, '9'],
+                ['berat_badan', XMLDB_TYPE_INTEGER, '9'],
+                ['tanggal_sttb_asal', XMLDB_TYPE_CHAR, '10'],
+                ['nomor_sttb_asal', XMLDB_TYPE_CHAR, '100'],
+                ['lama_belajar_asal', XMLDB_TYPE_CHAR, '50'],
+                ['pindahan_dari', XMLDB_TYPE_CHAR, '150'],
+                ['alasan_pindah', XMLDB_TYPE_TEXT, null],
+                ['diterima_tingkat', XMLDB_TYPE_CHAR, '20'],
+                ['diterima_kelompok', XMLDB_TYPE_CHAR, '50'],
+                ['diterima_jurusan', XMLDB_TYPE_CHAR, '100'],
+                ['tempat_lahir_ayah', XMLDB_TYPE_CHAR, '100'],
+                ['tanggal_lahir_ayah', XMLDB_TYPE_CHAR, '10'],
+                ['agama_ayah', XMLDB_TYPE_CHAR, '30'],
+                ['kewarganegaraan_ayah', XMLDB_TYPE_CHAR, '50'],
+                ['alamat_ayah', XMLDB_TYPE_TEXT, null],
+                ['telepon_ayah', XMLDB_TYPE_CHAR, '20'],
+                ['status_hidup_ayah', XMLDB_TYPE_CHAR, '50'],
+                ['tempat_lahir_ibu', XMLDB_TYPE_CHAR, '100'],
+                ['tanggal_lahir_ibu', XMLDB_TYPE_CHAR, '10'],
+                ['agama_ibu', XMLDB_TYPE_CHAR, '30'],
+                ['kewarganegaraan_ibu', XMLDB_TYPE_CHAR, '50'],
+                ['alamat_ibu', XMLDB_TYPE_TEXT, null],
+                ['telepon_ibu', XMLDB_TYPE_CHAR, '20'],
+                ['status_hidup_ibu', XMLDB_TYPE_CHAR, '50'],
+                ['tempat_lahir_wali', XMLDB_TYPE_CHAR, '100'],
+                ['tanggal_lahir_wali', XMLDB_TYPE_CHAR, '10'],
+                ['agama_wali', XMLDB_TYPE_CHAR, '30'],
+                ['kewarganegaraan_wali', XMLDB_TYPE_CHAR, '50'],
+                ['pendidikan_wali', XMLDB_TYPE_CHAR, '100'],
+                ['penghasilan_wali', XMLDB_TYPE_CHAR, '100'],
+                ['telepon_wali', XMLDB_TYPE_CHAR, '20'],
+                ['kegemaran_kesenian', XMLDB_TYPE_CHAR, '255'],
+                ['kegemaran_olahraga', XMLDB_TYPE_CHAR, '255'],
+                ['kegemaran_organisasi', XMLDB_TYPE_CHAR, '255'],
+                ['kegemaran_lain', XMLDB_TYPE_CHAR, '255'],
+                ['beasiswa', XMLDB_TYPE_TEXT, null],
+                ['tamat_belajar', XMLDB_TYPE_CHAR, '100'],
+                ['nomor_sttb', XMLDB_TYPE_CHAR, '100'],
+                ['prestasi_kelas_x', XMLDB_TYPE_TEXT, null],
+                ['prestasi_kelas_xi', XMLDB_TYPE_TEXT, null],
+                ['prestasi_kelas_xii', XMLDB_TYPE_TEXT, null],
+                ['ekstra_x_ganjil', XMLDB_TYPE_TEXT, null],
+                ['ekstra_x_genap', XMLDB_TYPE_TEXT, null],
+                ['ekstra_xi_ganjil', XMLDB_TYPE_TEXT, null],
+                ['ekstra_xi_genap', XMLDB_TYPE_TEXT, null],
+                ['ekstra_xii_ganjil', XMLDB_TYPE_TEXT, null],
+                ['ekstra_xii_genap', XMLDB_TYPE_TEXT, null],
+            ];
+            foreach ($kolombukuinduk as [$namakolom, $tipekolom, $panjangkolom]) {
+                if (!$dbman->field_exists($table, $namakolom)) {
+                    $field = new xmldb_field($namakolom, $tipekolom, $panjangkolom,
+                        null, null, null, null);
+                    $dbman->add_field($table, $field);
+                }
+            }
+        }
+        // Sekolah Aman: aduan rahasia + catatan penanganan.
+        // Di Debian tabel dibuat manual lewat tambah-tabel-sekolah-aman.sql;
+        // blok ini untuk laptop/GitHub dan aman diulang.
+        if (!$dbman->table_exists('local_jurnalmengajar_aman_kasus')) {
+            $table = new xmldb_table('local_jurnalmengajar_aman_kasus');
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+            $table->add_field('kode', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('pelaporid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('anonim', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, 0);
+            $table->add_field('kategori', XMLDB_TYPE_CHAR, '50', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('tanggalkejadian', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('lokasi', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('kronologi', XMLDB_TYPE_TEXT, null, null, null, null, null);
+            $table->add_field('status', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'baru');
+            $table->add_field('rujukpokja', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, 0);
+            $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $table->add_key('kode_unik', XMLDB_KEY_UNIQUE, ['kode']);
+            $table->add_index('status_idx', XMLDB_INDEX_NOTUNIQUE, ['status']);
+            $table->add_index('pelaporid_idx', XMLDB_INDEX_NOTUNIQUE, ['pelaporid']);
+            $dbman->create_table($table);
+        }
+        if (!$dbman->table_exists('local_jurnalmengajar_aman_catatan')) {
+            $table = new xmldb_table('local_jurnalmengajar_aman_catatan');
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+            $table->add_field('kasusid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('userid', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, 0);
+            $table->add_field('catatan', XMLDB_TYPE_TEXT, null, null, null, null, null);
+            $table->add_field('statusbaru', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '19', null, XMLDB_NOTNULL, null, null);
+            $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $table->add_index('kasusid_idx', XMLDB_INDEX_NOTUNIQUE, ['kasusid']);
+            $dbman->create_table($table);
+        }
         upgrade_plugin_savepoint(true, 2026122301, 'local', 'jurnalmengajar');
     }
     return true;

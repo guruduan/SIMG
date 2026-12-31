@@ -1644,6 +1644,29 @@ function jurnalmengajar_tombol_semester(string $semesteraktif): string {
     return $html . '</div>';
 }
 
+
+/**
+ * Boleh membuka Buku Induk Siswa: admin (site:config) atau pemegang
+ * capability local/jurnalmengajar:bukuinduk (mis. role TU).
+ * Capability baru baru terdaftar sesudah upgrade plugin/SQL registrasi,
+ * jadi keberadaannya dicek dulu agar halaman tidak error sebelumnya.
+ */
+function jurnalmengajar_boleh_buku_induk(): bool {
+    global $DB, $USER;
+    if (empty($USER->id)) {
+        return false;
+    }
+    $context = context_system::instance();
+    if (has_capability('moodle/site:config', $context)) {
+        return true;
+    }
+    if (!$DB->record_exists('capabilities',
+            ['name' => 'local/jurnalmengajar:bukuinduk'])) {
+        return false;
+    }
+    return has_capability('local/jurnalmengajar:bukuinduk', $context);
+}
+
 /** Pilihan kegiatan tracer alumni (kode => label). */
 function jurnalmengajar_alumni_kegiatan(): array {
     return [
@@ -1667,7 +1690,9 @@ function jurnalmengajar_alumni_jalur(): array {
 }
 
 /**
- * Menu kapsul kelompok Alumni. Rekap hanya tampil untuk admin;
+ * Menu kapsul kelompok Alumni. Rekap dan Buku Induk tampil untuk admin
+ * dan pemegang capability bukuinduk (TU); penandaan alumni di halaman
+ * rekap tetap hanya admin.
  * direktori publik, isian tracer untuk alumni yang login.
  */
 function jurnalmengajar_alumni_nav(string $aktif = ''): string {
@@ -1676,9 +1701,17 @@ function jurnalmengajar_alumni_nav(string $aktif = ''): string {
         'alumni_tracer.php' => '🎓 Isi Tracer Alumni',
         'alumni_direktori.php' => '🌐 Direktori Alumni',
     ];
+    if (jurnalmengajar_boleh_buku_induk()) {
+        $menu['alumni_rekap.php'] = '📋 Rekap Tracer Alumni';
+    }
+    if (jurnalmengajar_boleh_buku_induk()) {
+        $menu['buku_induk.php'] = '📕 Buku Induk Siswa';
+    }
+    // Salin Akun Alumni memuat password ujian, khusus admin saja,
+    // TU tidak ikut.
     if (!empty($USER->id)
             && has_capability('moodle/site:config', context_system::instance())) {
-        $menu['alumni_rekap.php'] = '📋 Rekap Tracer Alumni';
+        $menu['akun_alumni.php'] = '🔑 Akun Alumni';
     }
     $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
         . 'background:linear-gradient(135deg,#004d40,#00897b);border-radius:14px;'
@@ -1686,6 +1719,77 @@ function jurnalmengajar_alumni_nav(string $aktif = ''): string {
     foreach ($menu as $file => $label) {
         $gaya = $file === $aktif
             ? 'background:#facc15;color:#004d40;font-weight:700;'
+            : 'background:rgba(255,255,255,.16);color:#ffffff;';
+        $html .= html_writer::link(
+            new moodle_url('/local/jurnalmengajar/' . $file), $label,
+            ['style' => $gaya . 'padding:8px 14px;border-radius:999px;text-decoration:none;'
+                . 'font-size:14px;line-height:1.2;white-space:nowrap;']);
+    }
+    return $html . '</div>';
+}
+
+/**
+ * Boleh menangani aduan Sekolah Aman: admin (site:config) atau pemegang
+ * capability local/jurnalmengajar:sekolahaman (tim BSAN, diberi manual).
+ * Capability baru baru terdaftar sesudah upgrade plugin/SQL registrasi,
+ * jadi keberadaannya dicek dulu agar halaman tidak error sebelumnya.
+ */
+function jurnalmengajar_boleh_sekolah_aman(): bool {
+    global $DB, $USER;
+    if (empty($USER->id)) {
+        return false;
+    }
+    $context = context_system::instance();
+    if (has_capability('moodle/site:config', $context)) {
+        return true;
+    }
+    if (!$DB->record_exists('capabilities',
+            ['name' => 'local/jurnalmengajar:sekolahaman'])) {
+        return false;
+    }
+    return has_capability('local/jurnalmengajar:sekolahaman', $context);
+}
+
+/** Pilihan jenis kejadian aduan Sekolah Aman (kode => label). */
+function jurnalmengajar_aman_kategori(): array {
+    return [
+        'perundungan' => 'Perundungan',
+        'kekerasan_fisik' => 'Kekerasan fisik',
+        'kekerasan_seksual' => 'Kekerasan seksual',
+        'diskriminasi' => 'Diskriminasi',
+        'pemerasan' => 'Pemerasan',
+        'lainnya' => 'Lainnya',
+    ];
+}
+
+/** Pilihan status penanganan aduan Sekolah Aman (kode => label). */
+function jurnalmengajar_aman_status(): array {
+    return [
+        'baru' => 'Baru',
+        'ditelaah' => 'Ditelaah',
+        'ditangani' => 'Ditangani',
+        'selesai' => 'Selesai',
+        'ditolak' => 'Ditolak',
+    ];
+}
+
+/**
+ * Menu kapsul kelompok Sekolah Aman. Lapor Aduan untuk semua yang
+ * login; Penanganan Aduan hanya admin/pemegang capability sekolahaman.
+ */
+function jurnalmengajar_aman_nav(string $aktif = ''): string {
+    $menu = [
+        'aman_lapor.php' => '🛡️ Lapor Aduan',
+    ];
+    if (jurnalmengajar_boleh_sekolah_aman()) {
+        $menu['aman_kasus.php'] = '📂 Penanganan Aduan';
+    }
+    $html = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin-bottom:16px;'
+        . 'background:linear-gradient(135deg,#7f1d1d,#b91c1c);border-radius:14px;'
+        . 'box-shadow:0 2px 8px rgba(0,0,0,.18);">';
+    foreach ($menu as $file => $label) {
+        $gaya = $file === $aktif
+            ? 'background:#facc15;color:#7f1d1d;font-weight:700;'
             : 'background:rgba(255,255,255,.16);color:#ffffff;';
         $html .= html_writer::link(
             new moodle_url('/local/jurnalmengajar/' . $file), $label,

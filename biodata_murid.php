@@ -411,6 +411,67 @@ if ($mode === 'rekap' || $mode === 'lihat') {
                 'pekerjaan_wali' => 'Pekerjaan Wali', 'alamat_wali' => 'Alamat Wali',
                 'sekolah_asal' => 'Sekolah Asal', 'diterima_kelas' => 'Diterima di Kelas',
                 'tanggal_diterima' => 'Tanggal Diterima',
+                'nik_murid' => 'NIK Murid', 'kewarganegaraan' => 'Kewarganegaraan',
+                'jumlah_saudara' => 'Jumlah Saudara Kandung', 'prestasi' => 'Prestasi',
+                'nomor_ijazah' => 'Nomor Ijazah', 'nomor_skhun' => 'Nomor SKHUN',
+                'telepon_orangtua' => 'Nomor Telepon Orang Tua',
+                'alamat_orangtua' => 'Alamat Orang Tua',
+                'saudara_tiri' => 'Jumlah Saudara Tiri',
+                'saudara_angkat' => 'Jumlah Saudara Angkat',
+                'status_yatim' => 'Anak Yatim / Yatim Piatu',
+                'bahasa_rumah' => 'Bahasa Sehari-hari di Rumah',
+                'tinggal_dengan' => 'Tinggal Dengan',
+                'jarak_rumah_sekolah' => 'Jarak Tempat Tinggal ke Sekolah',
+                'golongan_darah' => 'Golongan Darah',
+                'penyakit_pernah' => 'Penyakit yang Pernah Diderita',
+                'kelainan_jasmani' => 'Kelainan Jasmani',
+                'tinggi_badan' => 'Tinggi Badan (cm)',
+                'berat_badan' => 'Berat Badan (kg)',
+                'tanggal_sttb_asal' => 'Tanggal STTB Sekolah Asal',
+                'nomor_sttb_asal' => 'Nomor STTB Sekolah Asal',
+                'lama_belajar_asal' => 'Lama Belajar di Sekolah Asal',
+                'pindahan_dari' => 'Pindahan dari Sekolah',
+                'alasan_pindah' => 'Alasan Pindah',
+                'diterima_tingkat' => 'Diterima di Tingkat',
+                'diterima_kelompok' => 'Diterima di Kelompok',
+                'diterima_jurusan' => 'Diterima di Jurusan',
+                'tempat_lahir_ayah' => 'Tempat Lahir Ayah',
+                'tanggal_lahir_ayah' => 'Tanggal Lahir Ayah',
+                'agama_ayah' => 'Agama Ayah',
+                'kewarganegaraan_ayah' => 'Kewarganegaraan Ayah',
+                'alamat_ayah' => 'Alamat Rumah Ayah',
+                'telepon_ayah' => 'Nomor Telepon Ayah',
+                'status_hidup_ayah' => 'Ayah Masih Hidup / Meninggal Tahun',
+                'tempat_lahir_ibu' => 'Tempat Lahir Ibu',
+                'tanggal_lahir_ibu' => 'Tanggal Lahir Ibu',
+                'agama_ibu' => 'Agama Ibu',
+                'kewarganegaraan_ibu' => 'Kewarganegaraan Ibu',
+                'alamat_ibu' => 'Alamat Rumah Ibu',
+                'telepon_ibu' => 'Nomor Telepon Ibu',
+                'status_hidup_ibu' => 'Ibu Masih Hidup / Meninggal Tahun',
+                'tempat_lahir_wali' => 'Tempat Lahir Wali',
+                'tanggal_lahir_wali' => 'Tanggal Lahir Wali',
+                'agama_wali' => 'Agama Wali',
+                'kewarganegaraan_wali' => 'Kewarganegaraan Wali',
+                'pendidikan_wali' => 'Pendidikan Wali',
+                'penghasilan_wali' => 'Penghasilan Wali per Bulan',
+                'telepon_wali' => 'Nomor Telepon Wali',
+                'kegemaran_kesenian' => 'Kegemaran Kesenian',
+                'kegemaran_olahraga' => 'Kegemaran Olahraga',
+                'kegemaran_organisasi' => 'Kegemaran Kemasyarakatan / Organisasi',
+                'kegemaran_lain' => 'Kegemaran Lain-lain',
+                'beasiswa' => 'Menerima Beasiswa',
+                'tamat_belajar' => 'Akhir Pendidikan / Tamat Belajar',
+                'nomor_sttb' => 'Nomor STTB',
+                'prestasi_kelas_x' => 'Prestasi Kelas X',
+                'prestasi_kelas_xi' => 'Prestasi Kelas XI',
+                'prestasi_kelas_xii' => 'Prestasi Kelas XII',
+                'ekstra_x_ganjil' => 'Ekstrakurikuler Kelas X Semester Ganjil',
+                'ekstra_x_genap' => 'Ekstrakurikuler Kelas X Semester Genap',
+                'ekstra_xi_ganjil' => 'Ekstrakurikuler Kelas XI Semester Ganjil',
+                'ekstra_xi_genap' => 'Ekstrakurikuler Kelas XI Semester Genap',
+                'ekstra_xii_ganjil' => 'Ekstrakurikuler Kelas XII Semester Ganjil',
+                'ekstra_xii_genap' => 'Ekstrakurikuler Kelas XII Semester Genap',
             ];
             $t = new html_table();
             $t->attributes['class'] = 'table table-bordered table-striped';
@@ -633,6 +694,73 @@ if (optional_param('simpan', 0, PARAM_INT)) {
     $in->sekolah_asal = trim(optional_param('sekolah_asal', '', PARAM_TEXT));
     $in->diterima_kelas = trim(optional_param('diterima_kelas', '', PARAM_TEXT));
     $in->tanggal_diterima = trim(optional_param('tanggal_diterima', '', PARAM_TEXT));
+    // Tambahan Buku Induk (31 Des 2026).
+    $in->nik_murid = preg_replace('/\D/', '', optional_param('nik_murid', '', PARAM_TEXT));
+    $in->kewarganegaraan = trim(optional_param('kewarganegaraan', '', PARAM_TEXT));
+    $in->jumlah_saudara = optional_param('jumlah_saudara', -1, PARAM_INT);
+    $in->prestasi = trim(optional_param('prestasi', '', PARAM_TEXT));
+    $in->nomor_ijazah = trim(optional_param('nomor_ijazah', '', PARAM_TEXT));
+    $in->nomor_skhun = trim(optional_param('nomor_skhun', '', PARAM_TEXT));
+    $in->telepon_orangtua = preg_replace('/[\s\-]/', '', optional_param('telepon_orangtua', '', PARAM_TEXT));
+    $in->alamat_orangtua = trim(optional_param('alamat_orangtua', '', PARAM_TEXT));
+    // Tambahan lembar Buku Induk resmi A-K (31 Des 2026). Kosong untuk
+    // murid sekarang; terisi mulai SPMB murid baru. Semua opsional.
+    $in->saudara_tiri = optional_param('saudara_tiri', -1, PARAM_INT);
+    $in->saudara_angkat = optional_param('saudara_angkat', -1, PARAM_INT);
+    $in->status_yatim = trim(optional_param('status_yatim', '', PARAM_TEXT));
+    $in->bahasa_rumah = trim(optional_param('bahasa_rumah', '', PARAM_TEXT));
+    $in->tinggal_dengan = trim(optional_param('tinggal_dengan', '', PARAM_TEXT));
+    $in->jarak_rumah_sekolah = trim(optional_param('jarak_rumah_sekolah', '', PARAM_TEXT));
+    $in->golongan_darah = trim(optional_param('golongan_darah', '', PARAM_TEXT));
+    $in->penyakit_pernah = trim(optional_param('penyakit_pernah', '', PARAM_TEXT));
+    $in->kelainan_jasmani = trim(optional_param('kelainan_jasmani', '', PARAM_TEXT));
+    $in->tinggi_badan = optional_param('tinggi_badan', -1, PARAM_INT);
+    $in->berat_badan = optional_param('berat_badan', -1, PARAM_INT);
+    $in->tanggal_sttb_asal = trim(optional_param('tanggal_sttb_asal', '', PARAM_TEXT));
+    $in->nomor_sttb_asal = trim(optional_param('nomor_sttb_asal', '', PARAM_TEXT));
+    $in->lama_belajar_asal = trim(optional_param('lama_belajar_asal', '', PARAM_TEXT));
+    $in->pindahan_dari = trim(optional_param('pindahan_dari', '', PARAM_TEXT));
+    $in->alasan_pindah = trim(optional_param('alasan_pindah', '', PARAM_TEXT));
+    $in->diterima_tingkat = trim(optional_param('diterima_tingkat', '', PARAM_TEXT));
+    $in->diterima_kelompok = trim(optional_param('diterima_kelompok', '', PARAM_TEXT));
+    $in->diterima_jurusan = trim(optional_param('diterima_jurusan', '', PARAM_TEXT));
+    $in->tempat_lahir_ayah = trim(optional_param('tempat_lahir_ayah', '', PARAM_TEXT));
+    $in->tanggal_lahir_ayah = trim(optional_param('tanggal_lahir_ayah', '', PARAM_TEXT));
+    $in->agama_ayah = trim(optional_param('agama_ayah', '', PARAM_TEXT));
+    $in->kewarganegaraan_ayah = trim(optional_param('kewarganegaraan_ayah', '', PARAM_TEXT));
+    $in->alamat_ayah = trim(optional_param('alamat_ayah', '', PARAM_TEXT));
+    $in->telepon_ayah = preg_replace('/[\s\-]/', '', optional_param('telepon_ayah', '', PARAM_TEXT));
+    $in->status_hidup_ayah = trim(optional_param('status_hidup_ayah', '', PARAM_TEXT));
+    $in->tempat_lahir_ibu = trim(optional_param('tempat_lahir_ibu', '', PARAM_TEXT));
+    $in->tanggal_lahir_ibu = trim(optional_param('tanggal_lahir_ibu', '', PARAM_TEXT));
+    $in->agama_ibu = trim(optional_param('agama_ibu', '', PARAM_TEXT));
+    $in->kewarganegaraan_ibu = trim(optional_param('kewarganegaraan_ibu', '', PARAM_TEXT));
+    $in->alamat_ibu = trim(optional_param('alamat_ibu', '', PARAM_TEXT));
+    $in->telepon_ibu = preg_replace('/[\s\-]/', '', optional_param('telepon_ibu', '', PARAM_TEXT));
+    $in->status_hidup_ibu = trim(optional_param('status_hidup_ibu', '', PARAM_TEXT));
+    $in->tempat_lahir_wali = trim(optional_param('tempat_lahir_wali', '', PARAM_TEXT));
+    $in->tanggal_lahir_wali = trim(optional_param('tanggal_lahir_wali', '', PARAM_TEXT));
+    $in->agama_wali = trim(optional_param('agama_wali', '', PARAM_TEXT));
+    $in->kewarganegaraan_wali = trim(optional_param('kewarganegaraan_wali', '', PARAM_TEXT));
+    $in->pendidikan_wali = trim(optional_param('pendidikan_wali', '', PARAM_TEXT));
+    $in->penghasilan_wali = trim(optional_param('penghasilan_wali', '', PARAM_TEXT));
+    $in->telepon_wali = preg_replace('/[\s\-]/', '', optional_param('telepon_wali', '', PARAM_TEXT));
+    $in->kegemaran_kesenian = trim(optional_param('kegemaran_kesenian', '', PARAM_TEXT));
+    $in->kegemaran_olahraga = trim(optional_param('kegemaran_olahraga', '', PARAM_TEXT));
+    $in->kegemaran_organisasi = trim(optional_param('kegemaran_organisasi', '', PARAM_TEXT));
+    $in->kegemaran_lain = trim(optional_param('kegemaran_lain', '', PARAM_TEXT));
+    $in->beasiswa = trim(optional_param('beasiswa', '', PARAM_TEXT));
+    $in->tamat_belajar = trim(optional_param('tamat_belajar', '', PARAM_TEXT));
+    $in->nomor_sttb = trim(optional_param('nomor_sttb', '', PARAM_TEXT));
+    $in->prestasi_kelas_x = trim(optional_param('prestasi_kelas_x', '', PARAM_TEXT));
+    $in->prestasi_kelas_xi = trim(optional_param('prestasi_kelas_xi', '', PARAM_TEXT));
+    $in->prestasi_kelas_xii = trim(optional_param('prestasi_kelas_xii', '', PARAM_TEXT));
+    $in->ekstra_x_ganjil = trim(optional_param('ekstra_x_ganjil', '', PARAM_TEXT));
+    $in->ekstra_x_genap = trim(optional_param('ekstra_x_genap', '', PARAM_TEXT));
+    $in->ekstra_xi_ganjil = trim(optional_param('ekstra_xi_ganjil', '', PARAM_TEXT));
+    $in->ekstra_xi_genap = trim(optional_param('ekstra_xi_genap', '', PARAM_TEXT));
+    $in->ekstra_xii_ganjil = trim(optional_param('ekstra_xii_ganjil', '', PARAM_TEXT));
+    $in->ekstra_xii_genap = trim(optional_param('ekstra_xii_genap', '', PARAM_TEXT));
     // peserta_didik_id & kode_wilayah TIDAK diambil dari form murid.
 
     // Validasi.
@@ -651,6 +779,40 @@ if (optional_param('simpan', 0, PARAM_INT)) {
     if ($in->nik_ibu !== '' && !preg_match('/^\d{16}$/', $in->nik_ibu)) {
         $errors[] = 'NIK Ibu harus 16 angka.';
     }
+    if ($in->nik_murid !== '' && !preg_match('/^\d{16}$/', $in->nik_murid)) {
+        $errors[] = 'NIK Murid harus 16 angka.';
+    }
+    if (!in_array($in->kewarganegaraan, ['', 'Indonesia', 'Asing'], true)) {
+        $in->kewarganegaraan = '';
+    }
+    if ($in->jumlah_saudara < -1 || $in->jumlah_saudara > 30) {
+        $errors[] = 'Jumlah Saudara Kandung harus angka 0 sampai 30.';
+    }
+    if ($in->telepon_orangtua !== '' && !preg_match('/^08\d{8,11}$/', $in->telepon_orangtua)) {
+        $errors[] = 'Nomor Telepon Orang Tua harus diawali 08, contoh 081234567890.';
+    }
+    foreach (['saudara_tiri' => 'Jumlah Saudara Tiri', 'saudara_angkat' => 'Jumlah Saudara Angkat'] as $k => $l) {
+        if ($in->$k < -1 || $in->$k > 30) {
+            $errors[] = $l . ' harus angka 0 sampai 30.';
+        }
+    }
+    if ($in->tinggi_badan < -1 || $in->tinggi_badan > 250) {
+        $errors[] = 'Tinggi Badan harus angka cm, contoh 163.';
+    }
+    if ($in->berat_badan < -1 || $in->berat_badan > 300) {
+        $errors[] = 'Berat Badan harus angka kg, contoh 52.';
+    }
+    if (!in_array($in->status_yatim, ['', 'Tidak', 'Yatim', 'Piatu', 'Yatim Piatu'], true)) {
+        $in->status_yatim = '';
+    }
+    if (!in_array($in->golongan_darah, ['', 'A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], true)) {
+        $in->golongan_darah = '';
+    }
+    foreach (['telepon_ayah' => 'Nomor Telepon Ayah', 'telepon_ibu' => 'Nomor Telepon Ibu', 'telepon_wali' => 'Nomor Telepon Wali'] as $k => $l) {
+        if ($in->$k !== '' && !preg_match('/^08\d{8,11}$/', $in->$k)) {
+            $errors[] = $l . ' harus diawali 08, contoh 081234567890.';
+        }
+    }
     if ($in->kode_pos !== '' && !preg_match('/^\d{5}$/', $in->kode_pos)) {
         $errors[] = 'Kode Pos harus 5 angka.';
     }
@@ -660,7 +822,10 @@ if (optional_param('simpan', 0, PARAM_INT)) {
     if ($in->nomor_telepon_seluler !== '' && !preg_match('/^08\d{8,11}$/', $in->nomor_telepon_seluler)) {
         $errors[] = 'No HP harus diawali 08, contoh 081234567890.';
     }
-    foreach (['tanggal_lahir' => 'Tanggal Lahir', 'tanggal_diterima' => 'Tanggal Diterima'] as $k => $l) {
+    foreach (['tanggal_lahir' => 'Tanggal Lahir', 'tanggal_diterima' => 'Tanggal Diterima',
+            'tanggal_sttb_asal' => 'Tanggal STTB Sekolah Asal',
+            'tanggal_lahir_ayah' => 'Tanggal Lahir Ayah', 'tanggal_lahir_ibu' => 'Tanggal Lahir Ibu',
+            'tanggal_lahir_wali' => 'Tanggal Lahir Wali'] as $k => $l) {
         if ($in->$k !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $in->$k)) {
             $errors[] = $l . ' formatnya tanggal, contoh 2010-05-17.';
         }
@@ -687,6 +852,14 @@ if (optional_param('simpan', 0, PARAM_INT)) {
     }
 
     if (empty($errors) && $sesskey_ok) {
+        if ($in->jumlah_saudara < 0) {
+            $in->jumlah_saudara = null; // Kosong di form = belum diisi.
+        }
+        foreach (['saudara_tiri', 'saudara_angkat', 'tinggi_badan', 'berat_badan'] as $k) {
+            if ($in->$k < 0) {
+                $in->$k = null; // Kosong di form = belum diisi.
+            }
+        }
         $in->userid = $USER->id;
         $in->timemodified = time();
         // Siapa yang menyimpan (29 Nov 2026): dicatat untuk footer mode lihat.
@@ -788,6 +961,17 @@ foreach (['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya
 }
 echo '</select></div>';
 echo $field('Anak Ke', 'anak_ke', 'text', 'Angka saja, contoh anak pertama isi 1.', false, 'inputmode="numeric" maxlength="2"');
+echo $field('NIK Murid', 'nik_murid', 'text', '16 angka, lihat di KK. Kosongkan bila belum punya.', false, 'inputmode="numeric" maxlength="16"');
+echo '<div class="mb-3"><label class="form-label"><strong>Kewarganegaraan</strong></label><select class="form-control" name="kewarganegaraan"><option value="">— Pilih —</option>' . '<option value="Indonesia"' . ($val('kewarganegaraan') === 'Indonesia' ? ' selected' : '') . '>Indonesia</option>' . '<option value="Asing"' . ($val('kewarganegaraan') === 'Asing' ? ' selected' : '') . '>Asing</option></select></div>';
+echo $field('Jumlah Saudara Kandung', 'jumlah_saudara', 'text', 'Angka saja, tidak termasuk diri sendiri. Anak tunggal isi 0.', false, 'inputmode="numeric" maxlength="2"');
+echo $field('Jumlah Saudara Tiri', 'saudara_tiri', 'text', 'Angka saja. Boleh dikosongkan.', false, 'inputmode="numeric" maxlength="2"');
+echo $field('Jumlah Saudara Angkat', 'saudara_angkat', 'text', 'Angka saja. Boleh dikosongkan.', false, 'inputmode="numeric" maxlength="2"');
+echo '<div class="mb-3"><label class="form-label"><strong>Anak Yatim / Yatim Piatu</strong></label><select class="form-control" name="status_yatim"><option value="">— Pilih —</option>';
+foreach (['Tidak', 'Yatim', 'Piatu', 'Yatim Piatu'] as $sy) {
+    echo '<option value="' . $sy . '"' . ($val('status_yatim') === $sy ? ' selected' : '') . '>' . $sy . '</option>';
+}
+echo '</select></div>';
+echo $field('Bahasa Sehari-hari di Rumah', 'bahasa_rumah', 'text', 'Contoh Banjar atau Indonesia. Boleh dikosongkan.', false);
 echo $endsection;
 
 echo $section('2. Alamat Tempat Tinggal');
@@ -798,11 +982,15 @@ echo $field('Kode Pos', 'kode_pos', 'text', '5 angka.', false, 'inputmode="numer
 echo $field('Lintang dan Bujur', 'lintang_dan_bujur', 'text', 'Buka Google Maps, tekan lama titik rumah sampai pin merah muncul, salin angkanya. Contoh: -2.987654, 115.123456', false);
 echo '<div class="mb-3"><label class="form-label"><strong>Jenis Tinggal</strong></label><select class="form-control" name="jenis_tinggal_id">' . $sel($opsi_jenis_tinggal, 'jenis_tinggal_id') . '</select></div>';
 echo '<div class="mb-3"><label class="form-label"><strong>Alat Transportasi ke Sekolah</strong></label><select class="form-control" name="alat_transportasi_id">' . $sel($opsi_transportasi, 'alat_transportasi_id') . '</select><div class="form-text">Yang paling sering dipakai berangkat ke sekolah.</div></div>';
+echo $field('Tinggal Dengan', 'tinggal_dengan', 'text', 'Contoh bersama orang tua, saudara, asrama, atau kost. Boleh dikosongkan.', false);
+echo $field('Jarak Tempat Tinggal ke Sekolah', 'jarak_rumah_sekolah', 'text', 'Contoh 2 km. Boleh dikosongkan.', false);
 echo $endsection;
 
 echo $section('3. Kontak');
 echo $field('Nomor Telepon Rumah', 'nomor_telepon_rumah', 'text', 'Boleh dikosongkan bila tidak ada.', false, 'inputmode="tel"');
-echo $field('Nomor Telepon Seluler (HP)', 'nomor_telepon_seluler', 'text', 'HP murid / orang tua yang bisa dihubungi. Contoh: 081234567890', false, 'inputmode="tel"');
+echo $field('Nomor Telepon Seluler (HP Murid)', 'nomor_telepon_seluler', 'text', 'HP murid sendiri. Contoh: 081234567890', false, 'inputmode="tel"');
+echo $field('Nomor Telepon Orang Tua', 'telepon_orangtua', 'text', 'HP ayah/ibu yang bisa dihubungi sekolah. Contoh: 081234567890', false, 'inputmode="tel"');
+echo '<div class="mb-3"><label class="form-label"><strong>Alamat Orang Tua</strong></label><textarea class="form-control" name="alamat_orangtua" rows="2">' . $val('alamat_orangtua') . '</textarea><div class="form-text">Kosongkan bila sama dengan alamat tempat tinggal murid di atas.</div></div>';
 echo $field('Email', 'email', 'email', 'Email aktif murid.', false);
 echo $endsection;
 
@@ -813,6 +1001,13 @@ echo $field('Tahun Lahir Ayah', 'tahun_lahir_ayah', 'text', '4 angka saja, conto
 echo '<div class="mb-3"><label class="form-label"><strong>Jenjang Pendidikan Terakhir Ayah</strong></label><select class="form-control" name="jenjang_pendidikan_ayah">' . $sel($opsi_jenjang, 'jenjang_pendidikan_ayah') . '</select></div>';
 echo '<div class="mb-3"><label class="form-label"><strong>Pekerjaan Ayah</strong></label><select class="form-control" name="pekerjaan_id_ayah">' . $sel($opsi_pekerjaan, 'pekerjaan_id_ayah') . '</select></div>';
 echo '<div class="mb-3"><label class="form-label"><strong>Penghasilan Ayah per Bulan</strong></label><select class="form-control" name="penghasilan_id_ayah">' . $sel($opsi_penghasilan, 'penghasilan_id_ayah') . '</select><div class="form-text">Kosongkan / pilih Tidak Berpenghasilan bila ayah sudah meninggal.</div></div>';
+echo $field('Tempat Lahir Ayah', 'tempat_lahir_ayah', 'text', 'Boleh dikosongkan.', false);
+echo $field('Tanggal Lahir Ayah', 'tanggal_lahir_ayah', 'date', 'Boleh dikosongkan.', false);
+echo $field('Agama Ayah', 'agama_ayah', 'text', 'Boleh dikosongkan.', false);
+echo $field('Kewarganegaraan Ayah', 'kewarganegaraan_ayah', 'text', 'Contoh Indonesia. Boleh dikosongkan.', false);
+echo '<div class="mb-3"><label class="form-label"><strong>Alamat Rumah Ayah</strong></label><textarea class="form-control" name="alamat_ayah" rows="2">' . $val('alamat_ayah') . '</textarea></div>';
+echo $field('Nomor Telepon Ayah', 'telepon_ayah', 'text', 'Contoh 081234567890. Boleh dikosongkan.', false, 'inputmode="tel"');
+echo $field('Ayah Masih Hidup / Meninggal Tahun', 'status_hidup_ayah', 'text', 'Contoh masih hidup, atau meninggal 2020. Boleh dikosongkan.', false);
 echo $endsection;
 
 echo $section('5. Data Ibu Kandung');
@@ -822,6 +1017,13 @@ echo $field('Tahun Lahir Ibu', 'tahun_lahir_ibu', 'text', '4 angka saja, contoh 
 echo '<div class="mb-3"><label class="form-label"><strong>Jenjang Pendidikan Terakhir Ibu</strong></label><select class="form-control" name="jenjang_pendidikan_ibu">' . $sel($opsi_jenjang, 'jenjang_pendidikan_ibu') . '</select></div>';
 echo '<div class="mb-3"><label class="form-label"><strong>Pekerjaan Ibu</strong></label><select class="form-control" name="pekerjaan_id_ibu">' . $sel($opsi_pekerjaan, 'pekerjaan_id_ibu') . '</select></div>';
 echo '<div class="mb-3"><label class="form-label"><strong>Penghasilan Ibu per Bulan</strong></label><select class="form-control" name="penghasilan_id_ibu">' . $sel($opsi_penghasilan, 'penghasilan_id_ibu') . '</select><div class="form-text">Kosongkan / pilih Tidak Berpenghasilan bila ibu sudah meninggal.</div></div>';
+echo $field('Tempat Lahir Ibu', 'tempat_lahir_ibu', 'text', 'Boleh dikosongkan.', false);
+echo $field('Tanggal Lahir Ibu', 'tanggal_lahir_ibu', 'date', 'Boleh dikosongkan.', false);
+echo $field('Agama Ibu', 'agama_ibu', 'text', 'Boleh dikosongkan.', false);
+echo $field('Kewarganegaraan Ibu', 'kewarganegaraan_ibu', 'text', 'Contoh Indonesia. Boleh dikosongkan.', false);
+echo '<div class="mb-3"><label class="form-label"><strong>Alamat Rumah Ibu</strong></label><textarea class="form-control" name="alamat_ibu" rows="2">' . $val('alamat_ibu') . '</textarea></div>';
+echo $field('Nomor Telepon Ibu', 'telepon_ibu', 'text', 'Contoh 081234567890. Boleh dikosongkan.', false, 'inputmode="tel"');
+echo $field('Ibu Masih Hidup / Meninggal Tahun', 'status_hidup_ibu', 'text', 'Contoh masih hidup, atau meninggal 2020. Boleh dikosongkan.', false);
 echo $endsection;
 
 echo $section('6. Wali dan Sekolah Asal');
@@ -831,6 +1033,52 @@ echo '<div class="mb-3"><label class="form-label"><strong>Alamat Wali</strong></
 echo $field('Sekolah Asal', 'sekolah_asal', 'text', 'Nama SMP/MTs asal, contoh SMPN 1 Kandangan.', false);
 echo $field('Diterima di Kelas', 'diterima_kelas', 'text', 'Kelas saat pertama diterima di sekolah ini, contoh X.', false);
 echo $field('Tanggal Diterima', 'tanggal_diterima', 'date', 'Tanggal pertama diterima di sekolah ini.', false);
+echo $field('Tempat Lahir Wali', 'tempat_lahir_wali', 'text', 'Kosongkan bila tidak ada wali.', false);
+echo $field('Tanggal Lahir Wali', 'tanggal_lahir_wali', 'date', 'Kosongkan bila tidak ada wali.', false);
+echo $field('Agama Wali', 'agama_wali', 'text', 'Kosongkan bila tidak ada wali.', false);
+echo $field('Kewarganegaraan Wali', 'kewarganegaraan_wali', 'text', 'Kosongkan bila tidak ada wali.', false);
+echo $field('Pendidikan Wali', 'pendidikan_wali', 'text', 'Kosongkan bila tidak ada wali.', false);
+echo $field('Penghasilan Wali per Bulan', 'penghasilan_wali', 'text', 'Kosongkan bila tidak ada wali.', false);
+echo $field('Nomor Telepon Wali', 'telepon_wali', 'text', 'Contoh 081234567890. Kosongkan bila tidak ada wali.', false, 'inputmode="tel"');
+echo $field('Tanggal STTB Sekolah Asal', 'tanggal_sttb_asal', 'date', 'Boleh dikosongkan.', false);
+echo $field('Nomor STTB Sekolah Asal', 'nomor_sttb_asal', 'text', 'Boleh dikosongkan.', false);
+echo $field('Lama Belajar di Sekolah Asal', 'lama_belajar_asal', 'text', 'Contoh 3 tahun. Boleh dikosongkan.', false);
+echo $field('Pindahan dari Sekolah', 'pindahan_dari', 'text', 'Hanya untuk murid pindahan. Boleh dikosongkan.', false);
+echo '<div class="mb-3"><label class="form-label"><strong>Alasan Pindah</strong></label><textarea class="form-control" name="alasan_pindah" rows="2">' . $val('alasan_pindah') . '</textarea></div>';
+echo $field('Diterima di Tingkat', 'diterima_tingkat', 'text', 'Contoh X. Boleh dikosongkan.', false);
+echo $field('Diterima di Kelompok', 'diterima_kelompok', 'text', 'Boleh dikosongkan.', false);
+echo $field('Diterima di Jurusan', 'diterima_jurusan', 'text', 'Boleh dikosongkan.', false);
+echo $endsection;
+
+echo $section('7. Prestasi dan Kelulusan');
+echo '<div class="mb-3"><label class="form-label"><strong>Prestasi</strong></label><textarea class="form-control" name="prestasi" rows="3">' . $val('prestasi') . '</textarea><div class="form-text">Prestasi akademik dan nonakademik, satu baris satu prestasi. Kosongkan bila belum ada.</div></div>';
+echo $field('Nomor Ijazah', 'nomor_ijazah', 'text', 'Diisi sesudah lulus. Kosongkan bila belum lulus.', false);
+echo $field('Nomor SKHUN', 'nomor_skhun', 'text', 'Diisi sesudah lulus. Kosongkan bila belum lulus.', false);
+echo '<div class="mb-3"><label class="form-label"><strong>Menerima Beasiswa</strong></label><textarea class="form-control" name="beasiswa" rows="2">' . $val('beasiswa') . '</textarea><div class="form-text">Tahun dan tingkat beasiswa, satu baris satu beasiswa. Kosongkan bila belum ada.</div></div>';
+echo $field('Akhir Pendidikan / Tamat Belajar', 'tamat_belajar', 'text', 'Diisi sesudah lulus. Kosongkan bila belum lulus.', false);
+echo $field('Nomor STTB', 'nomor_sttb', 'text', 'Diisi sesudah lulus. Kosongkan bila belum lulus.', false);
+foreach (['prestasi_kelas_x' => 'Prestasi Kelas X', 'prestasi_kelas_xi' => 'Prestasi Kelas XI', 'prestasi_kelas_xii' => 'Prestasi Kelas XII'] as $k => $l) {
+    echo '<div class="mb-3"><label class="form-label"><strong>' . $l . '</strong></label><textarea class="form-control" name="' . $k . '" rows="2">' . $val($k) . '</textarea><div class="form-text">Prestasi yang diraih serta nilai dan keterangan semester ganjil/genap. Kosongkan bila belum ada.</div></div>';
+}
+foreach (['ekstra_x_ganjil' => 'Ekstrakurikuler Kelas X Semester Ganjil', 'ekstra_x_genap' => 'Ekstrakurikuler Kelas X Semester Genap', 'ekstra_xi_ganjil' => 'Ekstrakurikuler Kelas XI Semester Ganjil', 'ekstra_xi_genap' => 'Ekstrakurikuler Kelas XI Semester Genap', 'ekstra_xii_ganjil' => 'Ekstrakurikuler Kelas XII Semester Ganjil', 'ekstra_xii_genap' => 'Ekstrakurikuler Kelas XII Semester Genap'] as $k => $l) {
+    echo '<div class="mb-3"><label class="form-label"><strong>' . $l . '</strong></label><textarea class="form-control" name="' . $k . '" rows="2">' . $val($k) . '</textarea><div class="form-text">Nama ekstrakurikuler, nilai, dan keterangan. Kosongkan bila belum ada.</div></div>';
+}
+echo $endsection;
+
+echo $section('8. Kesehatan dan Kegemaran');
+echo '<div class="mb-3"><label class="form-label"><strong>Golongan Darah</strong></label><select class="form-control" name="golongan_darah"><option value="">— Pilih —</option>';
+foreach (['A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $gd) {
+    echo '<option value="' . $gd . '"' . ($val('golongan_darah') === $gd ? ' selected' : '') . '>' . $gd . '</option>';
+}
+echo '</select></div>';
+echo '<div class="mb-3"><label class="form-label"><strong>Penyakit yang Pernah Diderita</strong></label><textarea class="form-control" name="penyakit_pernah" rows="2">' . $val('penyakit_pernah') . '</textarea><div class="form-text">Termasuk TBC, cacar, malaria, dan lain-lain. Kosongkan bila tidak ada.</div></div>';
+echo '<div class="mb-3"><label class="form-label"><strong>Kelainan Jasmani</strong></label><textarea class="form-control" name="kelainan_jasmani" rows="2">' . $val('kelainan_jasmani') . '</textarea><div class="form-text">Kosongkan bila tidak ada.</div></div>';
+echo $field('Tinggi Badan (cm)', 'tinggi_badan', 'text', 'Angka saja, contoh 163. Boleh dikosongkan.', false, 'inputmode="numeric" maxlength="3"');
+echo $field('Berat Badan (kg)', 'berat_badan', 'text', 'Angka saja, contoh 52. Boleh dikosongkan.', false, 'inputmode="numeric" maxlength="3"');
+echo $field('Kegemaran Kesenian', 'kegemaran_kesenian', 'text', 'Boleh dikosongkan.', false);
+echo $field('Kegemaran Olahraga', 'kegemaran_olahraga', 'text', 'Boleh dikosongkan.', false);
+echo $field('Kegemaran Kemasyarakatan / Organisasi', 'kegemaran_organisasi', 'text', 'Boleh dikosongkan.', false);
+echo $field('Kegemaran Lain-lain', 'kegemaran_lain', 'text', 'Boleh dikosongkan.', false);
 echo $endsection;
 
 echo html_writer::tag('p', 'Dua kolom ini tidak diisi murid, diisi wali kelas / operator dari Dapodik: <code>peserta_didik_id</code> dan <code>kode_wilayah</code>.', ['class' => 'alert alert-light']);

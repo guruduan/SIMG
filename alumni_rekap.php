@@ -1,5 +1,7 @@
 <?php
-// Rekap Tracer Alumni — local/jurnalmengajar, khusus admin.
+// Rekap Tracer Alumni — local/jurnalmengajar.
+// Admin dan pemegang capability bukuinduk (Pegawai TU) boleh melihat
+// rekap dan ekspor XLSX; penandaan/pembatalan alumni hanya admin.
 // Tandai alumni dari tiga sumber calon: awalan kelas terakhir di
 // lastname, username khas lulusan lama cbt-<angka>, atau cohort
 // lulusan yang baru lulus. Rekap per tahun lulus, daftar filter,
@@ -13,7 +15,11 @@ require_login();
 global $DB, $USER, $PAGE, $OUTPUT, $CFG;
 
 $context = context_system::instance();
-require_capability('moodle/site:config', $context);
+$isadmin = has_capability('moodle/site:config', $context);
+if (!jurnalmengajar_boleh_buku_induk()) {
+    throw new required_capability_exception($context,
+        'local/jurnalmengajar:bukuinduk', 'nopermissions', '');
+}
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/jurnalmengajar/alumni_rekap.php'));
 $PAGE->set_pagelayout('base');
@@ -53,6 +59,8 @@ if (!in_array($calonsumber, ['nama', 'cbt', 'cohort'], true)) {
 // username khas cbt-<angka>, mis. cbt-100 dan cbt-007. Angkatan yang
 // baru lulus bisa juga ditandai dari cohort kelas terakhirnya.
 if (data_submitted() && optional_param('tandai_nama', 0, PARAM_INT)) {
+    // Penandaan alumni hanya admin, TU hanya melihat rekap.
+    require_capability('moodle/site:config', $context);
     require_sesskey();
     $tahun = required_param('tahun_lulus_tandai_nama', PARAM_INT);
     if ($tahun < 2000 || $tahun > $tahunini + 1) {
@@ -119,6 +127,8 @@ if (data_submitted() && optional_param('tandai_nama', 0, PARAM_INT)) {
         null, \core\output\notification::NOTIFY_SUCCESS);
 }
 if (data_submitted() && optional_param('batal', 0, PARAM_INT)) {
+    // Pembatalan penanda alumni juga hanya admin.
+    require_capability('moodle/site:config', $context);
     require_sesskey();
     $userid = required_param('userid', PARAM_INT);
     // Isian tracer ikut dihapus agar tidak ada data yatim.
@@ -220,6 +230,7 @@ if (optional_param('export', '', PARAM_ALPHA) === 'xlsx') {
 echo $OUTPUT->header();
 echo jurnalmengajar_alumni_nav('alumni_rekap.php');
 
+if ($isadmin) {
 // ---------- Form tandai alumni ----------
 // Calon alumni dari sumber yang dipilih admin: nama kelas terakhir,
 // username cbt-<angka>, atau cohort lulusan.
@@ -373,7 +384,11 @@ foreach ($calontampil as $r) {
     echo '<tr><td><input type="checkbox" class="calon-check" '
         . 'name="userids[]" value="' . (int)$r->userid . '"'
         . ($sudah ? ' disabled' : '') . '></td><td>'
-        . s($r->lastname) . '</td><td>' . s($r->username) . '</td><td>'
+        // Nama calon diklik membuka profil Moodle-nya.
+        . html_writer::link(
+            new moodle_url('/user/profile.php', ['id' => (int)$r->userid]),
+            s($r->lastname))
+        . '</td><td>' . s($r->username) . '</td><td>'
         . s($r->kelasterakhir) . '</td><td>'
         . ($sudah
             ? '<span class="text-success">Sudah ditandai (lulus '
@@ -387,6 +402,8 @@ echo '<p class="text-muted mb-0 mt-2">Yang sudah ditandai tidak bisa '
     . 'dicentang lagi. Penanda per alumni bisa dibatalkan dari daftar '
     . 'di bawah.</p>';
 echo '</div></div>';
+
+}
 
 // ---------- Rekap per tahun lulus ----------
 $rekap = [];
@@ -451,9 +468,11 @@ $tahunlist = $DB->get_fieldset_sql(
 echo '<h4 class="mt-4">Daftar Alumni</h4>';
 echo '<form method="get" class="form-inline mb-3" action="'
     . (new moodle_url('/local/jurnalmengajar/alumni_rekap.php'))->out(false) . '">';
-echo '<input type="number" class="form-control mr-2 mb-2" name="tahun_isi" '
+echo '<label class="mr-2 mb-2" for="tahun_isi">Tracer</label>';
+echo '<input type="number" class="form-control mr-2 mb-2" id="tahun_isi" '
+    . 'name="tahun_isi" '
     . 'min="2000" max="' . ($tahunini + 1) . '" value="' . $tahunisi
-    . '" aria-label="Tahun isian">';
+    . '" aria-label="Tahun isian tracer">';
 echo '<select class="form-control mr-2 mb-2" name="tahun_lulus">'
     . '<option value="0">Semua tahun lulus</option>';
 foreach ($tahunlist as $t) {
@@ -491,16 +510,26 @@ echo '<p>' . html_writer::link($exporturl, '⬇ Ekspor XLSX daftar ini',
 echo '<div class="table-responsive"><table class="table table-sm table-striped">';
 echo '<thead><tr><th>Nama</th><th>Lulus</th>'
     . '<th>Kegiatan ' . $tahunisi . '</th><th>Tempat</th><th>Jabatan/Prodi</th>'
-    . '<th>Kota</th><th>WA</th><th>Aksi</th></tr></thead><tbody>';
+    . '<th>Kota</th><th>WA</th>' . ($isadmin ? '<th>Aksi</th>' : '')
+    . '</tr></thead><tbody>';
 foreach ($daftar as $r) {
-    echo '<tr><td>' . s($r->lastname) . '</td><td>' . (int)$r->tahun_lulus
+    // Nama alumni diklik membuka profil Moodle-nya.
+    echo '<tr><td>' . html_writer::link(
+        new moodle_url('/user/profile.php', ['id' => (int)$r->userid]),
+        s($r->lastname))
+        . '</td><td>' . (int)$r->tahun_lulus
         . '</td><td>'
         . (!empty($r->kegiatan)
             ? s($kegiatanopsi[$r->kegiatan] ?? $r->kegiatan)
             : '<span class="text-danger">Belum mengisi</span>')
         . '</td><td>' . s($r->tempat ?? '') . '</td><td>'
         . s($r->jabatan_prodi ?? '') . '</td><td>' . s($r->kota ?? '')
-        . '</td><td>' . s($r->nowa ?? '') . '</td><td>';
+        . '</td><td>' . s($r->nowa ?? '') . '</td>';
+    if (!$isadmin) {
+        echo '</tr>';
+        continue;
+    }
+    echo '<td>';
     echo '<form method="post" class="d-inline" action="'
         . (new moodle_url('/local/jurnalmengajar/alumni_rekap.php'))->out(false)
         . '" onsubmit="return confirm(\'Batalkan penanda alumni '
