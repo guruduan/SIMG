@@ -10,9 +10,10 @@
 
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
+require_once(__DIR__ . '/lib_notifikasi.php'); // notifikasi WA tim BSAN
 require_login();
 
-global $DB, $USER, $PAGE, $OUTPUT;
+global $CFG, $DB, $USER, $PAGE, $OUTPUT;
 
 $context = context_system::instance();
 $PAGE->set_context($context);
@@ -27,8 +28,12 @@ $statusopsi = jurnalmengajar_aman_status();
 echo $OUTPUT->header();
 echo jurnalmengajar_aman_nav('aman_lapor.php');
 
+$namasekolah = get_config('local_jurnalmengajar', 'nama_sekolah')
+    ?: 'SMAN 2 Kandangan';
+
 echo '<div class="alert alert-info">'
-    . 'Laporan Anda masuk ke tim Sekolah Aman sekolah. Identitas Anda '
+    . 'Laporan Anda masuk ke tim Sekolah Aman ' . s($namasekolah)
+    . '. Identitas Anda '
     . 'dirahasiakan dari murid lain. Bila Anda mencentang '
     . '<strong>Sembunyikan identitas saya dari petugas</strong>, nama Anda '
     . 'juga tidak ditampilkan kepada petugas penanganan, petugas hanya '
@@ -157,6 +162,53 @@ if (data_submitted() && optional_param('kirim', 0, PARAM_INT)) {
         $jejak->statusbaru = 'baru';
         $jejak->timecreated = $now;
         $DB->insert_record('local_jurnalmengajar_aman_catatan', $jejak);
+
+        // Notifikasi WA ke tim BSAN + site admin, tetap terkirim walau
+        // libur/malam (abaikanlibur). Isi pesan hanya kode kasus, jenis
+        // kejadian, tanggal kejadian, dan tautan penanganan; nama
+        // pelapor, username, lokasi, dan kronologi tidak ikut terkirim.
+        // Kegagalan WA tidak menggagalkan laporan yang sudah tersimpan.
+        try {
+            $penerimaids = [];
+            if ($DB->record_exists('capabilities',
+                    ['name' => 'local/jurnalmengajar:sekolahaman'])) {
+                $tim = get_users_by_capability(
+                    context_system::instance(),
+                    'local/jurnalmengajar:sekolahaman',
+                    'u.id');
+                foreach ($tim as $anggota) {
+                    $penerimaids[(int)$anggota->id] = true;
+                }
+            }
+            foreach (get_admins() as $admin) {
+                $penerimaids[(int)$admin->id] = true;
+            }
+            $nomortim = [];
+            foreach (array_keys($penerimaids) as $penerimaid) {
+                $nowa = get_user_nowa($penerimaid);
+                if (!empty($nowa)) {
+                    $nomortim[] = $nowa;
+                }
+            }
+            $nomortim = array_values(array_unique($nomortim));
+            if (!empty($nomortim)) {
+                $pesanwa = "🛡️ Laporan Sekolah Aman baru\n"
+                    . 'Kode kasus: ' . $kode . "\n"
+                    . 'Jenis kejadian: '
+                    . ($kategoriopsi[$isian['kategori']] ?? $isian['kategori'])
+                    . "\n"
+                    . 'Tanggal kejadian: '
+                    . userdate($tanggalkejadian, '%d %B %Y') . "\n"
+                    . 'Buka penanganan: ' . $CFG->wwwroot
+                    . '/local/jurnalmengajar/aman_kasus.php';
+                jurnalmengajar_kirim_wa($nomortim, $pesanwa, true);
+            }
+        } catch (Throwable $e) {
+            // Laporan sudah tersimpan; notifikasi gagal tidak ditampilkan
+            // ke pelapor dan tidak dicatat isinya.
+            debugging('Notifikasi WA Sekolah Aman gagal: '
+                . $e->getMessage(), DEBUG_DEVELOPER);
+        }
 
         $sukses = $kode;
         $isian = ['kategori' => '', 'tanggal' => date('Y-m-d'), 'lokasi' => '',

@@ -120,9 +120,15 @@ $hariSekolah = array_map('trim', explode(',', $hariSekolah));
 }
 
 /**
- * Kirim WhatsApp via Wablas
+ * Kirim WhatsApp via Wablas.
+ *
+ * $abaikanlibur = true melewati cek hari libur/bukan hari sekolah
+ * (khusus aduan Sekolah Aman yang harus sampai walau libur/malam).
+ * Pemanggil lama tanpa parameter ketiga perilakunya tidak berubah.
+ * Log hanya mencatat jumlah tujuan dan kode HTTP, tidak pernah isi
+ * pesan, nomor, atau nama.
  */
-function jurnalmengajar_kirim_wa($tujuan, $pesan) {
+function jurnalmengajar_kirim_wa($tujuan, $pesan, $abaikanlibur = false) {
     global $CFG;
 
     // Pastikan array
@@ -141,8 +147,8 @@ function jurnalmengajar_kirim_wa($tujuan, $pesan) {
 
     $logfile = $logdir . '/wa_debug.log';
 
-    // Cek boleh kirim WA
-    if (!jurnalmengajar_boleh_kirim_wa()) {
+    // Cek boleh kirim WA (dilewati bila $abaikanlibur, mis. Sekolah Aman)
+    if (!$abaikanlibur && !jurnalmengajar_boleh_kirim_wa()) {
         file_put_contents($logfile,
             date('Y-m-d H:i:s') . " | DIBATALKAN: Hari libur / bukan hari sekolah\n",
             FILE_APPEND

@@ -89,6 +89,7 @@ if ($debug) {
 
 /* ========================== Bangun pesan ================================ */
 $pesan = [];
+$pesanadministrasi = [];
 
 // 1) Rabu minggu pertama: PDH abu-abu
 if ($dowN === 3 && $wom === 1) {
@@ -104,12 +105,12 @@ if ($dayNum === 17) {
 
 // 3a) eDialog SKP tgl 1
 if ($dayNum === 1) {
-    $pesan[] = "Pengingat $label $tanggal: untuk *mengisi e-Dialog* (periode tanggal 1–5).";
+    $pesanadministrasi[] = "Pengingat $label $tanggal: untuk *mengisi e-Dialog* (periode tanggal 1–5).";
 }
 
 // 3b) eDialog SKP tgl 5
 if ($dayNum === 5) {
-    $pesan[] = "Pengingat $label $tanggal: jangan lupa *mengisi eDialog* (periode tanggal 1–5). Abaikan bila sudah";
+    $pesanadministrasi[] = "Pengingat $label $tanggal: jangan lupa *mengisi eDialog* (periode tanggal 1–5). Abaikan bila sudah";
 }
 
 // 4) Kamis: Sasirangan
@@ -154,33 +155,28 @@ if (isset($config->$setting_piket) && trim($config->$setting_piket) !== '') {
     }
 }
 
+/* ====================== Filter Hari Sekolah ====================== */
+/*
+ * Pengingat seragam dan guru piket hanya untuk hari sekolah yang
+ * tidak libur. Pengingat administrasi (e-Dialog) tetap dikirim
+ * walau libur, tetapi tidak ikut membawa pengingat seragam/piket.
+ */
+$hariSekolah = jurnalmengajar_get_hari_sekolah();
+if (!isset($hariSekolah[$hariIndo])) {
+    mtrace("Hari $hariIndo bukan hari sekolah, pengingat seragam/piket dilewati.");
+    $pesan = [];
+} else if (jurnalmengajar_cek_libur($targetDate)) {
+    mtrace("Tanggal $targetDate adalah hari libur, pengingat seragam/piket dilewati.");
+    $pesan = [];
+}
+
+$pesan = array_merge($pesanadministrasi, $pesan);
+
 /* ====================== Pengecekan Akhir Pesan ====================== */
 if (empty($pesan)) {
     mtrace("[INFO] Tidak ada notifikasi untuk $label ($tanggal).");
     if (!$debug) mtrace("      (Gunakan --debug, atau --mode=before / --target=YYYY-MM-DD)");
     exit(0);
-}
-
-/* ====================== Filter Hari Sekolah ====================== */
-/*
- * Pengingat administrasi (e-Dialog)
- * tidak mengikuti aturan hari sekolah maupun hari libur.
- */
-$isAdministrasi = in_array($dayNum, [1, 5], true);
-
-if (!$isAdministrasi) {
-
-    $hariSekolah = jurnalmengajar_get_hari_sekolah();
-
-    if (!isset($hariSekolah[$hariIndo])) {
-        mtrace("Hari $hariIndo bukan hari sekolah.");
-        exit(0);
-    }
-
-    if (jurnalmengajar_cek_libur($targetDate)) {
-        mtrace("Tanggal $targetDate adalah hari libur.");
-        exit(0);
-    }
 }
 
 $header = "📣 *Pengumuman Pengingat*\n";
