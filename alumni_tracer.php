@@ -90,11 +90,15 @@ if (data_submitted() && optional_param('simpan', 0, PARAM_INT)) {
             && ($data->tahun_mulai < 1990 || $data->tahun_mulai > $tahunisi + 1)) {
         $errors[] = 'Tahun mulai tidak valid.';
     }
-    if ($data->email !== '' && !validate_email($data->email)) {
+    if ($data->email === '') {
+        $errors[] = 'Email wajib diisi.';
+    } else if (!validate_email($data->email)) {
         $errors[] = 'Format email tidak valid.';
     }
-    if ($data->nowa !== '' && !preg_match('/^[0-9+\-\s()]+$/', $data->nowa)) {
-        $errors[] = 'Nomor WhatsApp hanya boleh angka dan tanda + - ( ).';
+    if ($data->nowa === '') {
+        $errors[] = 'Nomor WhatsApp wajib diisi.';
+    } else if (!preg_match('/^(\+62|62|0)8[0-9\-\s()]{7,}$/', $data->nowa)) {
+        $errors[] = 'Nomor WhatsApp tidak valid. Contoh: 081234567890.';
     }
 
     if (empty($errors)) {
