@@ -1,5 +1,6 @@
 <?php
-// Buku Induk Siswa — local/jurnalmengajar, khusus admin/TU.
+// Buku Induk Siswa — local/jurnalmengajar, khusus admin dan
+// pemegang capability local/jurnalmengajar:bukuinduk (role TU).
 // Satu halaman per murid mengikuti lembar Buku Induk resmi sekolah
 // 57 item kelompok A-K, ditambah item khas SiM (NIK, KK, riwayat
 // kelas, hasil belajar, pelanggaran, ijazah/SKHUN, tracer).
@@ -13,16 +14,25 @@
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
 require_login();
+jurnalmengajar_log_page_access();
 
 global $DB, $USER, $PAGE, $OUTPUT, $CFG;
 
 $context = context_system::instance();
-require_capability('moodle/site:config', $context);
+if (!jurnalmengajar_boleh_buku_induk()) {
+    throw new moodle_exception('nopermissions', 'error', '',
+        'membuka Buku Induk Siswa');
+}
 $PAGE->set_context($context);
 $PAGE->set_pagelayout('base');
 
 $userid = optional_param('userid', 0, PARAM_INT);
 $cari = trim(optional_param('cari', '', PARAM_TEXT));
+$urut = optional_param('urut', 'nama', PARAM_ALPHA);
+$arah = optional_param('arah', 'asc', PARAM_ALPHA) === 'desc' ? 'DESC' : 'ASC';
+if (!in_array($urut, ['nama', 'nis', 'nisn', 'kelas'], true)) {
+    $urut = 'nama';
+}
 
 $nama_user = function($id) use ($DB) {
     $u = $DB->get_record('user', ['id' => $id], 'firstname,lastname');
@@ -79,6 +89,12 @@ if (!$userid) {
         $params = ['c1' => $like, 'c2' => $like, 'c3' => $like,
             'c4' => $like, 'c5' => $like];
     }
+    $orderby = [
+        'nama' => "u.lastname $arah, u.firstname $arah",
+        'nis' => "(nis.data IS NULL OR nis.data = '') ASC, CAST(nis.data AS UNSIGNED) $arah, u.lastname ASC",
+        'nisn' => "(b.nisn IS NULL OR b.nisn = '') ASC, b.nisn $arah, u.lastname ASC",
+        'kelas' => "kelas $arah, u.lastname ASC",
+    ][$urut];
     $daftar = $DB->get_records_sql(
         "SELECT u.id, u.lastname, u.firstname, u.username, u.suspended,
                 b.nisn, nis.data AS nis,
@@ -99,7 +115,7 @@ if (!$userid) {
                  WHERE cm.userid = u.id
                    AND c.name REGEXP '^(X|XI|XII)-[A-Z]$'))
             $wherecari
-       ORDER BY u.lastname ASC, u.firstname ASC",
+       ORDER BY $orderby",
         $params, 0, 200);
     if ($cari === '') {
         echo html_writer::tag('p',
@@ -108,7 +124,16 @@ if (!$userid) {
     }
     $t = new html_table();
     $t->attributes['class'] = 'table table-bordered table-striped table-hover';
-    $t->head = ['No', 'Nama Murid', 'NIS', 'NISN', 'Kelas / Status'];
+    $kepala = function($label, $kunci) use ($cari, $urut, $arah) {
+        $panah = $urut === $kunci ? ($arah === 'ASC' ? ' ▲' : ' ▼') : '';
+        $arahbaru = ($urut === $kunci && $arah === 'ASC') ? 'desc' : 'asc';
+        return html_writer::link(new moodle_url(
+            '/local/jurnalmengajar/buku_induk.php',
+            ['cari' => $cari, 'urut' => $kunci, 'arah' => $arahbaru]),
+            s($label . $panah));
+    };
+    $t->head = ['No', $kepala('Nama Murid', 'nama'), $kepala('NIS', 'nis'),
+        $kepala('NISN', 'nisn'), $kepala('Kelas / Status', 'kelas')];
     $no = 1;
     foreach ($daftar as $m) {
         $nama = !empty($m->lastname) ? $m->lastname : $m->firstname;
@@ -496,7 +521,7 @@ $kelompok = [
         ['-', 'Nomor SKHUN', $isi($b('nomor_skhun'))],
         ['-', 'Tracer alumni sesudah lulus', $tracerteks],
         ['-', 'Foto siswa',
-            !empty($user->picture) ? 'Ada (foto profil Moodle)' : 'Belum ada'],
+            is_readable($CFG->dataroot . '/foto_bukuinduk/' . $userid . '.jpg') ? 'Ada (foto Buku Induk)' : (!empty($user->picture) ? 'Ada (foto profil Moodle)' : 'Belum ada')],
     ]],
 ];
 
@@ -593,12 +618,24 @@ $PAGE->set_heading('Buku Induk Siswa');
 echo $OUTPUT->header();
 echo jurnalmengajar_alumni_nav('buku_induk.php');
 echo $OUTPUT->heading('Buku Induk: ' . s($nama), 3);
-if (!empty($user->picture)) {
+if (is_siteadmin()) {
+    echo html_writer::div(html_writer::link(
+        new moodle_url('/user/profile.php', ['id' => $userid]),
+        'Profil Moodle ↗'), 'mb-3');
+}
+if (is_readable($CFG->dataroot . '/foto_bukuinduk/' . $userid . '.jpg')) {
+    echo html_writer::div(html_writer::empty_tag('img', [
+        'src' => new moodle_url('/local/jurnalmengajar/foto_bukuinduk.php',
+            ['userid' => $userid]),
+        'alt' => 'Foto ' . s($nama),
+        'style' => 'width:150px;height:auto;border:1px solid #ccc;',
+    ]), 'mb-3');
+} else if (!empty($user->picture)) {
     $foto = new user_picture($user);
     $foto->size = 100;
     echo html_writer::div($OUTPUT->render($foto), 'mb-3');
 } else {
-    echo html_writer::div('Foto siswa belum ada di profil Moodle.',
+    echo html_writer::div('Foto siswa belum ada.',
         'alert alert-light');
 }
 if (!$bio) {

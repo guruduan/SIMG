@@ -11,6 +11,7 @@
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
 require_login();
+jurnalmengajar_log_page_access();
 
 global $DB, $USER, $PAGE, $OUTPUT, $CFG;
 
@@ -149,8 +150,10 @@ $sql = "SELECT a.id AS alumniid, a.userid, a.tahun_lulus, a.kelas_terakhir,
           FROM {local_jurnalmengajar_alumni} a
           JOIN {user} u ON u.id = a.userid AND u.deleted = 0
      LEFT JOIN {local_jurnalmengajar_tracer} t
-            ON t.userid = a.userid AND t.tahun_isi = ?";
-$params = [$tahunisi];
+            ON t.userid = a.userid AND t.tahun_isi = (
+                SELECT MAX(t2.tahun_isi) FROM {local_jurnalmengajar_tracer} t2
+                 WHERE t2.userid = a.userid)";
+$params = [];
 if ($tahunlulus > 0) {
     $sql .= ' WHERE a.tahun_lulus = ?';
     $params[] = $tahunlulus;
@@ -185,7 +188,7 @@ if (optional_param('export', '', PARAM_ALPHA) === 'xlsx') {
     $sheet = $spreadsheet->getActiveSheet();
     $sheet->setTitle('Tracer Alumni');
     $header = ['No', 'Nama', 'Username', 'Tahun Lulus', 'Kelas Terakhir',
-        'Status Isian ' . $tahunisi, 'Kegiatan', 'Tempat', 'Jabatan/Prodi',
+        'Status Isian', 'Kegiatan', 'Tempat', 'Jabatan/Prodi',
         'Kota', 'Tahun Mulai', 'Jalur Masuk', 'Sesuai Minat', 'No WhatsApp',
         'Email', 'Tampil Publik', 'Catatan', 'Terakhir Diperbarui'];
     $sheet->fromArray($header, null, 'A1');
@@ -218,7 +221,7 @@ if (optional_param('export', '', PARAM_ALPHA) === 'xlsx') {
         $sheet->getColumnDimension($kolom)->setAutoSize(true);
     }
     jurnalmengajar_netralkan_formula($spreadsheet);
-    $filename = 'tracer-alumni-' . $tahunisi . '.xlsx';
+    $filename = 'tracer-alumni.xlsx';
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Cache-Control: max-age=0');
@@ -428,7 +431,7 @@ foreach ($semua as $r) {
         }
     }
 }
-echo '<h4>Rekap per Tahun Lulus (isian ' . $tahunisi . ')</h4>';
+echo '<h4>Rekap per Tahun Lulus</h4>';
 if (!$rekap) {
     echo $OUTPUT->notification('Belum ada alumni yang ditandai.', 'notifyinfo');
 } else {
@@ -468,11 +471,6 @@ $tahunlist = $DB->get_fieldset_sql(
 echo '<h4 class="mt-4">Daftar Alumni</h4>';
 echo '<form method="get" class="form-inline mb-3" action="'
     . (new moodle_url('/local/jurnalmengajar/alumni_rekap.php'))->out(false) . '">';
-echo '<label class="mr-2 mb-2" for="tahun_isi">Tracer</label>';
-echo '<input type="number" class="form-control mr-2 mb-2" id="tahun_isi" '
-    . 'name="tahun_isi" '
-    . 'min="2000" max="' . ($tahunini + 1) . '" value="' . $tahunisi
-    . '" aria-label="Tahun isian tracer">';
 echo '<select class="form-control mr-2 mb-2" name="tahun_lulus">'
     . '<option value="0">Semua tahun lulus</option>';
 foreach ($tahunlist as $t) {
@@ -509,7 +507,7 @@ echo '<p>' . html_writer::link($exporturl, '⬇ Ekspor XLSX daftar ini',
 
 echo '<div class="table-responsive"><table class="table table-sm table-striped">';
 echo '<thead><tr><th>Nama</th><th>Lulus</th>'
-    . '<th>Kegiatan ' . $tahunisi . '</th><th>Tempat</th><th>Jabatan/Prodi</th>'
+    . '<th>Kegiatan</th><th>Tempat</th><th>Jabatan/Prodi</th>'
     . '<th>Kota</th><th>WA</th>' . ($isadmin ? '<th>Aksi</th>' : '')
     . '</tr></thead><tbody>';
 foreach ($daftar as $r) {

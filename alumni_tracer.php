@@ -8,6 +8,7 @@
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
 require_login();
+jurnalmengajar_log_page_access();
 
 global $DB, $USER, $PAGE, $OUTPUT;
 
@@ -151,7 +152,10 @@ foreach ($kegiatanopsi as $kode => $label) {
     $sel = $isian && $isian->kegiatan === $kode ? ' selected' : '';
     echo '<option value="' . s($kode) . '"' . $sel . '>' . s($label) . '</option>';
 }
-echo '</select></div>';
+echo '</select>';
+echo '<small class="form-text text-muted">Bekerja: karyawan atau pegawai di '
+    . 'tempat orang. Wirausaha: usaha sendiri, misalnya jualan atau membuka '
+    . 'jasa sendiri.</small></div>';
 
 $fieldteks = [
     'tempat' => 'Nama kampus / tempat kerja / nama usaha',
@@ -192,9 +196,8 @@ echo '<div class="form-check mb-2"><input type="checkbox" class="form-check-inpu
     . 'id="tampil_publik" name="tampil_publik" value="1"'
     . ($isian && !empty($isian->tampil_publik) ? ' checked' : '')
     . '><label class="form-check-label" for="tampil_publik">'
-    . 'Saya bersedia tampil di Direktori Alumni publik '
-    . '(nama, tahun lulus, kegiatan, tempat, jabatan/prodi, kota; '
-    . 'nomor WhatsApp dan email tidak ditampilkan)</label></div>';
+    . 'Saya bersedia data ditampilkan di Direktori Alumni publik '
+    . '(nomor WhatsApp dan email tidak ditampilkan)</label></div>';
 
 echo '<div class="form-group"><label for="catatan"><strong>Catatan</strong></label>'
     . '<textarea class="form-control" id="catatan" name="catatan" rows="3">'

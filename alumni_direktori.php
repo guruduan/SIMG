@@ -60,8 +60,33 @@ $tahunlist = $DB->get_fieldset_sql(
 echo $OUTPUT->header();
 echo jurnalmengajar_alumni_nav('alumni_direktori.php');
 
-echo '<p>Alumni SMAN 2 Kandangan yang bersedia kabar terbarunya ditampilkan. '
-    . 'Nomor WhatsApp dan email tidak ditampilkan di halaman ini.</p>';
+echo '<p>Alumni SMAN 2 Kandangan yang bersedia kabar terbarunya ditampilkan.</p>';
+
+// Card persentase kegiatan dari seluruh alumni yang mengisi tracer.
+$statsql = "SELECT t.kegiatan, COUNT(*) AS jumlah
+              FROM {local_jurnalmengajar_tracer} t
+              JOIN {local_jurnalmengajar_alumni} a ON a.userid = t.userid
+             WHERE t.tahun_isi = (SELECT MAX(t2.tahun_isi)
+                                     FROM {local_jurnalmengajar_tracer} t2
+                                    WHERE t2.userid = t.userid)
+          GROUP BY t.kegiatan";
+$stat = $DB->get_records_sql($statsql);
+$totalisi = 0;
+foreach ($stat as $r) {
+    $totalisi += (int)$r->jumlah;
+}
+if ($totalisi > 0) {
+    echo '<div class="row mb-2">';
+    foreach ($kegiatanopsi as $kode => $label) {
+        $jumlah = isset($stat[$kode]) ? (int)$stat[$kode]->jumlah : 0;
+        $persen = round($jumlah * 100 / $totalisi, 1);
+        echo '<div class="col-md-3 col-6 mb-3"><div class="card h-100 text-center">'
+            . '<div class="card-body"><div style="font-size:2rem;font-weight:bold">'
+            . $persen . '%</div><div>' . s($label) . '</div>'
+            . '</div></div></div>';
+    }
+    echo '</div>';
+}
 
 echo '<form method="get" class="form-inline mb-3" action="'
     . (new moodle_url('/local/jurnalmengajar/alumni_direktori.php'))->out(false) . '">';
